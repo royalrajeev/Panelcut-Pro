@@ -1,0 +1,3243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Manager — Panel Cutting Workshop CRM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            card: '0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03)',
+            drawer: '-12px 0 32px rgba(15, 23, 42, 0.14)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #F4F6F9;
+      color: #0F172A;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #FFFFFF !important;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="w-full min-h-screen bg-[#F4F6F9] text-[#0F172A]">
+  <!-- Top Header Bar -->
+  <header class="w-full bg-white border-b border-[#E5E9F0] sticky top-0 z-30 no-print">
+    <div class="w-full px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <!-- Left Title & Breadcrumb -->
+      <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+        <div class="w-11 h-11 rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] flex items-center justify-center shrink-0 text-[#334155] shadow-xs">
+          <!-- Workshop CRM & Customer Icon -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A] leading-tight">
+            Customer Manager
+          </h1>
+          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-[#64748B] mt-0.5">
+            <span>Home</span>
+            <span>&rsaquo;</span>
+            <span>Workshop CRM</span>
+            <span>&rsaquo;</span>
+            <span class="font-semibold text-[#2563EB]">Customer Manager</span>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Right Workshop & CRM Summary Pills + Actions -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] text-xs">
+          <span class="text-[#64748B] font-medium whitespace-nowrap">Active Workshop:</span>
+          <span class="font-bold text-[#0F172A] whitespace-nowrap">Panel Cutting &amp; Edgebanding</span>
+        </div>
+
+        <div id="headerCrmSummaryPill" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] text-xs tabular-nums">
+          <span class="text-[#64748B] font-medium whitespace-nowrap">Customers:</span>
+          <span id="headerTotalCustomers" class="font-mono font-bold text-[#0F172A] whitespace-nowrap">0</span>
+          <span class="text-[#94A3B8]">|</span>
+          <span class="text-[#64748B] font-medium whitespace-nowrap">Avg Order:</span>
+          <span id="headerAvgOrderValue" class="font-mono font-bold text-[#2563EB] whitespace-nowrap">&pound;0.00</span>
+          <span class="text-[11px] text-[#64748B] hidden sm:inline whitespace-nowrap">(Ex. 20% VAT)</span>
+        </div>
+
+        <button
+          id="btnHeaderOpenCarts"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-amber-200 bg-amber-50/80 hover:bg-amber-100/80 text-xs tabular-nums transition cursor-pointer"
+        >
+          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          <span class="text-amber-900 font-medium whitespace-nowrap">Open Carts:</span>
+          <span id="headerOpenCartsSummary" class="font-mono font-bold text-amber-950 whitespace-nowrap">0 (&pound;0.00)</span>
+        </button>
+
+        <button
+          id="btnHeaderAddCustomer"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold transition cursor-pointer"
+        >
+          <span>+ Add Customer</span>
+        </button>
+
+        <button
+          id="btnTogglePrintDirectory"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold transition cursor-pointer"
+        >
+          <span id="printDirBtnLabel">Print CRM Sheet</span>
+        </button>
+
+        <button
+          id="btnUndoCrmAction"
+          type="button"
+          disabled
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed text-[#0F172A] text-xs font-semibold transition cursor-pointer"
+        >
+          <span>Undo</span>
+          <span id="undoCrmBadge" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">0</span>
+        </button>
+
+        <button
+          id="btnResetCrmDemo"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer"
+        >
+          <span>Reset Demo Data</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Inline Feedback / Toast Banner (Zero alert() / confirm()) -->
+  <div id="crmBannerContainer" class="w-full px-4 sm:px-6 lg:px-8 pt-3 no-print hidden">
+    <div id="crmBanner" class="w-full rounded-xl border px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm font-medium bg-white border-[#E5E9F0] text-[#0F172A] shadow-xs">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="crmBannerDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+        <span id="crmBannerText" class="truncate">Ready</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="crmBannerUndoBtn"
+          type="button"
+          class="hidden px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition cursor-pointer"
+        >
+          Undo Last
+        </button>
+        <button
+          id="crmBannerCloseBtn"
+          type="button"
+          aria-label="Dismiss notification"
+          class="px-2 py-0.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 text-xs font-semibold transition cursor-pointer"
+        >
+          &times;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Full-Width Two-Column Workshop CRM Layout -->
+  <main class="w-full px-4 sm:px-6 lg:px-8 py-5">
+    <div class="w-full flex flex-col lg:flex-row items-start gap-5">
+      <!-- Left Side Menu Card -->
+      <aside class="w-full lg:w-[285px] xl:w-[300px] shrink-0 bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-3.5 space-y-4 no-print">
+        <!-- Menu Search -->
+        <div class="relative">
+          <svg class="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="crmNavSearch"
+            type="text"
+            placeholder="Find a menu item..."
+            aria-label="Find a menu item"
+            class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition"
+          />
+        </div>
+
+        <!-- Grouped Left Navigation -->
+        <nav id="crmSidebarNav" aria-label="Customer manager sections" class="space-y-4"></nav>
+
+        <!-- Compact CRM & Outreach Snapshot -->
+        <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-3 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-[#475569]">Live / Abandoned Carts</span>
+            <span id="sidebarOpenCartsCount" class="font-mono font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 tabular-nums">0</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-[#475569]">Newsletter Opt-Ins</span>
+            <span id="sidebarNewsletterCount" class="font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 tabular-nums">0</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-[#475569]">Active Coupons</span>
+            <span id="sidebarCouponCount" class="font-mono font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 tabular-nums">0</span>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-[#E5E9F0]">
+            <span class="text-[#64748B]">Storage Key</span>
+            <span class="font-mono text-[11px] text-[#475569]">panelcraft_customer_crm_v1</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Main Workspace -->
+      <section id="crmDynamicWorkspace" class="w-full flex-1 min-w-0 space-y-5"></section>
+    </div>
+  </main>
+
+  <!-- Slide-over Customer Profile & Account Editor Drawer (2 Tabs: Customer View & Campaigns | Edit & Account Creation Details) -->
+  <div id="crmDrawerBackdrop" class="fixed inset-0 bg-slate-900/40 z-40 hidden no-print" aria-hidden="true"></div>
+  <aside
+    id="crmCustomerDrawer"
+    aria-label="Customer Profile and Account Editor"
+    class="fixed top-0 right-0 h-full w-full max-w-2xl bg-white border-l border-[#E5E9F0] shadow-drawer z-50 transform translate-x-full transition-transform duration-200 flex flex-col no-print"
+  >
+    <!-- Drawer Header -->
+    <div class="px-5 py-4 border-b border-[#E5E9F0] flex items-center justify-between gap-3 bg-[#FAFBFD]">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span id="drawerCustomerIdBadge" class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-xs font-bold">CUS-001</span>
+          <span id="drawerCustomerTypeBadge" class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold">Trade Customer</span>
+          <span id="drawerAccountStatusBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">Active</span>
+        </div>
+        <h2 id="drawerCustomerHeading" class="text-base sm:text-lg font-bold text-[#0F172A] truncate">Customer Profile</h2>
+      </div>
+      <button
+        id="btnCloseCrmDrawer"
+        type="button"
+        aria-label="Close customer drawer"
+        class="w-8 h-8 rounded-lg border border-[#E5E9F0] bg-white hover:bg-slate-100 text-slate-600 flex items-center justify-center text-base font-bold cursor-pointer"
+      >
+        &times;
+      </button>
+    </div>
+
+    <!-- 3 Clear Drawer Tabs -->
+    <div class="px-5 pt-3 border-b border-[#E5E9F0] bg-white flex flex-wrap items-center gap-1.5">
+      <button
+        type="button"
+        data-drawer-tab="VIEW_CAMPAIGNS"
+        id="drawerTabViewCampaigns"
+        class="px-3 py-2 rounded-t-xl border-b-2 text-xs sm:text-sm font-semibold transition cursor-pointer border-[#2563EB] text-[#2563EB] bg-blue-50/40"
+      >
+        Customer View &amp; Campaigns
+      </button>
+      <button
+        type="button"
+        data-drawer-tab="CART_ACTIVITY_TAB"
+        id="drawerTabCartActivity"
+        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-t-xl border-b-2 text-xs sm:text-sm font-semibold transition cursor-pointer border-transparent text-[#475569] hover:text-[#0F172A]"
+      >
+        <span>Cart &amp; Website Activity</span>
+        <span id="drawerTabCartCountBadge" class="font-mono text-[11px] px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-900 tabular-nums">0</span>
+      </button>
+      <button
+        type="button"
+        data-drawer-tab="EDIT_ACCOUNT"
+        id="drawerTabEditAccount"
+        class="px-3 py-2 rounded-t-xl border-b-2 text-xs sm:text-sm font-semibold transition cursor-pointer border-transparent text-[#475569] hover:text-[#0F172A]"
+      >
+        Edit &amp; Account Details
+      </button>
+    </div>
+
+    <!-- Drawer Body -->
+    <div class="flex-1 overflow-y-auto p-5 space-y-5">
+      <input type="hidden" id="drawerEditingCustomerId" />
+
+      <!-- TAB 1: Customer View & Campaigns -->
+      <div id="drawerPanelViewCampaigns" class="space-y-4">
+        <div id="drawerReadOnlySummary" class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-3"></div>
+
+        <!-- One-Click Campaign Actions for this Customer -->
+        <div class="rounded-2xl border border-[#E5E9F0] bg-white p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs sm:text-sm font-bold text-[#0F172A]">Quick Customer Campaigns &amp; Newsletter</h3>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0F172A] cursor-pointer">
+              <input id="drawerNewsletterToggle" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+              <span>Subscribed to Workshop Newsletter</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input
+              id="drawerPromoTitleInput"
+              type="text"
+              placeholder="Promo / Offer e.g. 10% Off Egger H3303 Boards"
+              class="px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs text-[#0F172A]"
+            />
+            <button
+              id="btnDrawerSendPromo"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer"
+            >
+              Send Promotion Now
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <select
+              id="drawerCouponCodeSelect"
+              class="px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs font-mono font-semibold text-[#0F172A]"
+            ></select>
+            <button
+              id="btnDrawerIssueCoupon"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer"
+            >
+              Assign Coupon to Customer
+            </button>
+          </div>
+        </div>
+
+        <!-- Orders / Cutlists History (CLIST / PC26-) -->
+        <div class="rounded-2xl border border-[#E5E9F0] bg-white p-4 space-y-2.5">
+          <h3 class="text-xs sm:text-sm font-bold text-[#0F172A]">Order &amp; Cutlist History</h3>
+          <div id="drawerOrdersList" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Campaign & Dispatch Log for this Customer -->
+        <div class="rounded-2xl border border-[#E5E9F0] bg-white p-4 space-y-2.5">
+          <h3 class="text-xs sm:text-sm font-bold text-[#0F172A]">Promotion, Coupon &amp; Newsletter Log</h3>
+          <div id="drawerCampaignLogList" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Cart & Website Activity -->
+      <div id="drawerPanelCartActivity" class="space-y-4 hidden">
+        <!-- Customer Cart View Card -->
+        <div id="drawerCustomerCartContainer" class="rounded-2xl border border-[#E5E9F0] bg-white p-4 space-y-3"></div>
+
+        <!-- Send Cart Reminder to Customer -->
+        <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold text-[#0F172A]">Send Cart Recovery Reminder</h3>
+              <p class="text-[11px] text-[#64748B]">Dispatch a direct checkout recovery link with their saved cutlist &amp; board basket.</p>
+            </div>
+            <span id="drawerCartReminderCountBadge" class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-amber-200 text-amber-900 tabular-nums">0 sent</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="drawerReminderChannel" class="block text-[11px] font-semibold text-[#334155] mb-1">Channel</label>
+              <select id="drawerReminderChannel" class="w-full px-2.5 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs font-medium text-[#0F172A]">
+                <option value="Email + Magic Cart Link">Email + Magic Cart Link</option>
+                <option value="WhatsApp Checkout Link">WhatsApp Checkout Link</option>
+                <option value="SMS / Portal Alert">SMS / Portal Alert</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="drawerReminderMessage" class="block text-[11px] font-semibold text-[#334155] mb-1">Personal Reminder Note</label>
+              <input
+                id="drawerReminderMessage"
+                type="text"
+                placeholder="Your cutlist & board basket is reserved on our beam saw schedule..."
+                class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs text-[#0F172A]"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="drawerMagicCartUrlPreview" class="font-mono text-[11px] text-[#475569] truncate">panelcraft.co.uk/cart/recover/...</span>
+            <button
+              id="btnDrawerSendCartReminder"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition cursor-pointer shrink-0"
+            >
+              Send Cart Reminder
+            </button>
+          </div>
+        </div>
+
+        <!-- Send Personalized Discount on Their Own Cart -->
+        <div class="rounded-2xl border border-blue-200 bg-blue-50/40 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs sm:text-sm font-bold text-[#0F172A]">Send Personalized Discount on Their Own Cart</h3>
+              <p class="text-[11px] text-[#64748B]">Applies an exclusive discount directly onto this customer's active basket &amp; sends their personal code.</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[11px] font-semibold">Cart-Locked Offer</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="drawerCartDiscMode" class="block text-[11px] font-semibold text-[#334155] mb-1">Discount Type</label>
+              <select id="drawerCartDiscMode" class="w-full px-2.5 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs font-medium text-[#0F172A]">
+                <option value="PERCENT">Percentage (% Off Cart)</option>
+                <option value="FIXED">Fixed Amount (&pound; Off Ex. VAT)</option>
+              </select>
+            </div>
+            <div>
+              <label for="drawerCartDiscValue" class="block text-[11px] font-semibold text-[#334155] mb-1">Value (% or &pound;)</label>
+              <input
+                id="drawerCartDiscValue"
+                type="number"
+                min="1"
+                step="0.5"
+                value="10"
+                class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white font-mono text-xs font-bold text-[#0F172A] tabular-nums"
+              />
+            </div>
+            <div>
+              <label for="drawerCartDiscExpiry" class="block text-[11px] font-semibold text-[#334155] mb-1">Valid Window</label>
+              <select id="drawerCartDiscExpiry" class="w-full px-2.5 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs font-medium text-[#0F172A]">
+                <option value="24 Hours">24 Hours</option>
+                <option value="48 Hours" selected>48 Hours</option>
+                <option value="7 Days">7 Days</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="drawerCartDiscCode" class="block text-[11px] font-semibold text-[#334155] mb-1">Personal Cart Code</label>
+              <input
+                id="drawerCartDiscCode"
+                type="text"
+                class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white font-mono text-xs font-bold uppercase text-[#0F172A]"
+              />
+            </div>
+            <div>
+              <label for="drawerCartDiscBonus" class="block text-[11px] font-semibold text-[#334155] mb-1">Workshop Perk</label>
+              <select id="drawerCartDiscBonus" class="w-full px-2.5 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs font-medium text-[#0F172A]">
+                <option value="Free ABS Spool Setup">Free ABS Spool Setup</option>
+                <option value="Priority Beam Saw Slot">Priority Beam Saw Slot</option>
+                <option value="Free Local UK Delivery">Free Local UK Delivery</option>
+                <option value="None">Standard Terms</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-blue-200 bg-white px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs tabular-nums">
+            <div id="drawerCartDiscountLivePreview" class="text-[#334155]">
+              Preview: <strong class="font-mono text-[#0F172A]">&pound;0.00</strong> &rarr; <strong class="font-mono text-emerald-700">&pound;0.00</strong> (Ex. 20% VAT)
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                id="btnDrawerClearCartDiscount"
+                type="button"
+                class="hidden px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px] font-semibold cursor-pointer"
+              >
+                Remove Offer
+              </button>
+              <button
+                id="btnDrawerApplyCartDiscount"
+                type="button"
+                class="px-3.5 py-1.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition cursor-pointer"
+              >
+                Apply &amp; Send Cart Discount
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customer Website Activity Timeline -->
+        <div class="rounded-2xl border border-[#E5E9F0] bg-white p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-bold text-[#0F172A]">Customer Website Activity Timeline</h3>
+            <span class="text-[11px] font-medium text-[#64748B]">Storefront &amp; Cutlist Builder Telemetry</span>
+          </div>
+          <div id="drawerWebsiteActivityTimeline" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Edit & Account Creation Details -->
+      <form id="drawerAccountForm" class="space-y-4 hidden">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="accCustomerType" class="block text-xs font-semibold text-[#334155] mb-1">Customer Segment / Type</label>
+            <select id="accCustomerType" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm font-medium text-[#0F172A]">
+              <option value="New Customer">New Customer</option>
+              <option value="Trade Customer">Trade Customer</option>
+              <option value="DIY Customer">DIY Customer</option>
+              <option value="VIP / Repeat">VIP / Repeat</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="accAccountStatus" class="block text-xs font-semibold text-[#334155] mb-1">Account Status</label>
+            <select id="accAccountStatus" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm font-medium text-[#0F172A]">
+              <option value="Active">Active</option>
+              <option value="Pending Verification">Pending Verification</option>
+              <option value="Suspended">Suspended</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="accFullName" class="block text-xs font-semibold text-[#334155] mb-1">Full Name *</label>
+            <input id="accFullName" type="text" required placeholder="e.g. Callum Hargreaves" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-xs sm:text-sm text-[#0F172A]" />
+          </div>
+
+          <div>
+            <label for="accCompanyName" class="block text-xs font-semibold text-[#334155] mb-1">Company / Trade Name</label>
+            <input id="accCompanyName" type="text" placeholder="e.g. Hargreaves Fitted Kitchens Ltd (or DIY)" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-xs sm:text-sm text-[#0F172A]" />
+          </div>
+
+          <div>
+            <label for="accTradeRef" class="block text-xs font-semibold text-[#334155] mb-1">Trade Account Ref</label>
+            <input id="accTradeRef" type="text" placeholder="e.g. TRD-STOK-084" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white font-mono text-xs sm:text-sm text-[#0F172A]" />
+          </div>
+
+          <div>
+            <label for="accVatNumber" class="block text-xs font-semibold text-[#334155] mb-1">UK VAT Number</label>
+            <input id="accVatNumber" type="text" placeholder="e.g. GB 419 8821 04" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white font-mono text-xs sm:text-sm text-[#0F172A]" />
+          </div>
+
+          <div>
+            <label for="accEmail" class="block text-xs font-semibold text-[#334155] mb-1">Email Address *</label>
+            <input id="accEmail" type="email" required placeholder="name@joinery-uk.co.uk" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-xs sm:text-sm text-[#0F172A]" />
+          </div>
+
+          <div>
+            <label for="accPhone" class="block text-xs font-semibold text-[#334155] mb-1">Phone / WhatsApp</label>
+            <input id="accPhone" type="text" placeholder="07700 900412" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white font-mono text-xs sm:text-sm text-[#0F172A]" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="accAddress" class="block text-xs font-semibold text-[#334155] mb-1">UK Delivery / Workshop Address</label>
+            <input id="accAddress" type="text" placeholder="Unit 4, Fenton Industrial Estate, Stoke-on-Trent" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-xs sm:text-sm text-[#0F172A]" />
+          </div>
+
+          <div>
+            <label for="accPostcode" class="block text-xs font-semibold text-[#334155] mb-1">UK Postcode</label>
+            <input id="accPostcode" type="text" placeholder="ST4 2RF" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white font-mono text-xs sm:text-sm uppercase text-[#0F172A]" />
+          </div>
+
+          <div>
+            <label for="accPreferredBrand" class="block text-xs font-semibold text-[#334155] mb-1">Preferred Board Brand</label>
+            <select id="accPreferredBrand" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm font-medium text-[#0F172A]">
+              <option value="Egger">Egger</option>
+              <option value="Kronospan">Kronospan</option>
+              <option value="Cleaf">Cleaf</option>
+              <option value="Xylo">Xylo</option>
+              <option value="Saviola">Saviola</option>
+              <option value="Mixed / Bespoke">Mixed / Bespoke</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="accLifetimeSpend" class="block text-xs font-semibold text-[#334155] mb-1">Lifetime Spend (&pound; Ex. VAT)</label>
+            <input id="accLifetimeSpend" type="number" min="0" step="0.01" value="0" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs sm:text-sm tabular-nums text-[#0F172A]" />
+          </div>
+
+          <div>
+            <label for="accOpenOrders" class="block text-xs font-semibold text-[#334155] mb-1">Open Orders / Cutlists</label>
+            <input id="accOpenOrders" type="number" min="0" step="1" value="1" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs sm:text-sm tabular-nums text-[#0F172A]" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="accMaterialNotes" class="block text-xs font-semibold text-[#334155] mb-1">Decor, Edgebanding &amp; Account Notes</label>
+            <textarea id="accMaterialNotes" rows="2" placeholder="Preferred decors, 22×1mm vs 22×2mm ABS rules, grain lock preferences..." class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-xs sm:text-sm text-[#0F172A]"></textarea>
+          </div>
+
+          <div class="sm:col-span-2 flex flex-wrap items-center gap-5 pt-1">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0F172A] cursor-pointer">
+              <input id="accNewsletterOptIn" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-emerald-600" />
+              <span>Opt in to Monthly Decor &amp; Offcut Newsletter</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0F172A] cursor-pointer">
+              <input id="accSendWelcomeEmail" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-blue-600" />
+              <span>Send Account Creation / Welcome Pack Log</span>
+            </label>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Drawer Footer -->
+    <div class="px-5 py-3.5 border-t border-[#E5E9F0] bg-[#FAFBFD] flex items-center justify-between gap-2">
+      <button
+        id="btnDeleteDrawerCustomer"
+        type="button"
+        class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer"
+      >
+        Delete Customer
+      </button>
+      <div class="flex items-center gap-2">
+        <button
+          id="btnCancelCrmDrawer"
+          type="button"
+          class="px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-100 text-xs font-semibold text-[#0F172A] transition cursor-pointer"
+        >
+          Close
+        </button>
+        <button
+          id="btnSaveDrawerAccount"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold transition cursor-pointer"
+        >
+          Save Account Details
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'panelcraft_customer_crm_v1';
+      const BRAND_OPTIONS = ['Egger', 'Kronospan', 'Cleaf', 'Xylo', 'Saviola'];
+
+      function cloneObj(v) {
+        return JSON.parse(JSON.stringify(v));
+      }
+
+      function createDefaultState() {
+        return {
+          activeSection: 'ALL_CUSTOMERS',
+          navSearch: '',
+          customerSearch: '',
+          typeFilter: 'ALL', // ALL | New Customer | Trade Customer | DIY Customer | VIP / Repeat | At Risk / Inactive
+          statusFilter: 'ALL', // ALL | Active | Pending Verification | Suspended
+          selectedCustomerId: 'CUS-101',
+          drawerTab: 'VIEW_CAMPAIGNS', // VIEW_CAMPAIGNS | CART_ACTIVITY_TAB | EDIT_ACCOUNT
+          drawerIsNew: false,
+          printPreviewMode: false,
+          activityCategoryFilter: 'ALL', // ALL | Cutlist Builder | Decor View | Cart Update | Checkout Drop-Off
+          undoStack: [],
+          coupons: [
+            {
+              id: 'CPN-1',
+              code: 'TRADE10-EGGER',
+              discountLabel: '10% Off Egger & Kronospan Boards',
+              segment: 'Trade Customer',
+              expiry: '31 Jan 2027',
+              issuedCount: 14,
+              active: true,
+            },
+            {
+              id: 'CPN-2',
+              code: 'WELCOME25-CUT',
+              discountLabel: '£25 Off First Cutlist & Edgeband Run',
+              segment: 'New Customer',
+              expiry: '28 Feb 2027',
+              issuedCount: 8,
+              active: true,
+            },
+            {
+              id: 'CPN-3',
+              code: 'DIY15-OFFCUT',
+              discountLabel: '15% Off Sorted Offcuts & ABS Rolls',
+              segment: 'DIY Customer',
+              expiry: '15 Feb 2027',
+              issuedCount: 11,
+              active: true,
+            },
+          ],
+          campaignHistory: [
+            {
+              id: 'CMP-901',
+              kind: 'Promotion',
+              title: 'Winter Kitchen Carcass & 22×1mm ABS Bundle',
+              target: 'Trade Customer',
+              detail: '10% off 18mm MFC + free edgeband spool setup on orders over £450.',
+              sentAt: '09 Dec 2026 · 09:30',
+              recipients: 4,
+            },
+            {
+              id: 'CMP-902',
+              kind: 'Coupon',
+              title: 'Issued Coupon WELCOME25-CUT',
+              target: 'New Customer',
+              detail: '£25 off first cutlist & edgebanding order (Ex. 20% VAT).',
+              sentAt: '10 Dec 2026 · 14:15',
+              recipients: 2,
+            },
+            {
+              id: 'CMP-903',
+              kind: 'Newsletter',
+              title: 'December Decor Bulletin: Cleaf Navona, Xylo Rovere & Saviola Ash',
+              target: 'Newsletter Subscribers',
+              detail: 'New synchronized pores, recycled ecological boards, and beam saw lead times.',
+              sentAt: '11 Dec 2026 · 08:00',
+              recipients: 5,
+            },
+          ],
+          customers: [
+            {
+              id: 'CUS-101',
+              customerType: 'Trade Customer',
+              accountStatus: 'Active',
+              fullName: 'Callum Hargreaves',
+              companyName: 'Hargreaves Fitted Kitchens Ltd',
+              tradeRef: 'TRD-STOK-084',
+              vatNumber: 'GB 419 8821 04',
+              email: 'callum@hargreaveskitchens.co.uk',
+              phone: '07700 900412',
+              address: 'Unit 4, Fenton Industrial Estate, Stoke-on-Trent',
+              postcode: 'ST4 2RF',
+              preferredBrand: 'Egger',
+              lifetimeSpend: 6840.00,
+              openOrders: 2,
+              lastOrderDate: '09 Dec 2026',
+              newsletterOptIn: true,
+              materialNotes: 'Prefers Egger H3303 & W1000 ST9 with 22×1mm ABS; grain lock required on all tall doors.',
+              orders: [
+                { ref: 'CLIST-PC26-0418', summary: '14× 18mm Egger H3303 Carcass & Gables · 22×1mm ABS', total: 1240.00, status: 'Cutting' },
+                { ref: 'PC26-0392', summary: '18× Kronospan 8685 Wardrobe Panels · 6mm HDF Back', total: 890.00, status: 'Delivered' },
+              ],
+              dispatches: [
+                { type: 'Promotion', label: 'Winter Kitchen Carcass & 22×1mm ABS Bundle', date: '09 Dec 2026' },
+                { type: 'Newsletter', label: 'December Decor Bulletin', date: '11 Dec 2026' },
+              ],
+              cartRemindersSent: 0,
+              cart: {
+                cartId: 'CART-26-884',
+                status: 'Abandoned',
+                updatedAt: '18m ago',
+                appliedDiscount: null,
+                items: [
+                  { sku: 'EGG-H3303-18', name: 'Egger H3303 Natural Hamilton Oak 18mm MFC', spec: 'Cut 12 Panels · 22×1mm ABS All Edges', qty: 4, unitPrice: 138.00 },
+                  { sku: 'ABS-H3303-221', name: 'Egger H3303 Matching ABS Edging Roll (75m)', spec: '22mm × 1.0mm Pre-glued / PUR', qty: 1, unitPrice: 44.50 },
+                  { sku: 'CNC-HINGE-35', name: 'Blum 35mm Concealed Hinge Cup Drilling', spec: '16 Tall Larder Doors (32 Holes)', qty: 16, unitPrice: 2.75 },
+                ],
+              },
+              websiteActivity: [
+                { time: '18m ago', category: 'Checkout Drop-Off', action: 'Abandoned Checkout at Delivery Step', detail: 'Paused on Palletised Tail-Lift Delivery (£45) for ST4 2RF', page: '/checkout/delivery', duration: '3m 42s' },
+                { time: '24m ago', category: 'Cutlist Builder', action: 'Edited Cutlist CLIST-DRAFT-884 (12 panels)', detail: 'Enabled Grain Lock on 4× Tall Larder Doors (2150×596mm)', page: '/cutlist-builder', duration: '11m 15s' },
+                { time: '37m ago', category: 'Decor View', action: 'Inspected Egger H3303 ST10 Swatch & Stock', detail: 'Checked Stoke-on-Trent bay availability (38 sheets in stock)', page: '/decors/egger-h3303', duration: '2m 10s' },
+              ],
+            },
+            {
+              id: 'CUS-102',
+              customerType: 'New Customer',
+              accountStatus: 'Pending Verification',
+              fullName: 'Nadia Al-Mansoor',
+              companyName: 'Al-Mansoor Studio Joinery',
+              tradeRef: 'TRD-NEW-119',
+              vatNumber: 'GB 502 3319 88',
+              email: 'nadia@almansoorstudio.co.uk',
+              phone: '07700 900655',
+              address: '18 Brunswick Street, Newcastle-under-Lyme',
+              postcode: 'ST5 1HL',
+              preferredBrand: 'Cleaf',
+              lifetimeSpend: 740.00,
+              openOrders: 1,
+              lastOrderDate: '10 Dec 2026',
+              newsletterOptIn: true,
+              materialNotes: 'New account requesting Cleaf S079 Navona sample & first cutlist quote; verify VAT certificate.',
+              orders: [
+                { ref: 'CLIST-PC26-0425', summary: '9× Cleaf S079 Navona Island & Door Panels · 22×2mm ABS', total: 740.00, status: 'Awaiting Sign-Off' },
+              ],
+              dispatches: [
+                { type: 'Coupon', label: 'WELCOME25-CUT (£25 Off First Run)', date: '10 Dec 2026' },
+              ],
+              cartRemindersSent: 1,
+              cart: {
+                cartId: 'CART-26-901',
+                status: 'Active Session',
+                updatedAt: '3m ago',
+                appliedDiscount: null,
+                items: [
+                  { sku: 'CLF-S079-18', name: 'Cleaf S079 Navona Synchronized Pore 18mm', spec: 'Cut 8 Island Plinth & Drawer Fronts · 22×2mm ABS', qty: 3, unitPrice: 184.00 },
+                  { sku: 'SMP-CLF-BOX', name: 'Cleaf & Xylo Architectural Sample Pack', spec: 'A5 Textured Swatches + Matching Edge Strips', qty: 1, unitPrice: 28.00 },
+                ],
+              },
+              websiteActivity: [
+                { time: '3m ago', category: 'Cart Update', action: 'Added Cleaf & Xylo Architectural Sample Pack', detail: 'Basket updated to £580.00 Ex. VAT (Live session active)', page: '/cart', duration: '1m 20s' },
+                { time: '9m ago', category: 'Cutlist Builder', action: 'Calculated 22×2mm Heavy ABS Edgebanding', detail: '34.6 linear metres across 8 island drawer fronts', page: '/cutlist-builder', duration: '6m 48s' },
+                { time: '16m ago', category: 'Decor View', action: 'Compared Cleaf S079 Navona vs Xylo Rovere', detail: 'Viewed technical datasheet & PUR moisture resistance guide', page: '/decors/cleaf-s079', duration: '4m 05s' },
+              ],
+            },
+            {
+              id: 'CUS-103',
+              customerType: 'DIY Customer',
+              accountStatus: 'Active',
+              fullName: 'Graham Whitaker',
+              companyName: 'Home Renovation (DIY)',
+              tradeRef: 'DIY-0042',
+              vatNumber: '',
+              email: 'graham.whitaker@btinternet.com',
+              phone: '07700 900819',
+              address: '27 Meadow Lane, Trentham, Stoke-on-Trent',
+              postcode: 'ST4 8AW',
+              preferredBrand: 'Kronospan',
+              lifetimeSpend: 465.50,
+              openOrders: 1,
+              lastOrderDate: '07 Dec 2026',
+              newsletterOptIn: true,
+              materialNotes: 'DIY utility room & shelving project; interested in sorted offcuts and pre-edged shelves.',
+              orders: [
+                { ref: 'PC26-0409', summary: '6× Kronospan 8685 Utility Shelves + 2× Offcut Remnants', total: 215.50, status: 'Ready for Pickup' },
+              ],
+              dispatches: [
+                { type: 'Coupon', label: 'DIY15-OFFCUT (15% Off Offcuts)', date: '07 Dec 2026' },
+                { type: 'Newsletter', label: 'December Decor Bulletin', date: '11 Dec 2026' },
+              ],
+              cartRemindersSent: 0,
+              cart: {
+                cartId: 'CART-26-872',
+                status: 'Abandoned',
+                updatedAt: '2h ago',
+                appliedDiscount: null,
+                items: [
+                  { sku: 'KRO-8685-18', name: 'Kronospan 8685 Snow White 18mm MFC', spec: 'Cut 6 Alcove Shelves (920×340mm) · Front Edge 22×1mm ABS', qty: 2, unitPrice: 82.00 },
+                  { sku: 'OFF-BAY-04', name: 'Sorted Offcut Remnant — Egger U708 Light Grey', spec: '1420×610×18mm Workshop Bay Remnant', qty: 2, unitPrice: 24.50 },
+                ],
+              },
+              websiteActivity: [
+                { time: '2h ago', category: 'Checkout Drop-Off', action: 'Left Cart at Workshop Collection Slot Selector', detail: 'Viewing Saturday morning pickup slots at Fenton Workshop', page: '/checkout/collection', duration: '2m 19s' },
+                { time: '2h ago', category: 'Decor View', action: 'Browsed Sorted Offcut Bay Stock', detail: 'Filtered 18mm remnants under £30 in Stoke-on-Trent', page: '/offcuts-bay', duration: '5m 12s' },
+              ],
+            },
+            {
+              id: 'CUS-104',
+              customerType: 'VIP / Repeat',
+              accountStatus: 'Active',
+              fullName: 'Rowan Pendelton',
+              companyName: 'Pendelton Bespoke Interiors Ltd',
+              tradeRef: 'VIP-0012',
+              vatNumber: 'GB 298 4410 19',
+              email: 'rowan@pendeltoninteriors.co.uk',
+              phone: '07700 900231',
+              address: 'Unit 9, Parkhouse Industrial Estate, Chesterton',
+              postcode: 'ST5 7FB',
+              preferredBrand: 'Xylo',
+              lifetimeSpend: 14920.00,
+              openOrders: 3,
+              lastOrderDate: '11 Dec 2026',
+              newsletterOptIn: true,
+              materialNotes: 'Weekly multi-sheet Xylo Rovere & Egger orders; priority beam saw slot and PUR edgebanding.',
+              orders: [
+                { ref: 'CLIST-PC26-0421', summary: '22× Xylo Rovere & Kronospan Wardrobe Run', total: 2180.00, status: 'Edgebanding' },
+                { ref: 'PC26-0401', summary: '15× Egger H3303 Tall Pantry Units', total: 1490.00, status: 'Delivered' },
+              ],
+              dispatches: [
+                { type: 'Promotion', label: 'Winter Kitchen Carcass & 22×1mm ABS Bundle', date: '09 Dec 2026' },
+                { type: 'Newsletter', label: 'December Decor Bulletin', date: '11 Dec 2026' },
+              ],
+              cartRemindersSent: 0,
+              cart: {
+                cartId: 'CART-26-909',
+                status: 'Checkout Started',
+                updatedAt: '6m ago',
+                appliedDiscount: {
+                  code: 'VIP5-ROWAN',
+                  mode: 'PERCENT',
+                  value: 5,
+                  bonus: 'Priority Beam Saw Slot',
+                  expiry: '48 Hours',
+                  magicLink: 'panelcraft.co.uk/cart/recover/CART-26-909?code=VIP5-ROWAN',
+                },
+                items: [
+                  { sku: 'XYL-ROV-18', name: 'Xylo Rovere Natural Synchronized 18mm', spec: 'Cut 18 Walk-In Wardrobe Panels · PUR 22×1mm ABS', qty: 6, unitPrice: 172.00 },
+                  { sku: 'EGG-W1000-18', name: 'Egger W1000 ST9 Premium White 18mm Carcass', spec: 'Cut 24 Internal Shelf & Drawer Boxes · 22×0.8mm ABS', qty: 5, unitPrice: 94.00 },
+                ],
+              },
+              websiteActivity: [
+                { time: '6m ago', category: 'Cart Update', action: 'Applied VIP5-ROWAN on Checkout Summary', detail: '11 sheets queued for Monday 07:30 beam saw batch', page: '/checkout/review', duration: '4m 50s' },
+                { time: '19m ago', category: 'Cutlist Builder', action: 'Imported CSV Cutlist (42 Parts · 91.4% Yield)', detail: 'Optimised kerf 4.4mm across 6× Xylo + 5× Egger sheets', page: '/cutlist-builder/import', duration: '8m 03s' },
+              ],
+            },
+            {
+              id: 'CUS-105',
+              customerType: 'Trade Customer',
+              accountStatus: 'Active',
+              fullName: 'Tamsin Gallagher',
+              companyName: 'GreenLeaf Architectural Fit-Out',
+              tradeRef: 'TRD-STOK-097',
+              vatNumber: 'GB 611 7742 55',
+              email: 'tamsin@greenleaffitout.co.uk',
+              phone: '07700 900540',
+              address: '12 Canal Wharf, Leek',
+              postcode: 'ST13 8DB',
+              preferredBrand: 'Saviola',
+              lifetimeSpend: 3910.00,
+              openOrders: 1,
+              lastOrderDate: '04 Dec 2026',
+              newsletterOptIn: true,
+              materialNotes: 'Specifies Saviola 100% recycled ecological wood panels for eco-certified commercial fit-outs.',
+              orders: [
+                { ref: 'PC26-0388', summary: '11× Saviola Ecological Ash Acoustic & Desk Panels', total: 1120.00, status: 'Delivered' },
+              ],
+              dispatches: [
+                { type: 'Newsletter', label: 'December Decor Bulletin', date: '11 Dec 2026' },
+              ],
+              cartRemindersSent: 0,
+              cart: {
+                cartId: 'CART-26-850',
+                status: 'Empty',
+                updatedAt: '2d ago',
+                appliedDiscount: null,
+                items: [],
+              },
+              websiteActivity: [
+                { time: '1d ago', category: 'Decor View', action: 'Downloaded Saviola FSC & 100% Recycled Spec Sheet', detail: 'Viewed Acoustic Slat & Desk Grade 25mm boards', page: '/decors/saviola-eco', duration: '3m 11s' },
+              ],
+            },
+            {
+              id: 'CUS-106',
+              customerType: 'At Risk / Inactive',
+              accountStatus: 'Active',
+              fullName: 'Darren McAllister',
+              companyName: 'McAllister Shopfitting Co',
+              tradeRef: 'TRD-STOK-053',
+              vatNumber: 'GB 344 9012 73',
+              email: 'darren@mcallistershopfitting.co.uk',
+              phone: '07700 900774',
+              address: '3 Millbank Road, Congleton',
+              postcode: 'CW12 1JN',
+              preferredBrand: 'Kronospan',
+              lifetimeSpend: 2480.00,
+              openOrders: 0,
+              lastOrderDate: '18 Aug 2026',
+              newsletterOptIn: false,
+              materialNotes: 'No cutlists since August 2026; good candidate for re-engagement coupon and seasonal offer.',
+              orders: [
+                { ref: 'PC26-0214', summary: '12× Kronospan Counter & Display Panels', total: 680.00, status: 'Delivered' },
+              ],
+              dispatches: [],
+              cartRemindersSent: 1,
+              cart: {
+                cartId: 'CART-26-799',
+                status: 'Abandoned',
+                updatedAt: '5h ago',
+                appliedDiscount: null,
+                items: [
+                  { sku: 'KRO-5527-18', name: 'Kronospan 5527 Stone Grey 18mm Commercial MFC', spec: 'Cut 10 Retail Counter Plinths · 22×2mm Impact ABS', qty: 3, unitPrice: 109.00 },
+                  { sku: 'GROOVE-CNC', name: 'CNC Rear LED Channel Grooving (8mm × 6mm)', spec: '10 Counter Panels · Full Length Pass', qty: 10, unitPrice: 4.50 },
+                ],
+              },
+              websiteActivity: [
+                { time: '5h ago', category: 'Checkout Drop-Off', action: 'Returned After 114 Days & Abandoned Cart', detail: 'Built 3-sheet Kronospan shopfitting basket (£372.00 Ex. VAT) then exited', page: '/cart', duration: '7m 29s' },
+                { time: '5h ago', category: 'Cutlist Builder', action: 'Tested CNC Grooving Pricing Calculator', detail: 'Added 8mm LED channel routing to 10 counter panels', page: '/cutlist-builder', duration: '4m 18s' },
+              ],
+            },
+          ],
+        };
+      }
+
+      function normalizeCustomerCart(c) {
+        const safeCart = c && typeof c.cart === 'object' && c.cart !== null ? c.cart : {};
+        const items = Array.isArray(safeCart.items) ? safeCart.items : [];
+        return {
+          ...c,
+          cartRemindersSent: Number(c.cartRemindersSent) || 0,
+          websiteActivity: Array.isArray(c.websiteActivity) ? c.websiteActivity : [],
+          cart: {
+            cartId: safeCart.cartId || 'CART-26-' + String(c.id || '100').replace(/\D/g, ''),
+            status: items.length === 0 ? 'Empty' : safeCart.status || 'Active Session',
+            updatedAt: safeCart.updatedAt || 'Today',
+            appliedDiscount: safeCart.appliedDiscount || null,
+            items,
+          },
+        };
+      }
+
+      function getCartFinancials(cart) {
+        const items = (cart && cart.items) || [];
+        const subtotalExVat = items.reduce(
+          (sum, it) => sum + (Number(it.qty) || 0) * (Number(it.unitPrice) || 0),
+          0
+        );
+        let discountAmount = 0;
+        const disc = cart && cart.appliedDiscount;
+        if (disc && subtotalExVat > 0) {
+          if (disc.mode === 'FIXED') {
+            discountAmount = Math.min(subtotalExVat, Math.max(0, Number(disc.value) || 0));
+          } else {
+            const pct = Math.min(90, Math.max(0, Number(disc.value) || 0));
+            discountAmount = subtotalExVat * (pct / 100);
+          }
+        }
+        const netTotalExVat = Math.max(0, subtotalExVat - discountAmount);
+        const vatAmount = netTotalExVat * 0.2;
+        const grossIncVat = netTotalExVat + vatAmount;
+        return {
+          itemCount: items.reduce((acc, it) => acc + (Number(it.qty) || 0), 0),
+          lineCount: items.length,
+          subtotalExVat,
+          discountAmount,
+          netTotalExVat,
+          vatAmount,
+          grossIncVat,
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          const rawCustomers = Array.isArray(parsed && parsed.customers) ? parsed.customers : def.customers;
+          return {
+            ...def,
+            ...parsed,
+            customers: rawCustomers.map(normalizeCustomerCart),
+            coupons: Array.isArray(parsed && parsed.coupons) ? parsed.coupons : def.coupons,
+            campaignHistory: Array.isArray(parsed && parsed.campaignHistory) ? parsed.campaignHistory : def.campaignHistory,
+            undoStack: Array.isArray(parsed && parsed.undoStack) ? parsed.undoStack.slice(0, 15) : [],
+          };
+        } catch (_err) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              activeSection: state.activeSection,
+              customerSearch: state.customerSearch,
+              typeFilter: state.typeFilter,
+              statusFilter: state.statusFilter,
+              selectedCustomerId: state.selectedCustomerId,
+              printPreviewMode: state.printPreviewMode,
+              customers: state.customers,
+              coupons: state.coupons,
+              campaignHistory: state.campaignHistory,
+              undoStack: state.undoStack.slice(0, 15),
+            })
+          );
+        } catch (_err) {
+          showCrmBanner('Browser storage full; changes stay active in current session.', 'warn', false);
+        }
+      }
+
+      function pushUndoSnapshot(label) {
+        state.undoStack.unshift({
+          label: label || 'CRM Change',
+          customers: cloneObj(state.customers),
+          coupons: cloneObj(state.coupons),
+          campaignHistory: cloneObj(state.campaignHistory),
+        });
+        if (state.undoStack.length > 15) state.undoStack.length = 15;
+        updateUndoControls();
+      }
+
+      function performUndo() {
+        if (!state.undoStack.length) return;
+        const snap = state.undoStack.shift();
+        state.customers = cloneObj(snap.customers);
+        state.coupons = cloneObj(snap.coupons);
+        state.campaignHistory = cloneObj(snap.campaignHistory);
+        saveState();
+        updateUndoControls();
+        renderAll();
+        showCrmBanner('Undid: ' + snap.label, 'info', false);
+      }
+
+      function updateUndoControls() {
+        const btn = document.getElementById('btnUndoCrmAction');
+        const badge = document.getElementById('undoCrmBadge');
+        const bannerUndo = document.getElementById('crmBannerUndoBtn');
+        const c = state.undoStack.length;
+        if (btn) btn.disabled = c === 0;
+        if (badge) badge.textContent = String(c);
+        if (bannerUndo) {
+          if (c > 0) bannerUndo.classList.remove('hidden');
+          else bannerUndo.classList.add('hidden');
+        }
+      }
+
+      let bannerTimer = null;
+      function showCrmBanner(message, type, allowUndo) {
+        const container = document.getElementById('crmBannerContainer');
+        const banner = document.getElementById('crmBanner');
+        const dot = document.getElementById('crmBannerDot');
+        const text = document.getElementById('crmBannerText');
+        const undoBtn = document.getElementById('crmBannerUndoBtn');
+        if (!container || !banner || !dot || !text) return;
+
+        text.textContent = String(message || '');
+        container.classList.remove('hidden');
+
+        dot.className =
+          'w-2.5 h-2.5 rounded-full shrink-0 ' +
+          (type === 'warn'
+            ? 'bg-amber-500'
+            : type === 'error'
+            ? 'bg-rose-500'
+            : type === 'info'
+            ? 'bg-blue-500'
+            : 'bg-emerald-500');
+
+        banner.className =
+          'w-full rounded-xl border px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm font-medium shadow-xs ' +
+          (type === 'warn'
+            ? 'bg-amber-50 border-amber-200 text-amber-950'
+            : type === 'error'
+            ? 'bg-rose-50 border-rose-200 text-rose-950'
+            : type === 'info'
+            ? 'bg-blue-50 border-blue-200 text-blue-950'
+            : 'bg-white border-[#E5E9F0] text-[#0F172A]');
+
+        if (undoBtn) {
+          if (allowUndo && state.undoStack.length > 0) undoBtn.classList.remove('hidden');
+          else undoBtn.classList.add('hidden');
+        }
+
+        if (bannerTimer) clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => {
+          container.classList.add('hidden');
+        }, 4500);
+      }
+
+      function escapeHtml(val) {
+        return String(val == null ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatGbp(num) {
+        const n = Number(num);
+        const safe = Number.isFinite(n) ? n : 0;
+        return '\u00A3' + safe.toFixed(2);
+      }
+
+      function nowDateStamp() {
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const d = new Date();
+        const day = String(d.getDate()).padStart(2, '0');
+        const mon = months[d.getMonth()] || 'Dec';
+        const yr = d.getFullYear();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${day} ${mon} ${yr} · ${hh}:${mm}`;
+      }
+
+      function updateHeaderAndSidebarStats() {
+        const totalCustomers = state.customers.length;
+        const totalSpend = state.customers.reduce((acc, c) => acc + (Number(c.lifetimeSpend) || 0), 0);
+        const totalOrders = state.customers.reduce(
+          (acc, c) => acc + Math.max(1, (c.orders && c.orders.length) || 1),
+          0
+        );
+        const avgOrder = totalCustomers > 0 ? totalSpend / totalOrders : 0;
+
+        const customersWithCarts = state.customers.filter((c) => c.cart && c.cart.items && c.cart.items.length > 0);
+        const openCartsTotal = customersWithCarts.reduce(
+          (acc, c) => acc + getCartFinancials(c.cart).netTotalExVat,
+          0
+        );
+
+        const newsletterCount = state.customers.filter((c) => Boolean(c.newsletterOptIn)).length;
+        const activeCouponCount = state.coupons.filter((cp) => Boolean(cp.active)).length;
+
+        const totEl = document.getElementById('headerTotalCustomers');
+        const avgEl = document.getElementById('headerAvgOrderValue');
+        const openCartsHeaderEl = document.getElementById('headerOpenCartsSummary');
+        const openCartsSideEl = document.getElementById('sidebarOpenCartsCount');
+        const newsEl = document.getElementById('sidebarNewsletterCount');
+        const coupEl = document.getElementById('sidebarCouponCount');
+        const printLabel = document.getElementById('printDirBtnLabel');
+
+        if (totEl) totEl.textContent = String(totalCustomers);
+        if (avgEl) avgEl.textContent = formatGbp(avgOrder);
+        if (openCartsHeaderEl) {
+          openCartsHeaderEl.textContent = `${customersWithCarts.length} (${formatGbp(openCartsTotal)})`;
+        }
+        if (openCartsSideEl) openCartsSideEl.textContent = String(customersWithCarts.length);
+        if (newsEl) newsEl.textContent = String(newsletterCount);
+        if (coupEl) coupEl.textContent = String(activeCouponCount);
+        if (printLabel) printLabel.textContent = state.printPreviewMode ? 'Exit Print Sheet' : 'Print CRM Sheet';
+      }
+
+      function renderSidebarNav() {
+        const nav = document.getElementById('crmSidebarNav');
+        if (!nav) return;
+
+        const q = (state.navSearch || '').trim().toLowerCase();
+
+        const liveCartCustomers = state.customers.filter((c) => c.cart && c.cart.items && c.cart.items.length > 0);
+        const totalActivityEvents = state.customers.reduce(
+          (acc, c) => acc + ((c.websiteActivity && c.websiteActivity.length) || 0),
+          0
+        );
+        const discountedCartsCount = liveCartCustomers.filter((c) => Boolean(c.cart.appliedDiscount)).length;
+
+        const counts = {
+          ALL_CUSTOMERS: state.customers.length,
+          SEG_NEW: state.customers.filter((c) => c.customerType === 'New Customer').length,
+          SEG_TRADE: state.customers.filter((c) => c.customerType === 'Trade Customer').length,
+          SEG_DIY: state.customers.filter((c) => c.customerType === 'DIY Customer').length,
+          SEG_VIP: state.customers.filter((c) => c.customerType === 'VIP / Repeat').length,
+          SEG_AT_RISK: state.customers.filter((c) => c.customerType === 'At Risk / Inactive').length,
+          CART_ABANDONED: liveCartCustomers.length,
+          CART_ACTIVITY: totalActivityEvents,
+          CART_RECOVERY: discountedCartsCount,
+          CMP_PROMOS: state.campaignHistory.filter((h) => h.kind === 'Promotion').length,
+          CMP_COUPONS: state.coupons.length,
+          CMP_NEWSLETTER: state.customers.filter((c) => Boolean(c.newsletterOptIn)).length,
+          TOOL_ADD_CUSTOMER: null,
+          TOOL_ONBOARDING: state.customers.filter((c) => c.accountStatus === 'Pending Verification').length,
+        };
+
+        const groups = [
+          {
+            title: 'CUSTOMER SEGMENTS',
+            items: [
+              { id: 'ALL_CUSTOMERS', label: 'All Customers', count: counts.ALL_CUSTOMERS },
+              { id: 'SEG_NEW', label: 'New Customer', count: counts.SEG_NEW },
+              { id: 'SEG_TRADE', label: 'Trade Customer', count: counts.SEG_TRADE },
+              { id: 'SEG_DIY', label: 'DIY Customer', count: counts.SEG_DIY },
+              { id: 'SEG_VIP', label: 'VIP / Repeat', count: counts.SEG_VIP },
+              { id: 'SEG_AT_RISK', label: 'At Risk / Inactive', count: counts.SEG_AT_RISK },
+            ],
+          },
+          {
+            title: 'LIVE CART & WEBSITE ACTIVITY',
+            items: [
+              { id: 'CART_ABANDONED', label: 'Active & Abandoned Carts', count: counts.CART_ABANDONED },
+              { id: 'CART_ACTIVITY', label: 'Live Website Activity', count: counts.CART_ACTIVITY },
+              { id: 'CART_RECOVERY', label: 'Cart Recovery & Discounts', count: counts.CART_RECOVERY },
+            ],
+          },
+          {
+            title: 'CAMPAIGNS & OUTREACH',
+            items: [
+              { id: 'CMP_PROMOS', label: 'Promotions & Offers', count: counts.CMP_PROMOS },
+              { id: 'CMP_COUPONS', label: 'Coupons & Codes', count: counts.CMP_COUPONS },
+              { id: 'CMP_NEWSLETTER', label: 'Newsletter Dispatch', count: counts.CMP_NEWSLETTER },
+            ],
+          },
+          {
+            title: 'TOOLS & QUICK ACTIONS',
+            items: [
+              { id: 'TOOL_ADD_CUSTOMER', label: 'Add Customer', count: counts.TOOL_ADD_CUSTOMER },
+              { id: 'TOOL_ONBOARDING', label: 'Account & Onboarding', count: counts.TOOL_ONBOARDING },
+            ],
+          },
+        ];
+
+        const html = groups
+          .map((grp) => {
+            const matched = grp.items.filter(
+              (it) => !q || it.label.toLowerCase().includes(q) || grp.title.toLowerCase().includes(q)
+            );
+            if (!matched.length) return '';
+
+            const rows = matched
+              .map((item) => {
+                const isActive = !state.printPreviewMode && state.activeSection === item.id;
+                return `
+                  <button
+                    type="button"
+                    data-crm-nav="${escapeHtml(item.id)}"
+                    class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition cursor-pointer ${
+                      isActive
+                        ? 'bg-[#0F172A] text-white font-semibold shadow-xs'
+                        : 'text-[#334155] hover:bg-[#F1F5F9] font-medium'
+                    }"
+                  >
+                    <span class="truncate">${escapeHtml(item.label)}</span>
+                    ${
+                      item.count !== null
+                        ? `<span class="font-mono text-[11px] px-1.5 py-0.5 rounded-md tabular-nums shrink-0 ${
+                            isActive ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-700'
+                          }">${item.count}</span>`
+                        : `<span class="text-[11px] font-bold ${isActive ? 'text-blue-300' : 'text-blue-600'}">+</span>`
+                    }
+                  </button>
+                `;
+              })
+              .join('');
+
+            return `
+              <div class="space-y-1">
+                <div class="px-2.5 text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                  ${escapeHtml(grp.title)}
+                </div>
+                <div class="space-y-0.5">${rows}</div>
+              </div>
+            `;
+          })
+          .join('');
+
+        nav.innerHTML = html || `<div class="px-3 py-4 text-xs text-[#64748B] text-center">No matching CRM sections.</div>`;
+      }
+
+      function getFilteredCustomers() {
+        let list = state.customers.slice();
+
+        if (state.activeSection === 'SEG_NEW') list = list.filter((c) => c.customerType === 'New Customer');
+        else if (state.activeSection === 'SEG_TRADE') list = list.filter((c) => c.customerType === 'Trade Customer');
+        else if (state.activeSection === 'SEG_DIY') list = list.filter((c) => c.customerType === 'DIY Customer');
+        else if (state.activeSection === 'SEG_VIP') list = list.filter((c) => c.customerType === 'VIP / Repeat');
+        else if (state.activeSection === 'SEG_AT_RISK') list = list.filter((c) => c.customerType === 'At Risk / Inactive');
+        else if (state.activeSection === 'CMP_NEWSLETTER') list = list.filter((c) => Boolean(c.newsletterOptIn));
+        else if (state.activeSection === 'TOOL_ONBOARDING') list = list.filter((c) => c.accountStatus === 'Pending Verification');
+
+        if (state.typeFilter !== 'ALL') {
+          list = list.filter((c) => c.customerType === state.typeFilter);
+        }
+        if (state.statusFilter !== 'ALL') {
+          list = list.filter((c) => c.accountStatus === state.statusFilter);
+        }
+
+        const q = (state.customerSearch || '').trim().toLowerCase();
+        if (q) {
+          list = list.filter((c) => {
+            const orderHit = (c.orders || []).some(
+              (o) =>
+                String(o.ref || '').toLowerCase().includes(q) ||
+                String(o.summary || '').toLowerCase().includes(q)
+            );
+            return (
+              String(c.fullName || '').toLowerCase().includes(q) ||
+              String(c.companyName || '').toLowerCase().includes(q) ||
+              String(c.email || '').toLowerCase().includes(q) ||
+              String(c.postcode || '').toLowerCase().includes(q) ||
+              String(c.tradeRef || '').toLowerCase().includes(q) ||
+              String(c.preferredBrand || '').toLowerCase().includes(q) ||
+              orderHit
+            );
+          });
+        }
+
+        return list;
+      }
+
+      function customerTypeBadgeHtml(t) {
+        if (t === 'Trade Customer') {
+          return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">Trade Customer</span>';
+        }
+        if (t === 'VIP / Repeat') {
+          return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">VIP / Repeat</span>';
+        }
+        if (t === 'DIY Customer') {
+          return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">DIY Customer</span>';
+        }
+        if (t === 'New Customer') {
+          return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">New Customer</span>';
+        }
+        return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">At Risk / Inactive</span>';
+      }
+
+      function accountStatusBadgeHtml(st) {
+        if (st === 'Active') {
+          return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Active</span>';
+        }
+        if (st === 'Pending Verification') {
+          return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Pending Verification</span>';
+        }
+        return '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800">Suspended</span>';
+      }
+
+      function cartStatusBadgeHtml(cart) {
+        const fin = getCartFinancials(cart);
+        if (!cart || !cart.items || cart.items.length === 0) {
+          return '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">Empty Cart</span>';
+        }
+        if (cart.appliedDiscount) {
+          return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800">Discount Sent &middot; ${formatGbp(fin.netTotalExVat)}</span>`;
+        }
+        if (cart.status === 'Abandoned') {
+          return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900">Abandoned &middot; ${formatGbp(fin.netTotalExVat)}</span>`;
+        }
+        if (cart.status === 'Checkout Started') {
+          return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Checkout &middot; ${formatGbp(fin.netTotalExVat)}</span>`;
+        }
+        return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-100 text-indigo-800">Active Cart &middot; ${formatGbp(fin.netTotalExVat)}</span>`;
+      }
+
+      function renderCrmDirectorySectionHtml() {
+        const list = getFilteredCustomers();
+        const typePills = ['ALL', 'New Customer', 'Trade Customer', 'DIY Customer', 'VIP / Repeat', 'At Risk / Inactive'];
+        const statusPills = ['ALL', 'Active', 'Pending Verification', 'Suspended'];
+
+        const tableRowsHtml = list.length
+          ? list
+              .map((c) => {
+                const latestOrder = c.orders && c.orders.length ? c.orders[0].ref : '—';
+                const latestAct = c.websiteActivity && c.websiteActivity.length ? c.websiteActivity[0] : null;
+                const hasCartItems = c.cart && c.cart.items && c.cart.items.length > 0;
+                return `
+                  <tr class="border-t border-[#E5E9F0] hover:bg-[#FAFBFD] transition">
+                    <td class="py-3 px-3.5">
+                      <div class="font-bold text-xs sm:text-sm text-[#0F172A]">${escapeHtml(c.fullName)}</div>
+                      <div class="text-xs text-[#475569]">${escapeHtml(c.companyName || 'Private / DIY')}</div>
+                      <div class="text-[11px] text-[#64748B] font-mono">${escapeHtml(c.email)} &middot; ${escapeHtml(c.postcode || '')}</div>
+                    </td>
+                    <td class="py-3 px-3 whitespace-nowrap space-y-1">
+                      <div>${customerTypeBadgeHtml(c.customerType)}</div>
+                      <div>${accountStatusBadgeHtml(c.accountStatus)}</div>
+                    </td>
+                    <td class="py-3 px-3 whitespace-nowrap">
+                      <div class="text-xs font-bold text-[#0F172A]">${escapeHtml(c.preferredBrand || 'Egger')}</div>
+                      <div class="text-[11px] font-mono text-[#64748B]">${escapeHtml(c.tradeRef || 'No Ref')}</div>
+                    </td>
+                    <td class="py-3 px-3 text-right font-mono text-xs sm:text-sm font-bold text-[#0F172A] tabular-nums whitespace-nowrap">
+                      ${formatGbp(c.lifetimeSpend)}
+                    </td>
+                    <td class="py-3 px-3 whitespace-nowrap tabular-nums">
+                      <div class="text-xs font-mono font-bold text-blue-700">${Number(c.openOrders) || 0} open</div>
+                      <div class="text-[11px] font-mono text-[#64748B]">Last: ${escapeHtml(latestOrder)}</div>
+                      <div class="text-[11px] text-[#64748B]">${escapeHtml(c.lastOrderDate || '—')}</div>
+                    </td>
+                    <td class="py-3 px-3">
+                      <div class="space-y-1">
+                        <div>${cartStatusBadgeHtml(c.cart)}</div>
+                        <div class="text-[11px] text-[#475569] max-w-[210px] truncate" title="${escapeHtml(latestAct ? latestAct.action : 'No recent activity')}">
+                          ${latestAct ? `${escapeHtml(latestAct.time)}: ${escapeHtml(latestAct.action)}` : 'No recent web activity'}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1 pt-0.5 no-print">
+                          <button
+                            type="button"
+                            data-open-customer-cart="${escapeHtml(c.id)}"
+                            class="px-2 py-0.5 rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-[#0F172A] text-[11px] font-semibold cursor-pointer"
+                          >
+                            View Cart
+                          </button>
+                          ${
+                            hasCartItems
+                              ? `<button
+                                  type="button"
+                                  data-quick-cart-reminder="${escapeHtml(c.id)}"
+                                  class="px-2 py-0.5 rounded-md border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-semibold cursor-pointer"
+                                >
+                                  Remind
+                                </button>
+                                <button
+                                  type="button"
+                                  data-open-customer-cart-discount="${escapeHtml(c.id)}"
+                                  class="px-2 py-0.5 rounded-md border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 text-[11px] font-semibold cursor-pointer"
+                                >
+                                  Cart Discount
+                                </button>`
+                              : ''
+                          }
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3 px-3 whitespace-nowrap no-print">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          data-quick-send-promo="${escapeHtml(c.id)}"
+                          class="px-2.5 py-1 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 text-[11px] font-semibold cursor-pointer"
+                        >
+                          Send Promo
+                        </button>
+                        <button
+                          type="button"
+                          data-quick-issue-coupon="${escapeHtml(c.id)}"
+                          class="px-2.5 py-1 rounded-lg border border-[#E5E9F0] bg-white hover:bg-slate-100 text-[#0F172A] text-[11px] font-semibold cursor-pointer"
+                        >
+                          Issue Coupon
+                        </button>
+                        <button
+                          type="button"
+                          data-quick-toggle-news="${escapeHtml(c.id)}"
+                          class="px-2.5 py-1 rounded-lg border ${
+                            c.newsletterOptIn
+                              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                              : 'border-[#E5E9F0] bg-[#FAFBFD] text-[#475569]'
+                          } text-[11px] font-semibold cursor-pointer"
+                        >
+                          ${c.newsletterOptIn ? 'Newsletter ✓' : '+ Newsletter'}
+                        </button>
+                      </div>
+                    </td>
+                    <td class="py-3 px-3.5 text-right whitespace-nowrap no-print">
+                      <div class="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          data-open-customer-view="${escapeHtml(c.id)}"
+                          class="px-3 py-1.5 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] cursor-pointer"
+                        >
+                          View
+                        </button>
+                        <button
+                          type="button"
+                          data-open-customer-edit="${escapeHtml(c.id)}"
+                          class="px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
+                        >
+                          Edit Account
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              })
+              .join('')
+          : `
+            <tr>
+              <td colspan="8" class="py-8 px-4 text-center text-xs text-[#64748B]">
+                No customers match your current filter. Try resetting filters or adding a new customer.
+              </td>
+            </tr>
+          `;
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Workshop Customer Directory &amp; Account CRM</h2>
+                <p class="text-xs text-[#64748B]">
+                  Manage Trade, New, DIY &amp; VIP joinery accounts, cutlist histories (<span class="font-mono">CLIST</span> / <span class="font-mono">PC26-</span>), and direct outreach &middot; Showing <span class="font-mono font-semibold text-[#0F172A] tabular-nums">${list.length}</span> customer(s).
+                </p>
+              </div>
+              <div class="flex items-center gap-2 no-print">
+                <button
+                  type="button"
+                  id="btnOpenNewAccountModal"
+                  class="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition cursor-pointer"
+                >
+                  + New Customer Account
+                </button>
+              </div>
+            </div>
+
+            <!-- Segment Filter Pills -->
+            <div class="flex flex-wrap items-center gap-1.5 no-print">
+              ${typePills
+                .map(
+                  (tp) => `
+                <button
+                  type="button"
+                  data-crm-type-pill="${escapeHtml(tp)}"
+                  class="px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                    state.typeFilter === tp
+                      ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                      : 'bg-[#FAFBFD] text-[#334155] border-[#E5E9F0] hover:bg-slate-100'
+                  }"
+                >
+                  ${escapeHtml(tp === 'ALL' ? 'All Segments' : tp)}
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+
+            <!-- Search & Account Status Toolbar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+              <div class="relative flex-1 max-w-md">
+                <svg class="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                  id="crmCustomerSearchInput"
+                  type="text"
+                  value="${escapeHtml(state.customerSearch)}"
+                  placeholder="Search name, company, email, postcode, CLIST / PC26-..."
+                  class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs sm:text-sm text-[#0F172A]"
+                />
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${statusPills
+                  .map(
+                    (st) => `
+                  <button
+                    type="button"
+                    data-crm-status-pill="${escapeHtml(st)}"
+                    class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                      state.statusFilter === st
+                        ? 'bg-blue-600 text-white border-blue-600'
+                        : 'bg-[#FAFBFD] text-[#475569] border-[#E5E9F0] hover:bg-slate-100'
+                    }"
+                  >
+                    ${escapeHtml(st === 'ALL' ? 'All Accounts' : st)}
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <!-- Structured CRM Table -->
+            <div class="w-full overflow-x-auto rounded-2xl border border-[#E5E9F0]">
+              <table class="w-full text-left border-collapse min-w-[1120px] bg-white">
+                <thead class="bg-[#FAFBFD] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  <tr>
+                    <th class="py-2.5 px-3.5">Customer &amp; Company</th>
+                    <th class="py-2.5 px-3">Segment &amp; Account</th>
+                    <th class="py-2.5 px-3">Brand &amp; Trade Ref</th>
+                    <th class="py-2.5 px-3 text-right">Lifetime Spend</th>
+                    <th class="py-2.5 px-3">Open Orders / Last</th>
+                    <th class="py-2.5 px-3">Live Cart &amp; Activity</th>
+                    <th class="py-2.5 px-3 no-print">Quick Campaigns</th>
+                    <th class="py-2.5 px-3.5 text-right no-print">Profile</th>
+                  </tr>
+                </thead>
+                <tbody>${tableRowsHtml}</tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderActiveAbandonedCartsBoardHtml() {
+        const cartCustomers = state.customers.filter((c) => c.cart && c.cart.items && c.cart.items.length > 0);
+        const abandonedList = cartCustomers.filter((c) => c.cart.status === 'Abandoned');
+        const totalLiveValue = cartCustomers.reduce((s, c) => s + getCartFinancials(c.cart).netTotalExVat, 0);
+        const abandonedValue = abandonedList.reduce((s, c) => s + getCartFinancials(c.cart).netTotalExVat, 0);
+        const discountedCount = cartCustomers.filter((c) => Boolean(c.cart.appliedDiscount)).length;
+
+        const cardsHtml = cartCustomers.length
+          ? cartCustomers
+              .map((c) => {
+                const fin = getCartFinancials(c.cart);
+                const disc = c.cart.appliedDiscount;
+                const itemsPreview = c.cart.items
+                  .map(
+                    (it) => `
+                  <div class="flex items-start justify-between gap-2 py-1.5 border-t border-[#E5E9F0] text-xs">
+                    <div class="min-w-0">
+                      <div class="font-semibold text-[#0F172A] truncate">${Number(it.qty)}&times; ${escapeHtml(it.name)}</div>
+                      <div class="text-[11px] text-[#64748B] truncate">${escapeHtml(it.spec)}</div>
+                    </div>
+                    <div class="font-mono font-bold text-[#0F172A] shrink-0 tabular-nums">
+                      ${formatGbp((Number(it.qty) || 0) * (Number(it.unitPrice) || 0))}
+                    </div>
+                  </div>
+                `
+                  )
+                  .join('');
+
+                return `
+                  <div class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 flex flex-col justify-between gap-3">
+                    <div class="space-y-2.5">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                            <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-900 text-white">${escapeHtml(c.cart.cartId)}</span>
+                            ${cartStatusBadgeHtml(c.cart)}
+                          </div>
+                          <h3 class="text-sm font-bold text-[#0F172A] truncate">${escapeHtml(c.fullName)}</h3>
+                          <p class="text-xs text-[#475569] truncate">${escapeHtml(c.companyName || 'DIY Customer')} &middot; ${escapeHtml(c.postcode || 'UK')}</p>
+                        </div>
+                        <div class="text-right shrink-0 tabular-nums">
+                          <div class="text-[11px] text-[#64748B]">Updated ${escapeHtml(c.cart.updatedAt)}</div>
+                          <div class="font-mono text-base font-extrabold text-[#0F172A]">${formatGbp(fin.netTotalExVat)}</div>
+                          <div class="text-[10px] text-[#64748B]">Ex. 20% VAT</div>
+                        </div>
+                      </div>
+
+                      ${
+                        disc
+                          ? `<div class="rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-[11px] text-blue-900 flex items-center justify-between gap-2">
+                              <span>Active Cart Code: <strong class="font-mono">${escapeHtml(disc.code)}</strong> (${disc.mode === 'FIXED' ? formatGbp(disc.value) + ' off' : disc.value + '% off'})</span>
+                              <span class="font-mono font-bold">-${formatGbp(fin.discountAmount)}</span>
+                            </div>`
+                          : ''
+                      }
+
+                      <div class="rounded-xl border border-[#E5E9F0] bg-white px-3 py-1">
+                        ${itemsPreview}
+                      </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E5E9F0]">
+                      <span class="text-[11px] text-[#64748B] font-mono tabular-nums">Reminders sent: <strong>${Number(c.cartRemindersSent) || 0}</strong></span>
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          data-open-customer-cart="${escapeHtml(c.id)}"
+                          class="px-3 py-1.5 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] cursor-pointer"
+                        >
+                          Inspect Cart
+                        </button>
+                        <button
+                          type="button"
+                          data-quick-cart-reminder="${escapeHtml(c.id)}"
+                          class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer"
+                        >
+                          Send Reminder
+                        </button>
+                        <button
+                          type="button"
+                          data-open-customer-cart-discount="${escapeHtml(c.id)}"
+                          class="px-3 py-1.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold cursor-pointer"
+                        >
+                          Cart Discount
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')
+          : '<div class="text-xs text-[#64748B] py-4">No active or abandoned customer carts right now.</div>';
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5E9F0]">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Active &amp; Abandoned Customer Carts</h2>
+                <p class="text-xs text-[#64748B]">Inspect live customer cutlist baskets, trigger recovery reminders, or apply a personal cart-locked discount.</p>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-xs tabular-nums">
+                <div class="px-3 py-2 rounded-xl border border-amber-200 bg-amber-50">
+                  <div class="text-[10px] font-bold uppercase text-amber-800">Abandoned (${abandonedList.length})</div>
+                  <div class="font-mono font-extrabold text-amber-950">${formatGbp(abandonedValue)}</div>
+                </div>
+                <div class="px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD]">
+                  <div class="text-[10px] font-bold uppercase text-[#64748B]">Total Open (${cartCustomers.length})</div>
+                  <div class="font-mono font-extrabold text-[#0F172A]">${formatGbp(totalLiveValue)}</div>
+                </div>
+                <div class="px-3 py-2 rounded-xl border border-blue-200 bg-blue-50">
+                  <div class="text-[10px] font-bold uppercase text-blue-800">Cart Offers</div>
+                  <div class="font-mono font-extrabold text-blue-900">${discountedCount} Active</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+              ${cardsHtml}
+            </div>
+          </section>
+        `;
+      }
+
+      function renderLiveWebsiteActivityFeedHtml() {
+        const categories = ['ALL', 'Checkout Drop-Off', 'Cutlist Builder', 'Cart Update', 'Decor View'];
+        const events = [];
+        state.customers.forEach((c) => {
+          (c.websiteActivity || []).forEach((ev) => {
+            if (state.activityCategoryFilter === 'ALL' || ev.category === state.activityCategoryFilter) {
+              events.push({ customer: c, ev });
+            }
+          });
+        });
+
+        const rowsHtml = events.length
+          ? events
+              .map(({ customer, ev }) => {
+                const badgeCls =
+                  ev.category === 'Checkout Drop-Off'
+                    ? 'bg-rose-100 text-rose-800'
+                    : ev.category === 'Cutlist Builder'
+                    ? 'bg-blue-100 text-blue-800'
+                    : ev.category === 'Cart Update'
+                    ? 'bg-amber-100 text-amber-900'
+                    : 'bg-emerald-100 text-emerald-800';
+                return `
+                  <div class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1 min-w-0">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-mono text-[11px] font-bold text-[#475569]">${escapeHtml(ev.time)}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${badgeCls}">${escapeHtml(ev.category)}</span>
+                        <strong class="text-xs sm:text-sm text-[#0F172A]">${escapeHtml(customer.fullName)}</strong>
+                        <span class="text-xs text-[#64748B]">(${escapeHtml(customer.companyName || 'DIY')})</span>
+                      </div>
+                      <div class="text-xs font-semibold text-[#0F172A]">${escapeHtml(ev.action)}</div>
+                      <div class="text-xs text-[#475569]">${escapeHtml(ev.detail)} &middot; <span class="font-mono text-[11px] text-blue-700">${escapeHtml(ev.page)}</span> (${escapeHtml(ev.duration || '1m')})</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        data-open-customer-cart="${escapeHtml(customer.id)}"
+                        class="px-3 py-1.5 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] cursor-pointer"
+                      >
+                        Cart &amp; Timeline
+                      </button>
+                      <button
+                        type="button"
+                        data-open-customer-cart-discount="${escapeHtml(customer.id)}"
+                        class="px-3 py-1.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold cursor-pointer"
+                      >
+                        Send Cart Offer
+                      </button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')
+          : '<div class="text-xs text-[#64748B] py-4">No website events match this category filter.</div>';
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#E5E9F0]">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Live Website &amp; Cutlist Builder Activity</h2>
+                <p class="text-xs text-[#64748B]">Real-time customer storefront sessions, cutlist optimizations, decor swatch views, and checkout drop-offs.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${categories
+                  .map(
+                    (cat) => `
+                  <button
+                    type="button"
+                    data-activity-cat-pill="${escapeHtml(cat)}"
+                    class="px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                      state.activityCategoryFilter === cat
+                        ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                        : 'bg-[#FAFBFD] text-[#334155] border-[#E5E9F0] hover:bg-slate-100'
+                    }"
+                  >
+                    ${escapeHtml(cat === 'ALL' ? 'All Events' : cat)}
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+            <div class="space-y-2.5">${rowsHtml}</div>
+          </section>
+        `;
+      }
+
+      function renderCartRecoveryStudioHtml() {
+        const cartCustomers = state.customers.filter((c) => c.cart && c.cart.items && c.cart.items.length > 0);
+        const optionsHtml = cartCustomers
+          .map((c) => {
+            const fin = getCartFinancials(c.cart);
+            return `<option value="${escapeHtml(c.id)}">${escapeHtml(c.fullName)} (${escapeHtml(c.cart.cartId)} · ${formatGbp(fin.netTotalExVat)})</option>`;
+          })
+          .join('');
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div class="pb-3 border-b border-[#E5E9F0]">
+              <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Cart Recovery &amp; Personal Cart Discount Studio</h2>
+              <p class="text-xs text-[#64748B]">Send immediate recovery reminders or issue a bespoke discount code locked directly to an individual customer's active cart.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <!-- Studio Card A: Cart Reminder Dispatch -->
+              <form id="studioCartReminderForm" class="rounded-2xl border border-amber-200 bg-amber-50/40 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-bold text-[#0F172A]">1. Send Cart Recovery Reminder</h3>
+                  <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-semibold">Recovery Link</span>
+                </div>
+                <div>
+                  <label for="studioReminderCustomerId" class="block text-xs font-semibold text-[#334155] mb-1">Customer &amp; Open Cart</label>
+                  <select id="studioReminderCustomerId" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs font-medium text-[#0F172A]">
+                    ${optionsHtml || '<option value="">No open carts available</option>'}
+                  </select>
+                </div>
+                <div>
+                  <label for="studioReminderChannel" class="block text-xs font-semibold text-[#334155] mb-1">Dispatch Channel</label>
+                  <select id="studioReminderChannel" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs font-medium text-[#0F172A]">
+                    <option value="Email + Magic Cart Link">Email + Magic Cart Link</option>
+                    <option value="WhatsApp Checkout Link">WhatsApp Checkout Link</option>
+                    <option value="SMS / Portal Alert">SMS / Portal Alert</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="studioReminderNote" class="block text-xs font-semibold text-[#334155] mb-1">Message</label>
+                  <input id="studioReminderNote" type="text" value="Your cutlist & board basket is saved—complete checkout to lock your beam saw slot." class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs text-[#0F172A]" />
+                </div>
+                <button type="submit" class="w-full py-2 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition cursor-pointer">
+                  Send Cart Reminder Now
+                </button>
+              </form>
+
+              <!-- Studio Card B: Personal Cart-Locked Discount -->
+              <form id="studioPersonalCartDiscountForm" class="rounded-2xl border border-blue-200 bg-blue-50/40 p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-bold text-[#0F172A]">2. Apply Personal Discount to Customer's Cart</h3>
+                  <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[11px] font-semibold">Cart-Locked</span>
+                </div>
+                <div>
+                  <label for="studioDiscCustomerId" class="block text-xs font-semibold text-[#334155] mb-1">Target Customer Cart</label>
+                  <select id="studioDiscCustomerId" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs font-medium text-[#0F172A]">
+                    ${optionsHtml || '<option value="">No open carts available</option>'}
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label for="studioDiscMode" class="block text-xs font-semibold text-[#334155] mb-1">Discount Type</label>
+                    <select id="studioDiscMode" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs font-medium text-[#0F172A]">
+                      <option value="PERCENT">Percentage (% Off)</option>
+                      <option value="FIXED">Fixed (&pound; Off Ex. VAT)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="studioDiscValue" class="block text-xs font-semibold text-[#334155] mb-1">Discount Value</label>
+                    <input id="studioDiscValue" type="number" min="1" step="0.5" value="10" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white font-mono text-xs font-bold text-[#0F172A]" />
+                  </div>
+                </div>
+                <div>
+                  <label for="studioDiscBonus" class="block text-xs font-semibold text-[#334155] mb-1">Workshop Perk Included</label>
+                  <select id="studioDiscBonus" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs font-medium text-[#0F172A]">
+                    <option value="Free ABS Spool Setup">Free ABS Spool Setup</option>
+                    <option value="Priority Beam Saw Slot">Priority Beam Saw Slot</option>
+                    <option value="Free Local UK Delivery">Free Local UK Delivery</option>
+                  </select>
+                </div>
+                <button type="submit" class="w-full py-2 px-4 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition cursor-pointer">
+                  Apply Discount to Their Cart &amp; Send Link
+                </button>
+              </form>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderCampaignsOutreachStudioHtml() {
+        const couponOptions = state.coupons
+          .map((cp) => `<option value="${escapeHtml(cp.code)}">${escapeHtml(cp.code)} — ${escapeHtml(cp.discountLabel)}</option>`)
+          .join('');
+
+        const couponCards = state.coupons
+          .map(
+            (cp) => `
+          <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-3 flex items-start justify-between gap-2">
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-900 text-white">${escapeHtml(cp.code)}</span>
+                <span class="text-[11px] font-semibold text-blue-700">${escapeHtml(cp.segment)}</span>
+              </div>
+              <div class="text-xs font-semibold text-[#0F172A]">${escapeHtml(cp.discountLabel)}</div>
+              <div class="text-[11px] text-[#64748B] font-mono tabular-nums">Exp: ${escapeHtml(cp.expiry)} &middot; Issued: ${Number(cp.issuedCount) || 0}</div>
+            </div>
+            <button
+              type="button"
+              data-delete-coupon-id="${escapeHtml(cp.id)}"
+              class="px-2 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold cursor-pointer shrink-0"
+            >
+              Remove
+            </button>
+          </div>
+        `
+          )
+          .join('');
+
+        const historyRows = state.campaignHistory
+          .slice(0, 6)
+          .map(
+            (h) => `
+          <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                  h.kind === 'Coupon'
+                    ? 'bg-blue-100 text-blue-800'
+                    : h.kind === 'Newsletter'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-amber-100 text-amber-800'
+                }">${escapeHtml(h.kind)}</span>
+                <strong class="text-[#0F172A] truncate">${escapeHtml(h.title)}</strong>
+              </div>
+              <div class="text-[11px] text-[#64748B] mt-0.5 truncate">${escapeHtml(h.detail)}</div>
+            </div>
+            <div class="text-right font-mono text-[11px] text-[#475569] shrink-0 tabular-nums">
+              <div>Target: <strong>${escapeHtml(h.target)}</strong> (${Number(h.recipients) || 0})</div>
+              <div>${escapeHtml(h.sentAt)}</div>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+
+        return `
+          <section id="campaignsStudioSection" class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-5 no-print">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E5E9F0]">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Campaigns &amp; Outreach Studio</h2>
+                <p class="text-xs text-[#64748B]">
+                  Send promotions, issue workshop discount coupons, or dispatch decor &amp; offcut newsletters to segments or individual customers.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
+              <!-- Card 1: Send Promotion -->
+              <form id="sendPromotionForm" class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-bold text-[#0F172A]">Send Promotion</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">Promo</span>
+                </div>
+                <div>
+                  <label for="promoTargetSelect" class="block text-xs font-semibold text-[#334155] mb-1">Target Segment</label>
+                  <select id="promoTargetSelect" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs font-medium text-[#0F172A]">
+                    <option value="All Customers">All Customers</option>
+                    <option value="New Customer">New Customer</option>
+                    <option value="Trade Customer">Trade Customer</option>
+                    <option value="DIY Customer">DIY Customer</option>
+                    <option value="VIP / Repeat">VIP / Repeat</option>
+                    <option value="At Risk / Inactive">At Risk / Inactive</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="promoHeadlineInput" class="block text-xs font-semibold text-[#334155] mb-1">Promotion Offer</label>
+                  <input id="promoHeadlineInput" type="text" required value="12% Off Egger, Cleaf & Xylo 18mm Panels" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs text-[#0F172A]" />
+                </div>
+                <div>
+                  <label for="promoDetailInput" class="block text-xs font-semibold text-[#334155] mb-1">Workshop Offer Notes</label>
+                  <input id="promoDetailInput" type="text" value="Applies to beam saw & edgebanding cutlists booked this week (Ex. 20% VAT)." class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs text-[#0F172A]" />
+                </div>
+                <button type="submit" class="w-full py-2 px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
+                  Dispatch Promotion
+                </button>
+              </form>
+
+              <!-- Card 2: Coupons & Codes -->
+              <div class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-bold text-[#0F172A]">Coupons &amp; Codes</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[11px] font-semibold">${state.coupons.length} Codes</span>
+                </div>
+
+                <form id="createCouponForm" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input id="newCouponCode" type="text" required placeholder="CODE20-TRADE" class="px-2.5 py-1.5 rounded-xl border border-[#DCE3EE] bg-white font-mono text-xs uppercase text-[#0F172A]" />
+                  <select id="newCouponSegment" class="px-2.5 py-1.5 rounded-xl border border-[#DCE3EE] bg-white text-xs font-medium text-[#0F172A]">
+                    <option value="Trade Customer">Trade Customer</option>
+                    <option value="New Customer">New Customer</option>
+                    <option value="DIY Customer">DIY Customer</option>
+                    <option value="All Customers">All Customers</option>
+                  </select>
+                  <input id="newCouponDesc" type="text" required placeholder="e.g. £30 Off Edgebanding Run" class="sm:col-span-2 px-2.5 py-1.5 rounded-xl border border-[#DCE3EE] bg-white text-xs text-[#0F172A]" />
+                  <button type="submit" class="sm:col-span-2 py-1.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer">
+                    + Create Coupon Code
+                  </button>
+                </form>
+
+                <div class="space-y-2 max-h-40 overflow-y-auto pr-0.5">
+                  ${couponCards}
+                </div>
+              </div>
+
+              <!-- Card 3: Newsletter Dispatch -->
+              <form id="newsletterDispatchForm" class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-bold text-[#0F172A]">Newsletter Dispatch</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">Subscribers</span>
+                </div>
+                <div>
+                  <label for="newsSubjectInput" class="block text-xs font-semibold text-[#334155] mb-1">Newsletter Edition</label>
+                  <input id="newsSubjectInput" type="text" required value="Kronospan, Saviola Eco & Fresh Offcut Bay Stock" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs text-[#0F172A]" />
+                </div>
+                <div>
+                  <label for="newsBodyInput" class="block text-xs font-semibold text-[#334155] mb-1">Bulletin Summary</label>
+                  <input id="newsBodyInput" type="text" value="Weekly update on 18mm board deliveries, PUR edgebanding capacity, and offcut remnants." class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs text-[#0F172A]" />
+                </div>
+                <div class="rounded-xl bg-white border border-[#E5E9F0] p-2.5 text-[11px] text-[#475569]">
+                  Quick coupon attach: <span class="font-mono font-bold text-[#0F172A]">${couponOptions ? state.coupons[0].code : 'NONE'}</span>
+                </div>
+                <button type="submit" class="w-full py-2 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition cursor-pointer">
+                  Send Newsletter
+                </button>
+              </form>
+            </div>
+
+            <!-- Recent Campaign Activity -->
+            <div class="space-y-2 pt-2 border-t border-[#E5E9F0]">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#64748B]">Recent Campaign &amp; Dispatch Log</div>
+              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+                ${historyRows}
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderPrintDirectoryHtml() {
+        const rows = state.customers
+          .map(
+            (c) => `
+          <tr class="border-t border-[#E5E9F0]">
+            <td class="py-2.5 px-3 font-mono text-xs font-bold">${escapeHtml(c.id)}</td>
+            <td class="py-2.5 px-3 text-xs font-bold text-[#0F172A]">${escapeHtml(c.fullName)}</td>
+            <td class="py-2.5 px-3 text-xs text-[#334155]">${escapeHtml(c.companyName || 'DIY')}</td>
+            <td class="py-2.5 px-3 text-xs font-semibold">${escapeHtml(c.customerType)}</td>
+            <td class="py-2.5 px-3 font-mono text-xs">${escapeHtml(c.postcode || '')}</td>
+            <td class="py-2.5 px-3 font-mono text-xs font-bold text-right tabular-nums">${formatGbp(c.lifetimeSpend)}</td>
+            <td class="py-2.5 px-3 text-xs font-semibold">${escapeHtml(c.accountStatus)}</td>
+          </tr>
+        `
+          )
+          .join('');
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5E9F0]">
+              <div>
+                <h2 class="text-lg font-bold text-[#0F172A]">Workshop Customer Directory — Print Sheet</h2>
+                <p class="text-xs text-[#64748B]">Panel Cutting &amp; Edgebanding CRM · Stoke-on-Trent, UK</p>
+              </div>
+              <div class="flex items-center gap-2 no-print">
+                <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-semibold cursor-pointer">Print Sheet</button>
+                <button type="button" id="btnExitPrintDirectory" class="px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-white text-xs font-semibold cursor-pointer">Back to CRM</button>
+              </div>
+            </div>
+            <div class="w-full overflow-x-auto rounded-xl border border-[#E5E9F0]">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-[#FAFBFD] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  <tr>
+                    <th class="py-2.5 px-3">ID</th>
+                    <th class="py-2.5 px-3">Customer</th>
+                    <th class="py-2.5 px-3">Company</th>
+                    <th class="py-2.5 px-3">Type</th>
+                    <th class="py-2.5 px-3">Postcode</th>
+                    <th class="py-2.5 px-3 text-right">Spend</th>
+                    <th class="py-2.5 px-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderDynamicWorkspace() {
+        const container = document.getElementById('crmDynamicWorkspace');
+        if (!container) return;
+
+        if (state.printPreviewMode) {
+          container.innerHTML = renderPrintDirectoryHtml();
+          return;
+        }
+
+        if (state.activeSection === 'CART_ABANDONED') {
+          container.innerHTML =
+            renderActiveAbandonedCartsBoardHtml() + renderCrmDirectorySectionHtml();
+          return;
+        }
+
+        if (state.activeSection === 'CART_ACTIVITY') {
+          container.innerHTML =
+            renderLiveWebsiteActivityFeedHtml() + renderActiveAbandonedCartsBoardHtml();
+          return;
+        }
+
+        if (state.activeSection === 'CART_RECOVERY') {
+          container.innerHTML =
+            renderCartRecoveryStudioHtml() + renderActiveAbandonedCartsBoardHtml();
+          return;
+        }
+
+        if (state.activeSection === 'CMP_PROMOS' || state.activeSection === 'CMP_COUPONS') {
+          container.innerHTML =
+            renderCampaignsOutreachStudioHtml() + renderCrmDirectorySectionHtml();
+          return;
+        }
+
+        container.innerHTML =
+          renderCrmDirectorySectionHtml() + renderCampaignsOutreachStudioHtml();
+      }
+
+      function renderAll() {
+        updateHeaderAndSidebarStats();
+        updateUndoControls();
+        renderSidebarNav();
+        renderDynamicWorkspace();
+      }
+
+      // Drawer Tab & Content Logic
+      function setDrawerTab(tabName) {
+        if (tabName === 'EDIT_ACCOUNT') state.drawerTab = 'EDIT_ACCOUNT';
+        else if (tabName === 'CART_ACTIVITY_TAB') state.drawerTab = 'CART_ACTIVITY_TAB';
+        else state.drawerTab = 'VIEW_CAMPAIGNS';
+
+        const viewPanel = document.getElementById('drawerPanelViewCampaigns');
+        const cartPanel = document.getElementById('drawerPanelCartActivity');
+        const editForm = document.getElementById('drawerAccountForm');
+        const tabViewBtn = document.getElementById('drawerTabViewCampaigns');
+        const tabCartBtn = document.getElementById('drawerTabCartActivity');
+        const tabEditBtn = document.getElementById('drawerTabEditAccount');
+
+        const activeCls =
+          'px-3 py-2 rounded-t-xl border-b-2 text-xs sm:text-sm font-semibold transition cursor-pointer border-[#2563EB] text-[#2563EB] bg-blue-50/40';
+        const inactiveCls =
+          'px-3 py-2 rounded-t-xl border-b-2 text-xs sm:text-sm font-semibold transition cursor-pointer border-transparent text-[#475569] hover:text-[#0F172A]';
+
+        viewPanel?.classList.add('hidden');
+        cartPanel?.classList.add('hidden');
+        editForm?.classList.add('hidden');
+
+        if (tabViewBtn) tabViewBtn.className = inactiveCls;
+        if (tabCartBtn) tabCartBtn.className = 'inline-flex items-center gap-1.5 ' + inactiveCls;
+        if (tabEditBtn) tabEditBtn.className = inactiveCls;
+
+        if (state.drawerTab === 'EDIT_ACCOUNT') {
+          editForm?.classList.remove('hidden');
+          if (tabEditBtn) tabEditBtn.className = activeCls;
+        } else if (state.drawerTab === 'CART_ACTIVITY_TAB') {
+          cartPanel?.classList.remove('hidden');
+          if (tabCartBtn) tabCartBtn.className = 'inline-flex items-center gap-1.5 ' + activeCls;
+        } else {
+          viewPanel?.classList.remove('hidden');
+          if (tabViewBtn) tabViewBtn.className = activeCls;
+        }
+      }
+
+      function updateDrawerCartDiscountPreview(customer) {
+        const prevEl = document.getElementById('drawerCartDiscountLivePreview');
+        if (!prevEl || !customer || !customer.cart) return;
+        const fin = getCartFinancials(customer.cart);
+        const mode = document.getElementById('drawerCartDiscMode')?.value || 'PERCENT';
+        const val = Math.max(0, Number(document.getElementById('drawerCartDiscValue')?.value) || 0);
+        const discAmt =
+          mode === 'FIXED'
+            ? Math.min(fin.subtotalExVat, val)
+            : fin.subtotalExVat * (Math.min(90, val) / 100);
+        const after = Math.max(0, fin.subtotalExVat - discAmt);
+        prevEl.innerHTML = `Basket <strong class="font-mono text-[#0F172A]">${formatGbp(fin.subtotalExVat)}</strong> &minus; <strong class="font-mono text-blue-700">${formatGbp(discAmt)}</strong> = <strong class="font-mono text-emerald-700">${formatGbp(after)}</strong> <span class="text-[11px] text-[#64748B]">(Ex. 20% VAT)</span>`;
+      }
+
+      function renderDrawerCartAndActivityTab(customer) {
+        const cartBox = document.getElementById('drawerCustomerCartContainer');
+        const timelineBox = document.getElementById('drawerWebsiteActivityTimeline');
+        const countBadge = document.getElementById('drawerTabCartCountBadge');
+        const remBadge = document.getElementById('drawerCartReminderCountBadge');
+        const remMsgInput = document.getElementById('drawerReminderMessage');
+        const magicUrlEl = document.getElementById('drawerMagicCartUrlPreview');
+        const discCodeInput = document.getElementById('drawerCartDiscCode');
+        const clearDiscBtn = document.getElementById('btnDrawerClearCartDiscount');
+
+        const cart = customer.cart || { cartId: 'CART-26-000', status: 'Empty', updatedAt: '—', items: [], appliedDiscount: null };
+        const fin = getCartFinancials(cart);
+        const firstName = (customer.fullName || 'Customer').split(' ')[0].toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+        if (countBadge) countBadge.textContent = String(fin.lineCount);
+        if (remBadge) remBadge.textContent = `${Number(customer.cartRemindersSent) || 0} sent`;
+        if (remMsgInput) {
+          remMsgInput.value = `Hi ${(customer.fullName || '').split(' ')[0]}, your ${fin.lineCount}-item panel & edgeband cart (${formatGbp(fin.netTotalExVat)} Ex. VAT) is saved and ready for beam saw scheduling.`;
+        }
+        if (magicUrlEl) {
+          magicUrlEl.textContent = `panelcraft.co.uk/cart/recover/${cart.cartId}`;
+        }
+        if (discCodeInput) {
+          const val = Math.round(Number(document.getElementById('drawerCartDiscValue')?.value) || 10);
+          discCodeInput.value = cart.appliedDiscount ? cart.appliedDiscount.code : `CART${val}-${firstName || 'VIP'}`;
+        }
+        if (clearDiscBtn) {
+          if (cart.appliedDiscount) clearDiscBtn.classList.remove('hidden');
+          else clearDiscBtn.classList.add('hidden');
+        }
+
+        if (cartBox) {
+          const itemRows = cart.items.length
+            ? cart.items
+                .map(
+                  (it, idx) => `
+                <tr class="border-t border-[#E5E9F0]">
+                  <td class="py-2 px-2.5">
+                    <div class="font-semibold text-[#0F172A]">${escapeHtml(it.name)}</div>
+                    <div class="text-[11px] text-[#64748B]">${escapeHtml(it.spec)} &middot; <span class="font-mono">${escapeHtml(it.sku)}</span></div>
+                  </td>
+                  <td class="py-2 px-2 text-center font-mono font-bold tabular-nums">${Number(it.qty)}</td>
+                  <td class="py-2 px-2 text-right font-mono tabular-nums">${formatGbp(it.unitPrice)}</td>
+                  <td class="py-2 px-2.5 text-right font-mono font-bold text-[#0F172A] tabular-nums">
+                    ${formatGbp((Number(it.qty) || 0) * (Number(it.unitPrice) || 0))}
+                    <button type="button" data-remove-cart-item-idx="${idx}" title="Remove item" class="ml-1.5 text-rose-600 hover:text-rose-800 font-bold cursor-pointer">&times;</button>
+                  </td>
+                </tr>
+              `
+                )
+                .join('')
+            : `<tr><td colspan="4" class="py-5 px-3 text-center text-xs text-[#64748B]">This customer's online cart is currently empty. Add a board/cutlist item below to test recovery &amp; discounting.</td></tr>`;
+
+          const discBanner = cart.appliedDiscount
+            ? `
+              <div class="rounded-xl border border-blue-200 bg-blue-50 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div>
+                  <span class="font-bold text-blue-950">Personal Cart Discount Active:</span>
+                  <span class="font-mono font-bold px-2 py-0.5 rounded bg-blue-700 text-white ml-1">${escapeHtml(cart.appliedDiscount.code)}</span>
+                  <span class="text-blue-900 ml-1">(${cart.appliedDiscount.mode === 'FIXED' ? formatGbp(cart.appliedDiscount.value) + ' off' : cart.appliedDiscount.value + '% off'} &middot; ${escapeHtml(cart.appliedDiscount.bonus || 'Standard')})</span>
+                  <div class="font-mono text-[11px] text-blue-800 mt-1">${escapeHtml(cart.appliedDiscount.magicLink)}</div>
+                </div>
+                <div class="font-mono font-extrabold text-blue-950 shrink-0 tabular-nums">-${formatGbp(fin.discountAmount)}</div>
+              </div>
+            `
+            : '';
+
+          cartBox.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-xs sm:text-sm font-bold text-[#0F172A]">Customer Online Cart View</h3>
+                <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-slate-900 text-white">${escapeHtml(cart.cartId)}</span>
+                ${cartStatusBadgeHtml(cart)}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btnDrawerAddSampleCartItem" class="px-2.5 py-1 rounded-lg border border-[#DCE3EE] bg-[#FAFBFD] hover:bg-slate-100 text-[11px] font-semibold text-[#0F172A] cursor-pointer">+ Add Sheet Item</button>
+                ${
+                  cart.items.length
+                    ? `<button type="button" id="btnDrawerMarkCartRecovered" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer">Convert to Order</button>`
+                    : ''
+                }
+              </div>
+            </div>
+
+            ${discBanner}
+
+            <div class="w-full overflow-x-auto rounded-xl border border-[#E5E9F0]">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-[#FAFBFD] text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+                  <tr>
+                    <th class="py-2 px-2.5">Board / Cutlist Item</th>
+                    <th class="py-2 px-2 text-center">Qty</th>
+                    <th class="py-2 px-2 text-right">Unit</th>
+                    <th class="py-2 px-2.5 text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody>${itemRows}</tbody>
+              </table>
+            </div>
+
+            <div class="rounded-xl bg-[#FAFBFD] border border-[#E5E9F0] p-3 flex flex-wrap items-center justify-between gap-3 text-xs tabular-nums">
+              <div>Subtotal: <strong class="font-mono">${formatGbp(fin.subtotalExVat)}</strong></div>
+              <div>Cart Discount: <strong class="font-mono text-blue-700">-${formatGbp(fin.discountAmount)}</strong></div>
+              <div>Net (Ex. VAT): <strong class="font-mono text-sm text-[#0F172A]">${formatGbp(fin.netTotalExVat)}</strong></div>
+              <div>Inc. 20% UK VAT: <strong class="font-mono text-[#475569]">${formatGbp(fin.grossIncVat)}</strong></div>
+            </div>
+          `;
+        }
+
+        if (timelineBox) {
+          const acts = customer.websiteActivity || [];
+          timelineBox.innerHTML = acts.length
+            ? acts
+                .map(
+                  (a) => `
+              <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-2.5 flex items-start justify-between gap-2">
+                <div class="space-y-0.5 min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded bg-white border border-[#E5E9F0] font-semibold text-[11px] text-[#0F172A]">${escapeHtml(a.category || 'Session')}</span>
+                    <strong class="text-[#0F172A]">${escapeHtml(a.action)}</strong>
+                  </div>
+                  <div class="text-[11px] text-[#475569]">${escapeHtml(a.detail)}</div>
+                  <div class="font-mono text-[10px] text-blue-700">${escapeHtml(a.page || '/')} &middot; Dwell ${escapeHtml(a.duration || '1m')}</div>
+                </div>
+                <span class="font-mono text-[11px] text-[#64748B] shrink-0">${escapeHtml(a.time)}</span>
+              </div>
+            `
+                )
+                .join('')
+            : '<div class="text-[#64748B]">No recent website activity recorded for this customer.</div>';
+        }
+
+        updateDrawerCartDiscountPreview(customer);
+      }
+
+      function populateDrawerCouponSelect() {
+        const sel = document.getElementById('drawerCouponCodeSelect');
+        if (!sel) return;
+        sel.innerHTML = state.coupons
+          .map((cp) => `<option value="${escapeHtml(cp.code)}">${escapeHtml(cp.code)} (${escapeHtml(cp.discountLabel)})</option>`)
+          .join('');
+      }
+
+      function renderDrawerViewTab(customer) {
+        const sumEl = document.getElementById('drawerReadOnlySummary');
+        const ordersEl = document.getElementById('drawerOrdersList');
+        const dispEl = document.getElementById('drawerCampaignLogList');
+        const newsChk = document.getElementById('drawerNewsletterToggle');
+
+        if (newsChk) newsChk.checked = Boolean(customer.newsletterOptIn);
+
+        if (sumEl) {
+          sumEl.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div><span class="text-[#64748B] block">Contact Name</span><strong class="text-sm text-[#0F172A]">${escapeHtml(customer.fullName)}</strong></div>
+              <div><span class="text-[#64748B] block">Company / Trade</span><strong class="text-sm text-[#0F172A]">${escapeHtml(customer.companyName || 'DIY / Private')}</strong></div>
+              <div><span class="text-[#64748B] block">Trade Ref / VAT</span><span class="font-mono font-semibold text-[#334155]">${escapeHtml(customer.tradeRef || '—')} &middot; ${escapeHtml(customer.vatNumber || 'Non-VAT')}</span></div>
+              <div><span class="text-[#64748B] block">Preferred Brand</span><strong class="text-blue-700">${escapeHtml(customer.preferredBrand || 'Egger')}</strong></div>
+              <div><span class="text-[#64748B] block">Email &amp; Phone</span><span class="font-mono text-[#334155]">${escapeHtml(customer.email)} &middot; ${escapeHtml(customer.phone || '—')}</span></div>
+              <div><span class="text-[#64748B] block">UK Address &amp; Postcode</span><span class="text-[#334155]">${escapeHtml(customer.address || '—')} <strong class="font-mono">${escapeHtml(customer.postcode || '')}</strong></span></div>
+            </div>
+            <div class="pt-2 border-t border-[#E5E9F0] flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
+              <span>Lifetime Spend: <strong class="font-mono text-sm text-[#0F172A]">${formatGbp(customer.lifetimeSpend)}</strong></span>
+              <span>Open Orders: <strong class="font-mono text-blue-700">${Number(customer.openOrders) || 0}</strong></span>
+              <span>Last Order: <strong class="font-mono text-[#334155]">${escapeHtml(customer.lastOrderDate || '—')}</strong></span>
+            </div>
+            ${
+              customer.materialNotes
+                ? `<div class="pt-2 border-t border-[#E5E9F0] text-xs text-[#475569]"><strong class="text-[#0F172A]">Workshop Notes:</strong> ${escapeHtml(customer.materialNotes)}</div>`
+                : ''
+            }
+          `;
+        }
+
+        if (ordersEl) {
+          const orders = customer.orders || [];
+          ordersEl.innerHTML = orders.length
+            ? orders
+                .map(
+                  (o) => `
+              <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-mono font-bold text-blue-700">${escapeHtml(o.ref)}</span>
+                  <span class="text-[#334155] ml-1.5">${escapeHtml(o.summary)}</span>
+                </div>
+                <div class="text-right font-mono shrink-0 tabular-nums">
+                  <div class="font-bold text-[#0F172A]">${formatGbp(o.total)}</div>
+                  <div class="text-[11px] text-[#64748B]">${escapeHtml(o.status)}</div>
+                </div>
+              </div>
+            `
+                )
+                .join('')
+            : '<div class="text-[#64748B]">No cutlist or order records logged yet.</div>';
+        }
+
+        if (dispEl) {
+          const dispatches = customer.dispatches || [];
+          dispEl.innerHTML = dispatches.length
+            ? dispatches
+                .map(
+                  (d) => `
+              <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <span class="px-2 py-0.5 rounded bg-white border border-[#E5E9F0] font-semibold text-[#0F172A] mr-1.5">${escapeHtml(d.type)}</span>
+                  <span class="text-[#334155]">${escapeHtml(d.label)}</span>
+                </div>
+                <span class="font-mono text-[11px] text-[#64748B] shrink-0">${escapeHtml(d.date)}</span>
+              </div>
+            `
+                )
+                .join('')
+            : '<div class="text-[#64748B]">No promotions, coupons, or newsletters sent to this customer yet.</div>';
+        }
+      }
+
+      function fillDrawerAccountForm(customer, isNew) {
+        const setVal = (id, v) => {
+          const el = document.getElementById(id);
+          if (el) el.value = v == null ? '' : String(v);
+        };
+        const setChk = (id, b) => {
+          const el = document.getElementById(id);
+          if (el) el.checked = Boolean(b);
+        };
+
+        setVal('accCustomerType', customer.customerType || 'New Customer');
+        setVal('accAccountStatus', customer.accountStatus || 'Active');
+        setVal('accFullName', isNew ? '' : customer.fullName);
+        setVal('accCompanyName', isNew ? '' : customer.companyName);
+        setVal('accTradeRef', isNew ? `TRD-${Math.floor(100 + Math.random() * 899)}` : customer.tradeRef);
+        setVal('accVatNumber', isNew ? '' : customer.vatNumber);
+        setVal('accEmail', isNew ? '' : customer.email);
+        setVal('accPhone', isNew ? '' : customer.phone);
+        setVal('accAddress', isNew ? '' : customer.address);
+        setVal('accPostcode', isNew ? '' : customer.postcode);
+        setVal('accPreferredBrand', customer.preferredBrand || 'Egger');
+        setVal('accLifetimeSpend', isNew ? 0 : customer.lifetimeSpend);
+        setVal('accOpenOrders', isNew ? 0 : customer.openOrders);
+        setVal('accMaterialNotes', isNew ? '' : customer.materialNotes);
+        setChk('accNewsletterOptIn', isNew ? true : customer.newsletterOptIn);
+        setChk('accSendWelcomeEmail', true);
+      }
+
+      function openCustomerDrawer(customerId, initialTab, forceNew) {
+        populateDrawerCouponSelect();
+
+        if (forceNew) {
+          state.drawerIsNew = true;
+          state.selectedCustomerId = null;
+          document.getElementById('drawerEditingCustomerId').value = '';
+          document.getElementById('drawerCustomerIdBadge').textContent = 'NEW ACCOUNT';
+          document.getElementById('drawerCustomerTypeBadge').textContent = 'New Customer';
+          document.getElementById('drawerAccountStatusBadge').textContent = 'Account Setup';
+          document.getElementById('drawerCustomerHeading').textContent = 'Create New Customer Account';
+          document.getElementById('btnDeleteDrawerCustomer').classList.add('hidden');
+
+          fillDrawerAccountForm(
+            {
+              customerType: 'New Customer',
+              accountStatus: 'Active',
+              preferredBrand: 'Egger',
+              newsletterOptIn: true,
+            },
+            true
+          );
+
+          document.getElementById('drawerReadOnlySummary').innerHTML =
+            '<div class="text-xs text-[#475569]">Switch to <strong>Edit &amp; Account Creation Details</strong> to complete the new customer profile, or use the form directly.</div>';
+          document.getElementById('drawerOrdersList').innerHTML = '<div class="text-xs text-[#64748B]">Orders appear after account creation.</div>';
+          document.getElementById('drawerCampaignLogList').innerHTML = '<div class="text-xs text-[#64748B]">Welcome &amp; campaign logs appear after creation.</div>';
+
+          setDrawerTab('EDIT_ACCOUNT');
+        } else {
+          const cust = state.customers.find((c) => c.id === customerId) || state.customers[0];
+          if (!cust) return;
+          state.drawerIsNew = false;
+          state.selectedCustomerId = cust.id;
+          document.getElementById('drawerEditingCustomerId').value = cust.id;
+          document.getElementById('drawerCustomerIdBadge').textContent = cust.id;
+          document.getElementById('drawerCustomerTypeBadge').textContent = cust.customerType;
+          document.getElementById('drawerAccountStatusBadge').textContent = cust.accountStatus;
+          document.getElementById('drawerCustomerHeading').textContent = `${cust.fullName}${cust.companyName ? ' · ' + cust.companyName : ''}`;
+          document.getElementById('btnDeleteDrawerCustomer').classList.remove('hidden');
+          document.getElementById('drawerPromoTitleInput').value = '';
+
+          renderDrawerViewTab(cust);
+          renderDrawerCartAndActivityTab(cust);
+          fillDrawerAccountForm(cust, false);
+          setDrawerTab(initialTab || 'VIEW_CAMPAIGNS');
+        }
+
+        document.getElementById('crmDrawerBackdrop')?.classList.remove('hidden');
+        document.getElementById('crmCustomerDrawer')?.classList.remove('translate-x-full');
+      }
+
+      function sendCartReminderToCustomer(customerId, channel, customMessage) {
+        const cust = state.customers.find((c) => c.id === customerId);
+        if (!cust) return;
+        const fin = getCartFinancials(cust.cart);
+        const msg =
+          (customMessage || '').trim() ||
+          `Saved cutlist & board basket reminder (${formatGbp(fin.netTotalExVat)} Ex. VAT)`;
+
+        pushUndoSnapshot(`Send cart reminder to ${cust.fullName}`);
+        cust.cartRemindersSent = (Number(cust.cartRemindersSent) || 0) + 1;
+        cust.dispatches = cust.dispatches || [];
+        cust.dispatches.unshift({
+          type: 'Cart Reminder',
+          label: `${channel}: ${cust.cart.cartId} (${formatGbp(fin.netTotalExVat)})`,
+          date: nowDateStamp().split(' · ')[0],
+        });
+        cust.websiteActivity = cust.websiteActivity || [];
+        cust.websiteActivity.unshift({
+          time: 'Just now',
+          category: 'Cart Update',
+          action: `Cart Reminder Sent via ${channel}`,
+          detail: msg,
+          page: `/cart/recover/${cust.cart.cartId}`,
+          duration: 'Sent',
+        });
+        state.campaignHistory.unshift({
+          id: 'CMP-' + Math.floor(100 + Math.random() * 899),
+          kind: 'Promotion',
+          title: `Cart Reminder (${cust.cart.cartId})`,
+          detail: `${channel} · ${msg}`,
+          target: cust.fullName,
+          sentAt: nowDateStamp(),
+          recipients: 1,
+        });
+
+        saveState();
+        renderAll();
+        showCrmBanner(`Cart recovery reminder sent to ${cust.fullName} via ${channel}.`, 'success', true);
+      }
+
+      function applyPersonalDiscountToCustomerCart(customerId, mode, value, code, bonus, expiry) {
+        const cust = state.customers.find((c) => c.id === customerId);
+        if (!cust || !cust.cart) return;
+        const cleanMode = mode === 'FIXED' ? 'FIXED' : 'PERCENT';
+        const cleanVal = Math.max(1, Number(value) || 10);
+        const firstName = (cust.fullName || 'VIP').split(' ')[0].toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const cleanCode = (code || '').trim().toUpperCase() || `CART${Math.round(cleanVal)}-${firstName}`;
+        const magicLink = `panelcraft.co.uk/cart/recover/${cust.cart.cartId}?code=${encodeURIComponent(cleanCode)}`;
+
+        pushUndoSnapshot(`Apply cart discount ${cleanCode} for ${cust.fullName}`);
+        cust.cart.appliedDiscount = {
+          code: cleanCode,
+          mode: cleanMode,
+          value: cleanVal,
+          bonus: bonus || 'Free ABS Spool Setup',
+          expiry: expiry || '48 Hours',
+          magicLink,
+        };
+        if (cust.cart.items && cust.cart.items.length > 0 && cust.cart.status === 'Abandoned') {
+          cust.cart.status = 'Discount Applied';
+        }
+        const fin = getCartFinancials(cust.cart);
+        const offerText =
+          cleanMode === 'FIXED'
+            ? `${formatGbp(cleanVal)} Off Cart (${cleanCode})`
+            : `${cleanVal}% Off Cart (${cleanCode})`;
+
+        cust.dispatches = cust.dispatches || [];
+        cust.dispatches.unshift({
+          type: 'Cart Discount',
+          label: `${offerText} · New Total ${formatGbp(fin.netTotalExVat)}`,
+          date: nowDateStamp().split(' · ')[0],
+        });
+        cust.websiteActivity = cust.websiteActivity || [];
+        cust.websiteActivity.unshift({
+          time: 'Just now',
+          category: 'Cart Update',
+          action: `Personal Cart Discount Sent: ${offerText}`,
+          detail: `Magic checkout link generated (${bonus || 'Workshop perk'}) · Valid ${expiry || '48 Hours'}`,
+          page: `/cart/recover/${cust.cart.cartId}`,
+          duration: 'Offer Live',
+        });
+        state.campaignHistory.unshift({
+          id: 'CMP-' + Math.floor(100 + Math.random() * 899),
+          kind: 'Coupon',
+          title: `Personal Cart Discount ${cleanCode}`,
+          detail: `${offerText} on ${cust.cart.cartId} · ${magicLink}`,
+          target: cust.fullName,
+          sentAt: nowDateStamp(),
+          recipients: 1,
+        });
+
+        saveState();
+        renderAll();
+        showCrmBanner(
+          `Applied ${offerText} directly to ${cust.fullName}'s cart (${formatGbp(fin.netTotalExVat)} Ex. VAT) & sent link.`,
+          'success',
+          true
+        );
+      }
+
+      function closeCustomerDrawer() {
+        document.getElementById('crmDrawerBackdrop')?.classList.add('hidden');
+        document.getElementById('crmCustomerDrawer')?.classList.add('translate-x-full');
+      }
+
+      function logCampaignToCustomers(kind, title, detail, targetLabel, predicateFn) {
+        const recipients = state.customers.filter(predicateFn);
+        const stamp = nowDateStamp();
+        const shortDate = stamp.split(' · ')[0];
+
+        pushUndoSnapshot(`${kind}: ${title}`);
+
+        recipients.forEach((c) => {
+          c.dispatches = c.dispatches || [];
+          c.dispatches.unshift({
+            type: kind,
+            label: title,
+            date: shortDate,
+          });
+        });
+
+        state.campaignHistory.unshift({
+          id: 'CMP-' + Math.floor(100 + Math.random() * 899),
+          kind,
+          title,
+          detail,
+          target: targetLabel,
+          sentAt: stamp,
+          recipients: recipients.length,
+        });
+
+        saveState();
+        renderAll();
+        showCrmBanner(`${kind} "${title}" sent to ${recipients.length} customer(s) (${targetLabel}).`, 'success', true);
+      }
+
+      function bindEvents() {
+        // Header buttons
+        document.getElementById('btnHeaderOpenCarts')?.addEventListener('click', () => {
+          state.printPreviewMode = false;
+          state.activeSection = 'CART_ABANDONED';
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('btnHeaderAddCustomer')?.addEventListener('click', () => {
+          if (state.printPreviewMode) state.printPreviewMode = false;
+          renderAll();
+          openCustomerDrawer(null, 'EDIT_ACCOUNT', true);
+        });
+
+        document.getElementById('btnTogglePrintDirectory')?.addEventListener('click', () => {
+          state.printPreviewMode = !state.printPreviewMode;
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('btnUndoCrmAction')?.addEventListener('click', performUndo);
+        document.getElementById('crmBannerUndoBtn')?.addEventListener('click', performUndo);
+        document.getElementById('crmBannerCloseBtn')?.addEventListener('click', () => {
+          document.getElementById('crmBannerContainer')?.classList.add('hidden');
+        });
+
+        document.getElementById('btnResetCrmDemo')?.addEventListener('click', () => {
+          const prevUndo = state.undoStack.slice(0, 15);
+          const fresh = createDefaultState();
+          fresh.undoStack = [
+            {
+              label: 'Before Reset CRM Demo',
+              customers: cloneObj(state.customers),
+              coupons: cloneObj(state.coupons),
+              campaignHistory: cloneObj(state.campaignHistory),
+            },
+            ...prevUndo,
+          ].slice(0, 15);
+          state = fresh;
+          saveState();
+          renderAll();
+          showCrmBanner('Demo CRM customers & campaigns restored (Undo available).', 'info', true);
+        });
+
+        // Sidebar search & nav
+        document.getElementById('crmNavSearch')?.addEventListener('input', (e) => {
+          state.navSearch = e.target.value || '';
+          renderSidebarNav();
+        });
+
+        document.getElementById('crmSidebarNav')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-crm-nav]');
+          if (!btn) return;
+          const navId = btn.dataset.crmNav;
+
+          if (navId === 'TOOL_ADD_CUSTOMER') {
+            state.printPreviewMode = false;
+            renderAll();
+            openCustomerDrawer(null, 'EDIT_ACCOUNT', true);
+            return;
+          }
+
+          state.printPreviewMode = false;
+          state.activeSection = navId;
+          if (navId === 'ALL_CUSTOMERS') {
+            state.typeFilter = 'ALL';
+            state.statusFilter = 'ALL';
+          }
+          saveState();
+          renderAll();
+        });
+
+        // Workspace delegated events
+        const ws = document.getElementById('crmDynamicWorkspace');
+        ws?.addEventListener('click', (e) => {
+          if (e.target.closest('#btnOpenNewAccountModal')) {
+            openCustomerDrawer(null, 'EDIT_ACCOUNT', true);
+            return;
+          }
+
+          const typePill = e.target.closest('[data-crm-type-pill]');
+          if (typePill) {
+            state.typeFilter = typePill.dataset.crmTypePill || 'ALL';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          const stPill = e.target.closest('[data-crm-status-pill]');
+          if (stPill) {
+            state.statusFilter = stPill.dataset.crmStatusPill || 'ALL';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          const quickPromo = e.target.closest('[data-quick-send-promo]');
+          if (quickPromo) {
+            const cust = state.customers.find((c) => c.id === quickPromo.dataset.quickSendPromo);
+            if (!cust) return;
+            logCampaignToCustomers(
+              'Promotion',
+              `10% Off ${cust.preferredBrand || 'Egger'} Cutting & Edgeband Run`,
+              `Direct workshop promotion for ${cust.fullName} (${cust.postcode || 'UK'}).`,
+              cust.fullName,
+              (x) => x.id === cust.id
+            );
+            return;
+          }
+
+          const quickCoupon = e.target.closest('[data-quick-issue-coupon]');
+          if (quickCoupon) {
+            const cust = state.customers.find((c) => c.id === quickCoupon.dataset.quickIssueCoupon);
+            if (!cust) return;
+            const defaultCode =
+              cust.customerType === 'DIY Customer'
+                ? 'DIY15-OFFCUT'
+                : cust.customerType === 'New Customer'
+                ? 'WELCOME25-CUT'
+                : 'TRADE10-EGGER';
+            const cp = state.coupons.find((x) => x.code === defaultCode) || state.coupons[0];
+            const codeText = cp ? cp.code : 'TRADE10-EGGER';
+            pushUndoSnapshot(`Issue ${codeText} to ${cust.fullName}`);
+            if (cp) cp.issuedCount = (Number(cp.issuedCount) || 0) + 1;
+            cust.dispatches = cust.dispatches || [];
+            cust.dispatches.unshift({
+              type: 'Coupon',
+              label: `Code ${codeText}`,
+              date: nowDateStamp().split(' · ')[0],
+            });
+            state.campaignHistory.unshift({
+              id: 'CMP-' + Math.floor(100 + Math.random() * 899),
+              kind: 'Coupon',
+              title: `Issued Coupon ${codeText}`,
+              detail: cp ? cp.discountLabel : 'Workshop discount code',
+              target: cust.fullName,
+              sentAt: nowDateStamp(),
+              recipients: 1,
+            });
+            saveState();
+            renderAll();
+            showCrmBanner(`Issued coupon ${codeText} to ${cust.fullName}.`, 'success', true);
+            return;
+          }
+
+          const quickNews = e.target.closest('[data-quick-toggle-news]');
+          if (quickNews) {
+            const cust = state.customers.find((c) => c.id === quickNews.dataset.quickToggleNews);
+            if (!cust) return;
+            pushUndoSnapshot(`Toggle newsletter for ${cust.fullName}`);
+            cust.newsletterOptIn = !Boolean(cust.newsletterOptIn);
+            saveState();
+            renderAll();
+            showCrmBanner(
+              `${cust.fullName} ${cust.newsletterOptIn ? 'subscribed to' : 'unsubscribed from'} newsletter.`,
+              'info',
+              true
+            );
+            return;
+          }
+
+          const viewBtn = e.target.closest('[data-open-customer-view]');
+          if (viewBtn) {
+            openCustomerDrawer(viewBtn.dataset.openCustomerView, 'VIEW_CAMPAIGNS', false);
+            return;
+          }
+
+          const editBtn = e.target.closest('[data-open-customer-edit]');
+          if (editBtn) {
+            openCustomerDrawer(editBtn.dataset.openCustomerEdit, 'EDIT_ACCOUNT', false);
+            return;
+          }
+
+          const openCartBtn = e.target.closest('[data-open-customer-cart]');
+          if (openCartBtn) {
+            openCustomerDrawer(openCartBtn.dataset.openCustomerCart, 'CART_ACTIVITY_TAB', false);
+            return;
+          }
+
+          const openCartDiscBtn = e.target.closest('[data-open-customer-cart-discount]');
+          if (openCartDiscBtn) {
+            openCustomerDrawer(openCartDiscBtn.dataset.openCustomerCartDiscount, 'CART_ACTIVITY_TAB', false);
+            setTimeout(() => {
+              document.getElementById('drawerCartDiscValue')?.focus();
+            }, 60);
+            return;
+          }
+
+          const quickCartRemBtn = e.target.closest('[data-quick-cart-reminder]');
+          if (quickCartRemBtn) {
+            sendCartReminderToCustomer(quickCartRemBtn.dataset.quickCartReminder, 'Email + Magic Cart Link', '');
+            return;
+          }
+
+          const actCatPill = e.target.closest('[data-activity-cat-pill]');
+          if (actCatPill) {
+            state.activityCategoryFilter = actCatPill.dataset.activityCatPill || 'ALL';
+            renderDynamicWorkspace();
+            return;
+          }
+
+          const delCouponBtn = e.target.closest('[data-delete-coupon-id]');
+          if (delCouponBtn) {
+            const idx = state.coupons.findIndex((x) => x.id === delCouponBtn.dataset.deleteCouponId);
+            if (idx === -1) return;
+            pushUndoSnapshot(`Remove coupon ${state.coupons[idx].code}`);
+            state.coupons.splice(idx, 1);
+            saveState();
+            renderAll();
+            showCrmBanner('Removed coupon code (Undo available).', 'warn', true);
+            return;
+          }
+
+          if (e.target.closest('#btnExitPrintDirectory')) {
+            state.printPreviewMode = false;
+            saveState();
+            renderAll();
+          }
+        });
+
+        ws?.addEventListener('input', (e) => {
+          if (e.target && e.target.id === 'crmCustomerSearchInput') {
+            state.customerSearch = e.target.value || '';
+            renderDynamicWorkspace();
+            const reInp = document.getElementById('crmCustomerSearchInput');
+            if (reInp) {
+              reInp.focus();
+              const len = reInp.value.length;
+              reInp.setSelectionRange(len, len);
+            }
+          }
+        });
+
+        ws?.addEventListener('submit', (e) => {
+          if (e.target && e.target.id === 'sendPromotionForm') {
+            e.preventDefault();
+            const target = document.getElementById('promoTargetSelect')?.value || 'All Customers';
+            const headline = (document.getElementById('promoHeadlineInput')?.value || '').trim();
+            const detail = (document.getElementById('promoDetailInput')?.value || '').trim();
+            if (!headline) return;
+            logCampaignToCustomers(
+              'Promotion',
+              headline,
+              detail || 'Workshop promotion dispatch',
+              target,
+              (c) => target === 'All Customers' || c.customerType === target
+            );
+            return;
+          }
+
+          if (e.target && e.target.id === 'createCouponForm') {
+            e.preventDefault();
+            const code = (document.getElementById('newCouponCode')?.value || '').trim().toUpperCase();
+            const segment = document.getElementById('newCouponSegment')?.value || 'Trade Customer';
+            const desc = (document.getElementById('newCouponDesc')?.value || '').trim();
+            if (!code || !desc) return;
+            pushUndoSnapshot(`Create coupon ${code}`);
+            state.coupons.unshift({
+              id: 'CPN-' + Date.now(),
+              code,
+              discountLabel: desc,
+              segment,
+              expiry: '31 Mar 2027',
+              issuedCount: 0,
+              active: true,
+            });
+            saveState();
+            renderAll();
+            showCrmBanner(`Created coupon code ${code} for ${segment}.`, 'success', true);
+            return;
+          }
+
+          if (e.target && e.target.id === 'newsletterDispatchForm') {
+            e.preventDefault();
+            const subj = (document.getElementById('newsSubjectInput')?.value || '').trim();
+            const body = (document.getElementById('newsBodyInput')?.value || '').trim();
+            if (!subj) return;
+            logCampaignToCustomers(
+              'Newsletter',
+              subj,
+              body || 'Workshop decor & offcut newsletter',
+              'Newsletter Subscribers',
+              (c) => Boolean(c.newsletterOptIn)
+            );
+            return;
+          }
+
+          if (e.target && e.target.id === 'studioCartReminderForm') {
+            e.preventDefault();
+            const cid = document.getElementById('studioReminderCustomerId')?.value;
+            const channel = document.getElementById('studioReminderChannel')?.value || 'Email + Magic Cart Link';
+            const note = document.getElementById('studioReminderNote')?.value || '';
+            if (!cid) return;
+            sendCartReminderToCustomer(cid, channel, note);
+            return;
+          }
+
+          if (e.target && e.target.id === 'studioPersonalCartDiscountForm') {
+            e.preventDefault();
+            const cid = document.getElementById('studioDiscCustomerId')?.value;
+            const mode = document.getElementById('studioDiscMode')?.value || 'PERCENT';
+            const val = Number(document.getElementById('studioDiscValue')?.value) || 10;
+            const bonus = document.getElementById('studioDiscBonus')?.value || 'Free ABS Spool Setup';
+            if (!cid) return;
+            applyPersonalDiscountToCustomerCart(cid, mode, val, '', bonus, '48 Hours');
+          }
+        });
+
+        // Drawer events
+        document.getElementById('drawerTabViewCampaigns')?.addEventListener('click', () => setDrawerTab('VIEW_CAMPAIGNS'));
+        document.getElementById('drawerTabCartActivity')?.addEventListener('click', () => setDrawerTab('CART_ACTIVITY_TAB'));
+        document.getElementById('drawerTabEditAccount')?.addEventListener('click', () => setDrawerTab('EDIT_ACCOUNT'));
+        document.getElementById('btnCloseCrmDrawer')?.addEventListener('click', closeCustomerDrawer);
+        document.getElementById('btnCancelCrmDrawer')?.addEventListener('click', closeCustomerDrawer);
+        document.getElementById('crmDrawerBackdrop')?.addEventListener('click', closeCustomerDrawer);
+
+        document.getElementById('drawerCartDiscMode')?.addEventListener('change', () => {
+          const id = document.getElementById('drawerEditingCustomerId')?.value;
+          const cust = state.customers.find((c) => c.id === id);
+          if (cust) updateDrawerCartDiscountPreview(cust);
+        });
+        document.getElementById('drawerCartDiscValue')?.addEventListener('input', () => {
+          const id = document.getElementById('drawerEditingCustomerId')?.value;
+          const cust = state.customers.find((c) => c.id === id);
+          if (cust) updateDrawerCartDiscountPreview(cust);
+        });
+
+        document.getElementById('btnDrawerSendCartReminder')?.addEventListener('click', () => {
+          const id = document.getElementById('drawerEditingCustomerId')?.value;
+          if (!id) return;
+          const channel = document.getElementById('drawerReminderChannel')?.value || 'Email + Magic Cart Link';
+          const msg = document.getElementById('drawerReminderMessage')?.value || '';
+          sendCartReminderToCustomer(id, channel, msg);
+          openCustomerDrawer(id, 'CART_ACTIVITY_TAB', false);
+        });
+
+        document.getElementById('btnDrawerApplyCartDiscount')?.addEventListener('click', () => {
+          const id = document.getElementById('drawerEditingCustomerId')?.value;
+          if (!id) return;
+          const mode = document.getElementById('drawerCartDiscMode')?.value || 'PERCENT';
+          const val = Number(document.getElementById('drawerCartDiscValue')?.value) || 10;
+          const code = document.getElementById('drawerCartDiscCode')?.value || '';
+          const bonus = document.getElementById('drawerCartDiscBonus')?.value || 'Free ABS Spool Setup';
+          const expiry = document.getElementById('drawerCartDiscExpiry')?.value || '48 Hours';
+          applyPersonalDiscountToCustomerCart(id, mode, val, code, bonus, expiry);
+          openCustomerDrawer(id, 'CART_ACTIVITY_TAB', false);
+        });
+
+        document.getElementById('btnDrawerClearCartDiscount')?.addEventListener('click', () => {
+          const id = document.getElementById('drawerEditingCustomerId')?.value;
+          const cust = state.customers.find((c) => c.id === id);
+          if (!cust || !cust.cart) return;
+          pushUndoSnapshot(`Remove cart discount for ${cust.fullName}`);
+          cust.cart.appliedDiscount = null;
+          if (cust.cart.items && cust.cart.items.length > 0 && cust.cart.status === 'Discount Applied') {
+            cust.cart.status = 'Abandoned';
+          }
+          saveState();
+          renderAll();
+          openCustomerDrawer(id, 'CART_ACTIVITY_TAB', false);
+          showCrmBanner(`Removed personal cart discount for ${cust.fullName}.`, 'info', true);
+        });
+
+        document.getElementById('drawerCustomerCartContainer')?.addEventListener('click', (e) => {
+          const id = document.getElementById('drawerEditingCustomerId')?.value;
+          const cust = state.customers.find((c) => c.id === id);
+          if (!cust || !cust.cart) return;
+
+          const remIdxBtn = e.target.closest('[data-remove-cart-item-idx]');
+          if (remIdxBtn) {
+            const idx = Number(remIdxBtn.dataset.removeCartItemIdx);
+            if (!Number.isInteger(idx) || !cust.cart.items[idx]) return;
+            pushUndoSnapshot(`Remove cart item for ${cust.fullName}`);
+            cust.cart.items.splice(idx, 1);
+            if (cust.cart.items.length === 0) cust.cart.status = 'Empty';
+            saveState();
+            renderAll();
+            openCustomerDrawer(id, 'CART_ACTIVITY_TAB', false);
+            return;
+          }
+
+          if (e.target.closest('#btnDrawerAddSampleCartItem')) {
+            pushUndoSnapshot(`Add sheet item to ${cust.fullName}'s cart`);
+            cust.cart.items.push({
+              sku: 'EGG-W1000-18',
+              name: 'Egger W1000 ST9 Premium White 18mm MFC',
+              spec: 'Cut 6 Carcass Panels · 22×1mm ABS Matching Edge',
+              qty: 2,
+              unitPrice: 96.00,
+            });
+            if (cust.cart.status === 'Empty') cust.cart.status = 'Active Session';
+            cust.cart.updatedAt = 'Just now';
+            saveState();
+            renderAll();
+            openCustomerDrawer(id, 'CART_ACTIVITY_TAB', false);
+            showCrmBanner(`Added 2× Egger W1000 sheets to ${cust.fullName}'s cart.`, 'info', true);
+            return;
+          }
+
+          if (e.target.closest('#btnDrawerMarkCartRecovered')) {
+            const fin = getCartFinancials(cust.cart);
+            if (fin.lineCount === 0) return;
+            pushUndoSnapshot(`Convert cart ${cust.cart.cartId} to order`);
+            const newOrderRef = 'CLIST-PC26-' + Math.floor(500 + Math.random() * 499);
+            cust.orders = cust.orders || [];
+            cust.orders.unshift({
+              ref: newOrderRef,
+              summary: `Recovered Cart ${cust.cart.cartId} (${fin.lineCount} lines)`,
+              total: Number(fin.netTotalExVat.toFixed(2)),
+              status: 'Cutting',
+            });
+            cust.lifetimeSpend = (Number(cust.lifetimeSpend) || 0) + fin.netTotalExVat;
+            cust.openOrders = (Number(cust.openOrders) || 0) + 1;
+            cust.lastOrderDate = nowDateStamp().split(' · ')[0];
+            cust.cart.items = [];
+            cust.cart.appliedDiscount = null;
+            cust.cart.status = 'Empty';
+            cust.cart.updatedAt = 'Converted';
+            saveState();
+            renderAll();
+            openCustomerDrawer(id, 'VIEW_CAMPAIGNS', false);
+            showCrmBanner(`Converted ${cust.fullName}'s cart into workshop order ${newOrderRef} (${formatGbp(fin.netTotalExVat)} Ex. VAT).`, 'success', true);
+          }
+        });
+
+        document.getElementById('drawerNewsletterToggle')?.addEventListener('change', (e) => {
+          const id = document.getElementById('drawerEditingCustomerId')?.value;
+          const cust = state.customers.find((c) => c.id === id);
+          if (!cust) return;
+          pushUndoSnapshot(`Newsletter toggle for ${cust.fullName}`);
+          cust.newsletterOptIn = Boolean(e.target.checked);
+          saveState();
+          renderAll();
+          showCrmBanner(`Updated newsletter opt-in for ${cust.fullName}.`, 'info', true);
+        });
+
+        document.getElementById('btnDrawerSendPromo')?.addEventListener('click', () => {
+          const id = document.getElementById('drawerEditingCustomerId')?.value;
+          const cust = state.customers.find((c) => c.id === id);
+          if (!cust) return;
+          const promoTitle =
+            (document.getElementById('drawerPromoTitleInput')?.value || '').trim() ||
+            `10% Off ${cust.preferredBrand || 'Egger'} Sheet & Cutlist Order`;
+          logCampaignToCustomers(
+            'Promotion',
+            promoTitle,
+            `Sent directly to ${cust.email}`,
+            cust.fullName,
+            (x) => x.id === cust.id
+          );
+          openCustomerDrawer(cust.id, 'VIEW_CAMPAIGNS', false);
+        });
+
+        document.getElementById('btnDrawerIssueCoupon')?.addEventListener('click', () => {
+          const id = document.getElementById('drawerEditingCustomerId')?.value;
+          const cust = state.customers.find((c) => c.id === id);
+          const code = document.getElementById('drawerCouponCodeSelect')?.value;
+          if (!cust || !code) return;
+          pushUndoSnapshot(`Assign ${code} to ${cust.fullName}`);
+          const cp = state.coupons.find((x) => x.code === code);
+          if (cp) cp.issuedCount = (Number(cp.issuedCount) || 0) + 1;
+          cust.dispatches = cust.dispatches || [];
+          cust.dispatches.unshift({
+            type: 'Coupon',
+            label: `Code ${code}`,
+            date: nowDateStamp().split(' · ')[0],
+          });
+          state.campaignHistory.unshift({
+            id: 'CMP-' + Math.floor(100 + Math.random() * 899),
+            kind: 'Coupon',
+            title: `Issued Coupon ${code}`,
+            detail: cp ? cp.discountLabel : 'Workshop coupon',
+            target: cust.fullName,
+            sentAt: nowDateStamp(),
+            recipients: 1,
+          });
+          saveState();
+          renderAll();
+          openCustomerDrawer(cust.id, 'VIEW_CAMPAIGNS', false);
+          showCrmBanner(`Assigned coupon ${code} to ${cust.fullName}.`, 'success', true);
+        });
+
+        document.getElementById('btnSaveDrawerAccount')?.addEventListener('click', () => {
+          const fullName = (document.getElementById('accFullName')?.value || '').trim();
+          const email = (document.getElementById('accEmail')?.value || '').trim();
+          if (!fullName || !email) {
+            setDrawerTab('EDIT_ACCOUNT');
+            showCrmBanner('Please enter both Full Name and Email Address.', 'warn', false);
+            return;
+          }
+
+          const customerType = document.getElementById('accCustomerType')?.value || 'New Customer';
+          const accountStatus = document.getElementById('accAccountStatus')?.value || 'Active';
+          const companyName = (document.getElementById('accCompanyName')?.value || '').trim();
+          const tradeRef = (document.getElementById('accTradeRef')?.value || '').trim();
+          const vatNumber = (document.getElementById('accVatNumber')?.value || '').trim();
+          const phone = (document.getElementById('accPhone')?.value || '').trim();
+          const address = (document.getElementById('accAddress')?.value || '').trim();
+          const postcode = (document.getElementById('accPostcode')?.value || '').trim().toUpperCase();
+          const preferredBrand = document.getElementById('accPreferredBrand')?.value || 'Egger';
+          const lifetimeSpend = Math.max(0, Number(document.getElementById('accLifetimeSpend')?.value) || 0);
+          const openOrders = Math.max(0, Math.round(Number(document.getElementById('accOpenOrders')?.value) || 0));
+          const materialNotes = (document.getElementById('accMaterialNotes')?.value || '').trim();
+          const newsletterOptIn = Boolean(document.getElementById('accNewsletterOptIn')?.checked);
+          const sendWelcomeEmail = Boolean(document.getElementById('accSendWelcomeEmail')?.checked);
+
+          if (state.drawerIsNew) {
+            const newId = 'CUS-' + Math.floor(200 + Math.random() * 799);
+            pushUndoSnapshot(`Create account ${fullName}`);
+            const dispatches = [];
+            if (sendWelcomeEmail) {
+              dispatches.push({
+                type: 'Account',
+                label: `Account Created & Welcome Pack (${customerType})`,
+                date: nowDateStamp().split(' · ')[0],
+              });
+            }
+            const created = {
+              id: newId,
+              customerType,
+              accountStatus,
+              fullName,
+              companyName,
+              tradeRef,
+              vatNumber,
+              email,
+              phone,
+              address,
+              postcode,
+              preferredBrand,
+              lifetimeSpend,
+              openOrders,
+              lastOrderDate: nowDateStamp().split(' · ')[0],
+              newsletterOptIn,
+              materialNotes,
+              orders: [],
+              dispatches,
+            };
+            state.customers.unshift(created);
+            saveState();
+            renderAll();
+            openCustomerDrawer(newId, 'VIEW_CAMPAIGNS', false);
+            showCrmBanner(`Created ${customerType} account for ${fullName}.`, 'success', true);
+          } else {
+            const existingId = document.getElementById('drawerEditingCustomerId')?.value;
+            const idx = state.customers.findIndex((c) => c.id === existingId);
+            if (idx === -1) return;
+            pushUndoSnapshot(`Update account ${state.customers[idx].fullName}`);
+            state.customers[idx] = {
+              ...state.customers[idx],
+              customerType,
+              accountStatus,
+              fullName,
+              companyName,
+              tradeRef,
+              vatNumber,
+              email,
+              phone,
+              address,
+              postcode,
+              preferredBrand,
+              lifetimeSpend,
+              openOrders,
+              materialNotes,
+              newsletterOptIn,
+            };
+            saveState();
+            renderAll();
+            openCustomerDrawer(existingId, 'VIEW_CAMPAIGNS', false);
+            showCrmBanner(`Saved account details for ${fullName}.`, 'success', true);
+          }
+        });
+
+        document.getElementById('btnDeleteDrawerCustomer')?.addEventListener('click', () => {
+          const existingId = document.getElementById('drawerEditingCustomerId')?.value;
+          const idx = state.customers.findIndex((c) => c.id === existingId);
+          if (idx === -1) return;
+          const removed = state.customers[idx];
+          pushUndoSnapshot(`Delete customer ${removed.fullName}`);
+          state.customers.splice(idx, 1);
+          saveState();
+          closeCustomerDrawer();
+          renderAll();
+          showCrmBanner(`Removed customer "${removed.fullName}" (Undo available).`, 'warn', true);
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            const drawer = document.getElementById('crmCustomerDrawer');
+            if (drawer && !drawer.classList.contains('translate-x-full')) {
+              closeCustomerDrawer();
+            }
+          }
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        bindEvents();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>

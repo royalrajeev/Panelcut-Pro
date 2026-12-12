@@ -1,0 +1,2162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Content &amp; Page Builder — PanelCraft Workshop Backend CMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            card: '0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03)',
+            drawer: '-12px 0 32px rgba(15, 23, 42, 0.14)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #F4F6F9;
+      color: #0F172A;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #FFFFFF !important;
+      }
+    }
+  </style>
+</head>
+<body class="w-full min-h-screen bg-[#F4F6F9] text-[#0F172A]">
+  <!-- Sticky Top Header Bar -->
+  <header class="w-full bg-white border-b border-[#E5E9F0] sticky top-0 z-30 no-print">
+    <div class="w-full px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <!-- Left Title & Breadcrumb -->
+      <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+        <div class="w-11 h-11 rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] flex items-center justify-center shrink-0 text-[#2563EB] shadow-xs">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="9" y1="3" x2="9" y2="21"></line>
+            <line x1="9" y1="12" x2="21" y2="12"></line>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A] leading-tight">
+            Content &amp; Page Builder
+          </h1>
+          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-[#64748B] mt-0.5">
+            <span>Home</span>
+            <span>&rsaquo;</span>
+            <span>Backend CMS</span>
+            <span>&rsaquo;</span>
+            <span class="font-semibold text-[#2563EB]">Content &amp; Page Builder</span>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Right Status Pills & Quick Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] text-xs tabular-nums">
+          <span class="text-[#64748B] font-medium">Published:</span>
+          <span id="hdrPublishedCount" class="font-mono font-bold text-emerald-700">0</span>
+          <span class="text-[#CBD5E1]">|</span>
+          <span class="text-[#64748B] font-medium">Drafts:</span>
+          <span id="hdrDraftsCount" class="font-mono font-bold text-amber-700">0</span>
+          <span class="text-[#CBD5E1]">|</span>
+          <span class="text-[#64748B] font-medium">Active Banners:</span>
+          <span id="hdrActiveBannersCount" class="font-mono font-bold text-[#2563EB]">0</span>
+        </div>
+
+        <button
+          id="btnHeaderNewPost"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-50 text-[#0F172A] text-xs font-semibold transition cursor-pointer"
+        >
+          <span>+ New Post</span>
+        </button>
+
+        <button
+          id="btnHeaderNewPage"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition cursor-pointer"
+        >
+          <span>+ New Page</span>
+        </button>
+
+        <button
+          id="btnHeaderPrintSheet"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold transition cursor-pointer"
+        >
+          <span id="hdrPrintLabel">Print CMS Sheet</span>
+        </button>
+
+        <button
+          id="btnHeaderUndo"
+          type="button"
+          disabled
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed text-[#0F172A] text-xs font-semibold transition cursor-pointer"
+        >
+          <span>Undo</span>
+          <span id="hdrUndoCount" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">0</span>
+        </button>
+
+        <button
+          id="btnHeaderResetDemo"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer"
+        >
+          <span>Reset Demo Data</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Inline Notification Banner (Zero alert()/confirm()) -->
+  <div id="cmsBannerContainer" class="w-full px-4 sm:px-6 lg:px-8 pt-3 no-print hidden">
+    <div id="cmsBanner" class="w-full rounded-xl border px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm font-medium bg-white border-[#E5E9F0] text-[#0F172A] shadow-xs">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="cmsBannerDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+        <span id="cmsBannerText" class="truncate">Ready</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="cmsBannerUndoBtn"
+          type="button"
+          class="hidden px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition cursor-pointer"
+        >
+          Undo Last
+        </button>
+        <button
+          id="cmsBannerCloseBtn"
+          type="button"
+          aria-label="Close notification"
+          class="px-2 py-0.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 text-xs font-semibold transition cursor-pointer"
+        >
+          &times;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Two-Column Backend CMS Layout -->
+  <main class="w-full px-4 sm:px-6 lg:px-8 py-5">
+    <div class="w-full flex flex-col lg:flex-row items-start gap-5">
+      <!-- Left Searchable WordPress-Style CMS Sidebar -->
+      <aside class="w-full lg:w-[285px] xl:w-[300px] shrink-0 bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-3.5 space-y-4 no-print">
+        <div class="relative">
+          <svg class="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="cmsNavSearchInput"
+            type="text"
+            placeholder="Search CMS menu..."
+            aria-label="Search CMS menu"
+            class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition"
+          />
+        </div>
+
+        <nav id="cmsSideNavContainer" aria-label="WordPress CMS Navigation" class="space-y-4"></nav>
+
+        <!-- Compact Workshop Storefront Status Card -->
+        <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-3 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-[#475569]">Active WP Plugins</span>
+            <span id="sideActivePluginsCount" class="font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 tabular-nums">0/5</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-[#475569]">Tax &amp; Currency</span>
+            <span class="font-mono font-bold text-[#0F172A]">GBP (£) · 20% VAT</span>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-[#E5E9F0]">
+            <span class="text-[#64748B]">Workshop Hub</span>
+            <span class="font-mono text-[11px] text-[#334155]">Fenton, ST4 · UK</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Dynamic CMS Workspace -->
+      <section id="cmsMainWorkspace" class="w-full flex-1 min-w-0 space-y-5"></section>
+    </div>
+  </main>
+
+  <!-- Slide-Over WordPress Plugin Settings & Banner Inspector Drawer -->
+  <div id="cmsDrawerBackdrop" class="fixed inset-0 bg-slate-900/40 z-40 hidden no-print" aria-hidden="true"></div>
+  <aside
+    id="cmsInspectorDrawer"
+    aria-label="Plugin and Banner Inspector Drawer"
+    class="fixed top-0 right-0 h-full w-full max-w-lg bg-white border-l border-[#E5E9F0] shadow-drawer z-50 transform translate-x-full transition-transform duration-200 flex flex-col no-print"
+  >
+    <div class="px-5 py-4 border-b border-[#E5E9F0] bg-[#FAFBFD] flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <span id="drwTagBadge" class="px-2 py-0.5 rounded bg-[#2563EB] text-white font-mono text-[11px] font-bold">PLUGIN CONFIG</span>
+        <h2 id="drwTitleHeading" class="text-base sm:text-lg font-bold text-[#0F172A] truncate mt-1">Inspector</h2>
+      </div>
+      <button
+        id="btnCloseCmsDrawer"
+        type="button"
+        aria-label="Close drawer"
+        class="w-8 h-8 rounded-lg border border-[#E5E9F0] bg-white hover:bg-slate-100 text-slate-600 font-bold cursor-pointer"
+      >
+        &times;
+      </button>
+    </div>
+    <div id="cmsDrawerBody" class="flex-1 overflow-y-auto p-5 space-y-4 text-xs"></div>
+    <div id="cmsDrawerFooter" class="px-5 py-3.5 border-t border-[#E5E9F0] bg-[#FAFBFD] flex items-center justify-end gap-2"></div>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'panelcraft_wp_backend_cms_v1';
+
+      function cloneObj(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function escapeHtml(val) {
+        return String(val == null ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function slugifyTitle(str) {
+        return String(str || '')
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '') || 'untitled-workshop-item';
+      }
+
+      function nowDateStamp() {
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const d = new Date();
+        return `${String(d.getDate()).padStart(2, '0')} ${months[d.getMonth()] || 'Dec'} ${d.getFullYear()}`;
+      }
+
+      function createDefaultState() {
+        return {
+          activeSection: 'HOME_BUILDER',
+          navSearch: '',
+          printMode: false,
+          previewDevice: 'DESKTOP',
+          contentFilterType: 'ALL',
+          contentSearch: '',
+          undoStack: [],
+          editingItemId: 'PG-101',
+          editingItemKind: 'PAGE', // 'PAGE' | 'POST'
+          editorDraft: {
+            id: 'PG-101',
+            kind: 'PAGE',
+            title: 'Bespoke Panel Cutting, Edgebanding & Fitted Kitchens',
+            slug: 'bespoke-panel-cutting-fitted-kitchens',
+            status: 'Published',
+            template: 'Full-Width Landing',
+            category: 'Panel Cutting & Joinery',
+            tags: 'Egger, Kronospan, Cleaf, Beam Saw, ST4',
+            featuredDecor: 'Egger H3303 Natural Hamilton Oak 18mm',
+            seoTitle: 'Bespoke Panel Cutting & Edgebanding Stoke-on-Trent | PanelCraft',
+            seoDescription: 'CNC beam saw panel cutting, 22mm PUR/ABS edgebanding, made-to-measure doors & wardrobes in Egger, Kronospan, Cleaf & Xylo. Instant GBP quote + 20% VAT.',
+            blocks: [
+              {
+                id: 'BLK-1',
+                type: 'HERO_BANNER',
+                heading: 'Precision CNC Panel Cutting & Edgebanding Built for UK Joiners',
+                subcopy: 'Upload your DXF or cutlist (CLIST-PC26-0418) for same-week beam saw cutting, 22×1mm / 22×2mm ABS edging, and trade delivery from Stoke-on-Trent.',
+                badge: 'STOCK IN FENTON · £38.40 EX VAT / SHEET',
+                ctaLabel: 'Launch 2D Cutlist Builder',
+                ctaUrl: '#cutlist-builder',
+                theme: 'SLATE_BLUE',
+                align: 'LEFT',
+              },
+              {
+                id: 'BLK-2',
+                type: 'DECOR_SHOWCASE',
+                heading: 'Synchronized Pore & Architectural Board Decors',
+                subcopy: 'Every sheet is matched to factory-grade ABS or PUR edgebanding with vertical grain-lock verification prior to cutting.',
+                leftDecor: 'Egger H3303 Natural Hamilton Oak 18mm (£42.50 ex VAT)',
+                rightDecor: 'Cleaf S079 Navona Synchronized 18mm (£68.00 ex VAT)',
+                note: 'Kerf allowance: 3.2mm beam saw blade · Edge trim: 0.5mm flush.',
+              },
+              {
+                id: 'BLK-3',
+                type: 'CUTLIST_CALLOUT',
+                heading: 'Kerf & Grain-Lock Tolerance Guarantee (CLIST & PC26-)',
+                subcopy: 'All tall larder doors, wardrobe gables, and island end panels undergo automated grain-direction checks and 35mm Blum hinge hole verification.',
+                refCode: 'CLIST-PC26-0418 · 92.4% Sheet Yield',
+                highlightMetric: '±0.15mm Beam Saw Repeatability',
+              },
+              {
+                id: 'BLK-4',
+                type: 'FAQ_ACCORDION',
+                heading: 'Frequently Asked Workshop & Trade Questions',
+                q1: 'Are sheet prices shown excluding or including 20% UK VAT?',
+                a1: 'Trade sheet prices are displayed ex VAT (£) with automatic 20% UK VAT calculation on quotes and invoices.',
+                q2: 'Can I book a live CAD screen-share before beam saw release?',
+                a2: 'Yes — join a Net Meeting directly with our CAD & Beam Saw specialists to sign off nests and hinge drilling.',
+              },
+              {
+                id: 'BLK-5',
+                type: 'CTA_STRIP',
+                heading: 'Ready to Cut Your Next Kitchen or Fitted Wardrobe Run?',
+                subcopy: 'Book a Fenton showroom swatch session, laser site survey, or Net Meeting CAD review today.',
+                ctaLabel: 'Book Workshop Appointment',
+                ctaUrl: '#appointments',
+              },
+            ],
+          },
+          items: [
+            {
+              id: 'PG-101',
+              kind: 'PAGE',
+              title: 'Bespoke Panel Cutting, Edgebanding & Fitted Kitchens',
+              slug: 'bespoke-panel-cutting-fitted-kitchens',
+              status: 'Published',
+              template: 'Full-Width Landing',
+              category: 'Panel Cutting & Joinery',
+              tags: 'Egger, Kronospan, Cleaf, Beam Saw, ST4',
+              featuredDecor: 'Egger H3303 Natural Hamilton Oak 18mm',
+              seoTitle: 'Bespoke Panel Cutting & Edgebanding Stoke-on-Trent | PanelCraft',
+              seoDescription: 'CNC beam saw panel cutting, 22mm PUR/ABS edgebanding, made-to-measure doors & wardrobes in Egger, Kronospan, Cleaf & Xylo.',
+              updatedAt: '12 Dec 2026',
+              blocksCount: 5,
+              blocks: [
+                {
+                  id: 'BLK-1',
+                  type: 'HERO_BANNER',
+                  heading: 'Precision CNC Panel Cutting & Edgebanding Built for UK Joiners',
+                  subcopy: 'Upload your DXF or cutlist (CLIST-PC26-0418) for same-week beam saw cutting, 22×1mm / 22×2mm ABS edging, and trade delivery from Stoke-on-Trent.',
+                  badge: 'STOCK IN FENTON · £38.40 EX VAT / SHEET',
+                  ctaLabel: 'Launch 2D Cutlist Builder',
+                  ctaUrl: '#cutlist-builder',
+                  theme: 'SLATE_BLUE',
+                  align: 'LEFT',
+                },
+                {
+                  id: 'BLK-2',
+                  type: 'DECOR_SHOWCASE',
+                  heading: 'Synchronized Pore & Architectural Board Decors',
+                  subcopy: 'Every sheet is matched to factory-grade ABS or PUR edgebanding with vertical grain-lock verification prior to cutting.',
+                  leftDecor: 'Egger H3303 Natural Hamilton Oak 18mm (£42.50 ex VAT)',
+                  rightDecor: 'Cleaf S079 Navona Synchronized 18mm (£68.00 ex VAT)',
+                  note: 'Kerf allowance: 3.2mm beam saw blade · Edge trim: 0.5mm flush.',
+                },
+                {
+                  id: 'BLK-3',
+                  type: 'CUTLIST_CALLOUT',
+                  heading: 'Kerf & Grain-Lock Tolerance Guarantee (CLIST & PC26-)',
+                  subcopy: 'All tall larder doors, wardrobe gables, and island end panels undergo automated grain-direction checks and 35mm Blum hinge hole verification.',
+                  refCode: 'CLIST-PC26-0418 · 92.4% Sheet Yield',
+                  highlightMetric: '±0.15mm Beam Saw Repeatability',
+                },
+                {
+                  id: 'BLK-4',
+                  type: 'FAQ_ACCORDION',
+                  heading: 'Frequently Asked Workshop & Trade Questions',
+                  q1: 'Are sheet prices shown excluding or including 20% UK VAT?',
+                  a1: 'Trade sheet prices are displayed ex VAT (£) with automatic 20% UK VAT calculation on quotes and invoices.',
+                  q2: 'Can I book a live CAD screen-share before beam saw release?',
+                  a2: 'Yes — join a Net Meeting directly with our CAD & Beam Saw specialists to sign off nests and hinge drilling.',
+                },
+                {
+                  id: 'BLK-5',
+                  type: 'CTA_STRIP',
+                  heading: 'Ready to Cut Your Next Kitchen or Fitted Wardrobe Run?',
+                  subcopy: 'Book a Fenton showroom swatch session, laser site survey, or Net Meeting CAD review today.',
+                  ctaLabel: 'Book Workshop Appointment',
+                  ctaUrl: '#appointments',
+                },
+              ],
+            },
+            {
+              id: 'PG-102',
+              kind: 'PAGE',
+              title: 'Made-to-Measure Wardrobe Doors & Carcass Systems',
+              slug: 'made-to-measure-wardrobe-doors-carcasses',
+              status: 'Published',
+              template: 'Service Page',
+              category: 'Wardrobes & Doors',
+              tags: 'Xylo Rovere, Kronospan 8685, 18mm MFC, Hinges',
+              featuredDecor: 'Xylo Rovere Natural Synchronized 18mm',
+              seoTitle: 'Made-to-Measure Wardrobe Doors & Carcasses | PanelCraft UK',
+              seoDescription: 'Custom cut wardrobe doors, 18mm MFC carcasses, and CNC hinge drilling with exact UK millimetre sizing.',
+              updatedAt: '10 Dec 2026',
+              blocksCount: 3,
+              blocks: [
+                {
+                  id: 'BLK-201',
+                  type: 'HERO_BANNER',
+                  heading: 'Made-to-Measure Wardrobe Doors & 18mm Carcasses',
+                  subcopy: 'Cut to exact millimetre dimensions with matching ABS edgebanding and optional 35mm hinge cup boring.',
+                  badge: 'MADE TO MILLIMETRE · 5-DAY TURNAROUND',
+                  ctaLabel: 'Configure Wardrobe Run',
+                  ctaUrl: '#wardrobes',
+                  theme: 'OBSIDIAN_GOLD',
+                  align: 'LEFT',
+                },
+                {
+                  id: 'BLK-202',
+                  type: 'DECOR_SHOWCASE',
+                  heading: 'Warm Woodgrain & Crisp Carcass Pairings',
+                  subcopy: 'Pair Xylo Rovere or Egger Oak fronts with durable 18mm MFC carcasses.',
+                  leftDecor: 'Xylo Rovere Natural Synchronized 18mm',
+                  rightDecor: 'Kronospan 8685 Snow White 18mm MFC',
+                  note: 'Includes pre-milled back-panel grooves on carcass gables.',
+                },
+                {
+                  id: 'BLK-203',
+                  type: 'CTA_STRIP',
+                  heading: 'Need a Laser Site Measure in Staffordshire or Cheshire?',
+                  subcopy: 'Our surveyors check uneven ceilings and alcoves before cutting a single board.',
+                  ctaLabel: 'Book Laser Site Survey',
+                  ctaUrl: '#site-measure',
+                },
+              ],
+            },
+            {
+              id: 'PST-201',
+              kind: 'POST',
+              title: 'Why Grain-Lock & 3.2mm Kerf Matter on Tall Kitchen Larder Doors',
+              slug: 'grain-lock-3-2mm-kerf-tall-larder-doors',
+              status: 'Published',
+              template: 'Cutlist & Decor Guide',
+              category: 'CAD & Beam Saw Guides',
+              tags: 'Grain Lock, Kerf, Egger H3303, Larder Doors',
+              featuredDecor: 'Egger H3303 Natural Hamilton Oak 18mm',
+              seoTitle: 'Grain-Lock & 3.2mm Kerf Guide for Tall Larder Doors | PanelCraft Blog',
+              seoDescription: 'Learn how grain direction lock and 3.2mm beam saw kerf optimization prevent mismatch on tall oak kitchen larder doors.',
+              updatedAt: '11 Dec 2026',
+              blocksCount: 3,
+              blocks: [
+                {
+                  id: 'BLK-301',
+                  type: 'HERO_BANNER',
+                  heading: 'Grain-Lock & 3.2mm Kerf on Tall Larder Doors',
+                  subcopy: 'How our CAD team prevents accidental rotation when nesting 2150mm tall woodgrain kitchen doors.',
+                  badge: 'WORKSHOP TECHNICAL BLOG · CLIST-PC26',
+                  ctaLabel: 'View Sample Cutlist Nest',
+                  ctaUrl: '#cutlist-sample',
+                  theme: 'COBALT_ROYAL',
+                  align: 'LEFT',
+                },
+                {
+                  id: 'BLK-302',
+                  type: 'CUTLIST_CALLOUT',
+                  heading: 'Vertical Grain Lock vs. Sheet Yield Balance',
+                  subcopy: 'Locking grain vertically on full-height doors guarantees continuous oak figure across stacked bank runs.',
+                  refCode: 'PC26-0418 · 2800×2070mm Sheet',
+                  highlightMetric: '0° Rotation Lock Verified',
+                },
+                {
+                  id: 'BLK-303',
+                  type: 'FAQ_ACCORDION',
+                  heading: 'Quick Answers for Kitchen Fitters',
+                  q1: 'Does grain lock reduce sheet yield?',
+                  a1: 'Slightly on offcuts, which we automatically route into drawer fronts or matching plinths.',
+                  q2: 'Can I review the nest before cutting?',
+                  a2: 'Yes — every CAD nest can be approved during a live Net Meeting.',
+                },
+              ],
+            },
+            {
+              id: 'PST-202',
+              kind: 'POST',
+              title: 'Cleaf S079 Navona vs. Egger H3303: Choosing Architectural Surfaces',
+              slug: 'cleaf-s079-navona-vs-egger-h3303',
+              status: 'Draft',
+              template: 'Cutlist & Decor Guide',
+              category: 'Decor & Swatch Notes',
+              tags: 'Cleaf S079, Egger H3303, PUR Edgebanding',
+              featuredDecor: 'Cleaf S079 Navona Synchronized 18mm',
+              seoTitle: 'Cleaf S079 Navona vs Egger H3303 Board Comparison | PanelCraft',
+              seoDescription: 'Comparing Cleaf synchronized pore panels and Egger natural oak decors for UK bespoke joinery.',
+              updatedAt: '09 Dec 2026',
+              blocksCount: 2,
+              blocks: [
+                {
+                  id: 'BLK-401',
+                  type: 'DECOR_SHOWCASE',
+                  heading: 'Deep Synchronized Texture vs. Classic Timber Warmth',
+                  subcopy: 'Inspect both finishes side-by-side at our Fenton showroom or over a live Net Meeting.',
+                  leftDecor: 'Cleaf S079 Navona Synchronized 18mm',
+                  rightDecor: 'Egger H3303 Natural Hamilton Oak 18mm',
+                  note: 'PUR glue line recommended for wet-zone kitchen runs.',
+                },
+                {
+                  id: 'BLK-402',
+                  type: 'CTA_STRIP',
+                  heading: 'Order Physical Swatch Samples Before Cutting',
+                  subcopy: 'Test finish sheen in your client’s actual room lighting.',
+                  ctaLabel: 'Request Swatch Pack',
+                  ctaUrl: '#swatches',
+                },
+              ],
+            },
+          ],
+          banners: [
+            {
+              id: 'BNR-01',
+              name: 'Homepage Primary Hero — Beam Saw & Edgebanding',
+              slot: 'Homepage Top Hero (Full-Width)',
+              badge: 'SAME-WEEK CUTTING · ST4 WORKSHOP',
+              headline: 'Bespoke Panel Cutting & Edgebanding Built for UK Joiners',
+              subcopy: 'Instant cutlist pricing in GBP (+20% VAT), CNC beam saw accuracy, and Egger, Kronospan, Cleaf & Xylo decors ready in Fenton.',
+              ctaLabel: 'Open 2D Cutlist & Quote',
+              ctaUrl: '#cutlist',
+              theme: 'SLATE_BLUE',
+              align: 'LEFT',
+              active: true,
+              scheduleLabel: 'Always Active · Priority 1',
+            },
+            {
+              id: 'BNR-02',
+              name: 'Trade Promo Strip — Cleaf S079 & PUR Edging',
+              slot: 'Mid-Page Promo Banner (Full-Width)',
+              badge: 'TRADE ACCOUNT OFFER · PC26-PROMO',
+              headline: 'Complimentary 22×2mm PUR Edge Test on First Cleaf S079 Run',
+              subcopy: 'Available for registered kitchen and fitted bedroom fitters across Stoke-on-Trent, Cheshire & West Midlands.',
+              ctaLabel: 'Book Net Meeting CAD Review',
+              ctaUrl: '#net-meeting',
+              theme: 'COBALT_ROYAL',
+              align: 'LEFT',
+              active: true,
+              scheduleLabel: 'Dec 2026 · Trade Campaign',
+            },
+            {
+              id: 'BNR-03',
+              name: 'Showroom & Ecological Board Notice',
+              slot: 'Footer / Secondary Banner (Full-Width)',
+              badge: '100% RECYCLED SAVIOLA PANELS',
+              headline: 'Explore Saviola Ecological Boards & Showroom Swatch Bays',
+              subcopy: 'Visit our Fenton showroom or book a live Net Meeting to inspect acoustic & furniture boards.',
+              ctaLabel: 'View Showroom Hours',
+              ctaUrl: '#showroom',
+              theme: 'OBSIDIAN_GOLD',
+              align: 'RIGHT',
+              active: false,
+              scheduleLabel: 'Draft / Scheduled Jan 2027',
+            },
+          ],
+          plugins: [
+            {
+              id: 'PLG-CUTLIST',
+              name: 'PanelCraft 2D Cutlist & Kerf Embedder',
+              version: 'v3.4.2',
+              author: 'PanelCraft Core Engineering',
+              active: true,
+              description: 'Embeds interactive beam saw optimization sheets, kerf width (3.2mm), and grain-lock badges inside pages & blog posts.',
+              configSummary: 'Kerf: 3.2mm · Grain Lock: Enforced · Unit: mm',
+            },
+            {
+              id: 'PLG-SWATCH',
+              name: 'EGGER / Kronospan / Cleaf Decor Swatch Shortcodes',
+              version: 'v2.8.0',
+              author: 'PanelCraft Decor Studio',
+              active: true,
+              description: 'Renders live board code swatches (H3303, S079, 8685, Xylo Rovere) with ABS edgeband matching and GBP sheet rates.',
+              configSummary: '5 Active Board Families · ABS Auto-Match ON',
+            },
+            {
+              id: 'PLG-VAT',
+              name: 'UK VAT (20%) & Instant GBP Quote Block',
+              version: 'v2.1.4',
+              author: 'PanelCraft Trade Billing',
+              active: true,
+              description: 'Displays ex-VAT and inc-VAT (20%) GBP pricing toggles across landing pages, cutlist guides, and callout strips.',
+              configSummary: 'Currency: GBP (£) · VAT Rate: 20.0% UK',
+            },
+            {
+              id: 'PLG-SEO',
+              name: 'SEO & JSON-LD Schema Pro (LocalBusiness + Product)',
+              version: 'v4.0.1',
+              author: 'PanelCraft Search Kit',
+              active: true,
+              description: 'Generates structured LocalBusiness (Stoke-on-Trent ST4) and bespoke joinery schema markup for pages and blog articles.',
+              configSummary: 'JSON-LD Enabled · OpenGraph + Canonical Auto',
+            },
+            {
+              id: 'PLG-WEBP',
+              name: 'Speed, WebP & Lazy Swatch Image Optimizer',
+              version: 'v1.9.5',
+              author: 'PanelCraft Performance',
+              active: false,
+              description: 'Compresses high-res board texture previews and defers off-screen gallery sections for faster mobile storefront loads.',
+              configSummary: 'WebP Q85 · Stand-by Mode',
+            },
+          ],
+          mediaAssets: [
+            { id: 'MED-01', code: 'Egger H3303', title: 'Natural Hamilton Oak 18mm', category: 'Woodgrain MFC', priceExVat: '£42.50', swatchHex: '#B6895B' },
+            { id: 'MED-02', code: 'Cleaf S079', title: 'Navona Synchronized Pore 18mm', category: 'Architectural', priceExVat: '£68.00', swatchHex: '#D8CFC2' },
+            { id: 'MED-03', code: 'Xylo Rovere', title: 'Rovere Natural Synchronized 18mm', category: 'Woodgrain MFC', priceExVat: '£54.00', swatchHex: '#9F7449' },
+            { id: 'MED-04', code: 'Kronospan 8685', title: 'Snow White Carcass MFC 18mm', category: 'Carcass Board', priceExVat: '£31.80', swatchHex: '#F1F5F9' },
+            { id: 'MED-05', code: 'Saviola Eco', title: '100% Recycled Ecological Ash 25mm', category: 'Eco Panel', priceExVat: '£59.40', swatchHex: '#7D746B' },
+            { id: 'MED-06', code: 'PUR-ABS-22', title: '22×2mm Heavy ABS Edgeband Spool', category: 'Edgebanding', priceExVat: '£24.00', swatchHex: '#334155' },
+          ],
+          seoSettings: {
+            siteName: 'PanelCraft Workshop — Panel Cutting & Joinery',
+            titleSeparator: ' | ',
+            defaultMetaDesc: 'Bespoke CNC panel cutting, edgebanding, made-to-measure doors, kitchens & fitted wardrobes in Stoke-on-Trent, UK.',
+            schemaType: 'LocalBusiness + CustomJoineryService',
+            ukVatNotice: 'All trade quotes shown ex VAT with 20% UK VAT calculated at checkout.',
+          },
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          return {
+            ...def,
+            ...parsed,
+            editorDraft: {
+              ...def.editorDraft,
+              ...(parsed.editorDraft || {}),
+              blocks: Array.isArray((parsed.editorDraft || {}).blocks)
+                ? (parsed.editorDraft || {}).blocks
+                : def.editorDraft.blocks,
+            },
+            seoSettings: { ...def.seoSettings, ...(parsed.seoSettings || {}) },
+            items: Array.isArray(parsed.items) ? parsed.items : def.items,
+            banners: Array.isArray(parsed.banners) ? parsed.banners : def.banners,
+            plugins: Array.isArray(parsed.plugins) ? parsed.plugins : def.plugins,
+            mediaAssets: Array.isArray(parsed.mediaAssets) ? parsed.mediaAssets : def.mediaAssets,
+            undoStack: Array.isArray(parsed.undoStack) ? parsed.undoStack.slice(0, 15) : [],
+          };
+        } catch (_e) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              activeSection: state.activeSection,
+              printMode: state.printMode,
+              previewDevice: state.previewDevice,
+              contentFilterType: state.contentFilterType,
+              contentSearch: state.contentSearch,
+              editingItemId: state.editingItemId,
+              editingItemKind: state.editingItemKind,
+              editorDraft: state.editorDraft,
+              seoSettings: state.seoSettings,
+              items: state.items,
+              banners: state.banners,
+              plugins: state.plugins,
+              mediaAssets: state.mediaAssets,
+              undoStack: state.undoStack.slice(0, 15),
+            })
+          );
+        } catch (_e) {
+          showBanner('Storage quota reached; changes stay active in current session.', 'warn', false);
+        }
+      }
+
+      function pushUndo(label) {
+        state.undoStack.unshift({
+          label: label || 'CMS Edit',
+          editorDraft: cloneObj(state.editorDraft),
+          items: cloneObj(state.items),
+          banners: cloneObj(state.banners),
+          plugins: cloneObj(state.plugins),
+          seoSettings: cloneObj(state.seoSettings),
+        });
+        if (state.undoStack.length > 15) state.undoStack.length = 15;
+        updateUndoUi();
+      }
+
+      function performUndo() {
+        if (!state.undoStack.length) return;
+        const snap = state.undoStack.shift();
+        state.editorDraft = cloneObj(snap.editorDraft);
+        state.items = cloneObj(snap.items);
+        state.banners = cloneObj(snap.banners);
+        state.plugins = cloneObj(snap.plugins);
+        state.seoSettings = cloneObj(snap.seoSettings);
+        saveState();
+        updateUndoUi();
+        renderAll();
+        showBanner('Undid: ' + snap.label, 'info', false);
+      }
+
+      function updateUndoUi() {
+        const btn = document.getElementById('btnHeaderUndo');
+        const cnt = document.getElementById('hdrUndoCount');
+        const bUndo = document.getElementById('cmsBannerUndoBtn');
+        const len = state.undoStack.length;
+        if (btn) btn.disabled = len === 0;
+        if (cnt) cnt.textContent = String(len);
+        if (bUndo) {
+          if (len > 0) bUndo.classList.remove('hidden');
+          else bUndo.classList.add('hidden');
+        }
+      }
+
+      let bannerTimer = null;
+      function showBanner(msg, type, allowUndo) {
+        const cont = document.getElementById('cmsBannerContainer');
+        const box = document.getElementById('cmsBanner');
+        const dot = document.getElementById('cmsBannerDot');
+        const txt = document.getElementById('cmsBannerText');
+        const undoBtn = document.getElementById('cmsBannerUndoBtn');
+        if (!cont || !box || !dot || !txt) return;
+
+        txt.textContent = String(msg || '');
+        cont.classList.remove('hidden');
+
+        dot.className =
+          'w-2.5 h-2.5 rounded-full shrink-0 ' +
+          (type === 'warn'
+            ? 'bg-amber-500'
+            : type === 'error'
+            ? 'bg-rose-500'
+            : type === 'info'
+            ? 'bg-blue-500'
+            : 'bg-emerald-500');
+
+        box.className =
+          'w-full rounded-xl border px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm font-medium shadow-xs ' +
+          (type === 'warn'
+            ? 'bg-amber-50 border-amber-200 text-amber-950'
+            : type === 'error'
+            ? 'bg-rose-50 border-rose-200 text-rose-950'
+            : type === 'info'
+            ? 'bg-blue-50 border-blue-200 text-blue-950'
+            : 'bg-white border-[#E5E9F0] text-[#0F172A]');
+
+        if (undoBtn) {
+          if (allowUndo && state.undoStack.length > 0) undoBtn.classList.remove('hidden');
+          else undoBtn.classList.add('hidden');
+        }
+
+        if (bannerTimer) clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => {
+          cont.classList.add('hidden');
+        }, 4500);
+      }
+
+      function getBannerThemeClasses(theme) {
+        if (theme === 'COBALT_ROYAL') {
+          return 'bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-700 text-white border-blue-800';
+        }
+        if (theme === 'OBSIDIAN_GOLD') {
+          return 'bg-gradient-to-r from-slate-950 via-slate-900 to-amber-950 text-white border-slate-800';
+        }
+        return 'bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#1D4ED8] text-white border-slate-800';
+      }
+
+      function updateHeaderIndicators() {
+        const pubCount = state.items.filter((i) => i.status === 'Published').length;
+        const draftCount = state.items.filter((i) => i.status === 'Draft').length;
+        const activeBanners = state.banners.filter((b) => b.active).length;
+        const activePlugins = state.plugins.filter((p) => p.active).length;
+
+        const elPub = document.getElementById('hdrPublishedCount');
+        const elDraft = document.getElementById('hdrDraftsCount');
+        const elBan = document.getElementById('hdrActiveBannersCount');
+        const elPlg = document.getElementById('sideActivePluginsCount');
+        const elPrintLbl = document.getElementById('hdrPrintLabel');
+
+        if (elPub) elPub.textContent = String(pubCount);
+        if (elDraft) elDraft.textContent = String(draftCount);
+        if (elBan) elBan.textContent = String(activeBanners);
+        if (elPlg) elPlg.textContent = `${activePlugins}/${state.plugins.length}`;
+        if (elPrintLbl) elPrintLbl.textContent = state.printMode ? 'Exit Print Sheet' : 'Print CMS Sheet';
+      }
+
+      function renderSideNavigation() {
+        const nav = document.getElementById('cmsSideNavContainer');
+        if (!nav) return;
+
+        const q = (state.navSearch || '').trim().toLowerCase();
+        const postsCount = state.items.filter((i) => i.kind === 'POST').length;
+        const pagesCount = state.items.filter((i) => i.kind === 'PAGE').length;
+        const activeBannersCount = state.banners.filter((b) => b.active).length;
+        const activePluginsCount = state.plugins.filter((p) => p.active).length;
+
+        const groups = [
+          {
+            title: 'CONTENT & POSTS',
+            items: [
+              { id: 'NEW_POST', label: 'New Post', badge: '+' },
+              { id: 'ALL_POSTS', label: 'All Posts & Blogs', badge: postsCount },
+              { id: 'NEW_BLOG', label: 'New Blog', badge: 'WP' },
+              { id: 'CATEGORIES_TAGS', label: 'Categories & Tags', badge: null },
+            ],
+          },
+          {
+            title: 'PAGES & HOME BUILDER',
+            items: [
+              { id: 'NEW_PAGE', label: 'New Page', badge: '+' },
+              { id: 'ALL_PAGES', label: 'All Pages', badge: pagesCount },
+              { id: 'HOME_BUILDER', label: 'Home Page Builder', badge: 'LIVE' },
+              { id: 'BANNER_MANAGER', label: 'Full-Width Banner Manager', badge: activeBannersCount },
+            ],
+          },
+          {
+            title: 'PLUGINS, MEDIA & SEO',
+            items: [
+              { id: 'PLUGIN_MANAGER', label: 'Plugin Manager (WP Style)', badge: activePluginsCount },
+              { id: 'MEDIA_DECOR_LIB', label: 'Media & Decor Library', badge: state.mediaAssets.length },
+              { id: 'SEO_SCHEMA', label: 'SEO & Schema Settings', badge: 'JSON-LD' },
+            ],
+          },
+        ];
+
+        const html = groups
+          .map((grp) => {
+            const matched = grp.items.filter(
+              (it) => !q || it.label.toLowerCase().includes(q) || grp.title.toLowerCase().includes(q)
+            );
+            if (!matched.length) return '';
+
+            const buttons = matched
+              .map((it) => {
+                const isActive = !state.printMode && state.activeSection === it.id;
+                return `
+                  <button
+                    type="button"
+                    data-cms-nav="${escapeHtml(it.id)}"
+                    class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition cursor-pointer ${
+                      isActive
+                        ? 'bg-[#0F172A] text-white font-semibold shadow-xs'
+                        : 'text-[#334155] hover:bg-[#F1F5F9] font-medium'
+                    }"
+                  >
+                    <span class="truncate">${escapeHtml(it.label)}</span>
+                    ${
+                      it.badge !== null
+                        ? `<span class="font-mono text-[11px] px-1.5 py-0.5 rounded-md tabular-nums shrink-0 ${
+                            isActive ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-700'
+                          }">${escapeHtml(it.badge)}</span>`
+                        : ''
+                    }
+                  </button>
+                `;
+              })
+              .join('');
+
+            return `
+              <div class="space-y-1">
+                <div class="px-2.5 text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                  ${escapeHtml(grp.title)}
+                </div>
+                <div class="space-y-0.5">${buttons}</div>
+              </div>
+            `;
+          })
+          .join('');
+
+        nav.innerHTML = html || `<div class="px-3 py-4 text-xs text-[#64748B] text-center">No matching menu items.</div>`;
+      }
+
+      // 1. WordPress-Style Block & Section Page/Post Editor + Live Preview
+      function createBlockByType(type) {
+        const uid = 'BLK-' + Math.floor(500 + Math.random() * 499);
+        if (type === 'DECOR_SHOWCASE') {
+          return {
+            id: uid,
+            type: 'DECOR_SHOWCASE',
+            heading: 'Featured Board Decor & ABS Edgeband Pairing',
+            subcopy: 'Compare grain structure and edgebanding match before beam saw release.',
+            leftDecor: 'Egger H3303 Natural Hamilton Oak 18mm',
+            rightDecor: 'Cleaf S079 Navona Synchronized 18mm',
+            note: 'Kerf: 3.2mm · 22×1mm / 22×2mm ABS match.',
+          };
+        }
+        if (type === 'CUTLIST_CALLOUT') {
+          return {
+            id: uid,
+            type: 'CUTLIST_CALLOUT',
+            heading: 'Cutlist Nest & Grain-Lock Verification Block',
+            subcopy: 'Inspect panel dimensions, sheet yield, and 35mm hinge hole centers.',
+            refCode: 'CLIST-PC26-0430',
+            highlightMetric: '91.8% Sheet Yield',
+          };
+        }
+        if (type === 'FAQ_ACCORDION') {
+          return {
+            id: uid,
+            type: 'FAQ_ACCORDION',
+            heading: 'Workshop & Lead-Time FAQ',
+            q1: 'What is the standard turnaround time for cut & edged panels?',
+            a1: 'Most stocked Egger, Kronospan, and Xylo cutlists are ready within 3–5 working days in Stoke-on-Trent.',
+            q2: 'Are prices subject to 20% UK VAT?',
+            a2: 'Yes — trade sheet rates are quoted in GBP (£) ex VAT with 20% UK VAT shown clearly.',
+          };
+        }
+        if (type === 'CTA_STRIP') {
+          return {
+            id: uid,
+            type: 'CTA_STRIP',
+            heading: 'Start Your Panel Cutting or Fitted Wardrobe Quote',
+            subcopy: 'Send your cutlist or book a live Net Meeting CAD review with our workshop team.',
+            ctaLabel: 'Open Cutlist & Quote',
+            ctaUrl: '#quote',
+          };
+        }
+        return {
+          id: uid,
+          type: 'HERO_BANNER',
+          heading: 'Full-Width Workshop Feature Banner',
+          subcopy: 'Custom beam saw cutting, edgebanding & made-to-measure doors in GBP (+20% VAT).',
+          badge: 'PANELCRAFT UK · ST4',
+          ctaLabel: 'Explore Decors',
+          ctaUrl: '#decors',
+          theme: 'SLATE_BLUE',
+          align: 'LEFT',
+        };
+      }
+
+      function renderBlockPreviewHtml(blk) {
+        if (blk.type === 'HERO_BANNER') {
+          const themeCls = getBannerThemeClasses(blk.theme);
+          const alignCls = blk.align === 'RIGHT' ? 'text-right items-end' : 'text-left items-start';
+          return `
+            <div class="w-full rounded-2xl border p-5 sm:p-6 flex flex-col justify-between gap-3 ${themeCls} ${alignCls}">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/15 font-mono text-[10px] font-bold tracking-wider uppercase">${escapeHtml(blk.badge || 'FEATURED')}</span>
+              <div class="max-w-2xl space-y-1.5">
+                <h4 class="text-base sm:text-xl font-extrabold leading-snug">${escapeHtml(blk.heading)}</h4>
+                <p class="text-xs sm:text-sm text-white/85 leading-relaxed">${escapeHtml(blk.subcopy)}</p>
+              </div>
+              <span class="inline-block px-4 py-2 rounded-xl bg-white text-[#0F172A] text-xs font-bold">${escapeHtml(blk.ctaLabel || 'Learn More')}</span>
+            </div>
+          `;
+        }
+        if (blk.type === 'DECOR_SHOWCASE') {
+          return `
+            <div class="w-full rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="text-sm font-bold text-[#0F172A]">${escapeHtml(blk.heading)}</h4>
+                <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold">2-COL DECOR BLOCK</span>
+              </div>
+              <p class="text-xs text-[#475569]">${escapeHtml(blk.subcopy)}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div class="p-3 rounded-xl border border-[#E5E9F0] bg-white font-semibold text-[#0F172A]">${escapeHtml(blk.leftDecor)}</div>
+                <div class="p-3 rounded-xl border border-[#E5E9F0] bg-white font-semibold text-[#0F172A]">${escapeHtml(blk.rightDecor)}</div>
+              </div>
+              <div class="text-[11px] font-mono text-[#64748B]">${escapeHtml(blk.note)}</div>
+            </div>
+          `;
+        }
+        if (blk.type === 'CUTLIST_CALLOUT') {
+          return `
+            <div class="w-full rounded-2xl border border-blue-200 bg-blue-50/50 p-4 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-sm font-bold text-[#0F172A]">${escapeHtml(blk.heading)}</h4>
+                <span class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0F172A] text-white">${escapeHtml(blk.highlightMetric || 'CAD Verified')}</span>
+              </div>
+              <p class="text-xs text-[#334155]">${escapeHtml(blk.subcopy)}</p>
+              <div class="font-mono text-[11px] text-blue-800 font-semibold">${escapeHtml(blk.refCode || 'CLIST-PC26')}</div>
+            </div>
+          `;
+        }
+        if (blk.type === 'FAQ_ACCORDION') {
+          return `
+            <div class="w-full rounded-2xl border border-[#E5E9F0] bg-white p-4 space-y-2.5 text-xs">
+              <h4 class="text-sm font-bold text-[#0F172A]">${escapeHtml(blk.heading)}</h4>
+              <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-2.5">
+                <div class="font-bold text-[#0F172A]">Q: ${escapeHtml(blk.q1)}</div>
+                <div class="text-[#475569] mt-0.5">A: ${escapeHtml(blk.a1)}</div>
+              </div>
+              <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-2.5">
+                <div class="font-bold text-[#0F172A]">Q: ${escapeHtml(blk.q2)}</div>
+                <div class="text-[#475569] mt-0.5">A: ${escapeHtml(blk.a2)}</div>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="w-full rounded-2xl border border-[#E5E9F0] bg-[#0F172A] text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h4 class="text-sm font-bold">${escapeHtml(blk.heading)}</h4>
+              <p class="text-xs text-slate-300">${escapeHtml(blk.subcopy)}</p>
+            </div>
+            <span class="px-3.5 py-2 rounded-xl bg-[#2563EB] text-white text-xs font-semibold shrink-0">${escapeHtml(blk.ctaLabel || 'Get Quote')}</span>
+          </div>
+        `;
+      }
+
+      function renderWpBlockEditorHtml() {
+        const ed = state.editorDraft;
+        const blockListHtml = (ed.blocks || [])
+          .map((blk, idx) => {
+            return `
+              <div class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-3.5 space-y-2.5 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#0F172A] text-white">#${idx + 1}</span>
+                    <span class="font-mono text-[11px] font-bold text-blue-700">${escapeHtml(blk.type)}</span>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-blk-move="${idx}:UP" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-[#E5E9F0] bg-white hover:bg-slate-100 disabled:opacity-35 font-bold cursor-pointer">&uarr;</button>
+                    <button type="button" data-blk-move="${idx}:DOWN" ${idx === ed.blocks.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-[#E5E9F0] bg-white hover:bg-slate-100 disabled:opacity-35 font-bold cursor-pointer">&darr;</button>
+                    <button type="button" data-blk-dup="${idx}" class="px-2 py-1 rounded-lg border border-[#E5E9F0] bg-white hover:bg-slate-100 font-semibold cursor-pointer">Duplicate</button>
+                    <button type="button" data-blk-del="${idx}" class="px-2 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold cursor-pointer">Remove</button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block font-semibold text-[#334155] mb-1">Block Heading</label>
+                    <input type="text" data-blk-field="${idx}:heading" value="${escapeHtml(blk.heading || '')}" class="w-full px-3 py-1.5 rounded-xl border border-[#DCE3EE] bg-white text-xs text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-[#334155] mb-1">${blk.type === 'HERO_BANNER' ? 'CTA Button Label' : blk.type === 'CUTLIST_CALLOUT' ? 'Cutlist Ref / Yield' : 'Highlight / Sub-Spec'}</label>
+                    <input
+                      type="text"
+                      data-blk-field="${idx}:${blk.type === 'HERO_BANNER' ? 'ctaLabel' : blk.type === 'CUTLIST_CALLOUT' ? 'refCode' : 'leftDecor'}"
+                      value="${escapeHtml(blk.type === 'HERO_BANNER' ? blk.ctaLabel || '' : blk.type === 'CUTLIST_CALLOUT' ? blk.refCode || '' : blk.leftDecor || blk.ctaLabel || '')}"
+                      class="w-full px-3 py-1.5 rounded-xl border border-[#DCE3EE] bg-white text-xs text-[#0F172A]"
+                    />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block font-semibold text-[#334155] mb-1">Block Copy / Description</label>
+                    <textarea rows="2" data-blk-field="${idx}:subcopy" class="w-full px-3 py-1.5 rounded-xl border border-[#DCE3EE] bg-white text-xs text-[#0F172A]">${escapeHtml(blk.subcopy || '')}</textarea>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        const previewFrameClass =
+          state.previewDevice === 'MOBILE'
+            ? 'max-w-[390px] mx-auto border-2 border-slate-800 rounded-3xl p-3 bg-white shadow-lg'
+            : 'w-full rounded-2xl border border-[#E5E9F0] p-4 bg-white';
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-5 no-print">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#E5E9F0]">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#2563EB] text-white font-mono text-[11px] font-bold">${escapeHtml(ed.kind)} EDITOR</span>
+                  <span class="font-mono text-xs text-[#64748B]">/${escapeHtml(ed.slug)}</span>
+                </div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A] mt-1">
+                  WordPress-Style Block &amp; Section Builder
+                </h2>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btnWpSaveDraft" class="px-3.5 py-2 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] cursor-pointer">
+                  Save Draft
+                </button>
+                <button type="button" id="btnWpPublishItem" class="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold cursor-pointer">
+                  Publish ${escapeHtml(ed.kind === 'POST' ? 'Post' : 'Page')}
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+              <!-- Left 7 Cols: Document Metadata & Block Stack -->
+              <div class="xl:col-span-7 space-y-4 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="sm:col-span-2">
+                    <label for="wpTitleInput" class="block font-semibold text-[#334155] mb-1">Page / Blog Title *</label>
+                    <input id="wpTitleInput" type="text" value="${escapeHtml(ed.title)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-sm font-semibold text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label for="wpSlugInput" class="block font-semibold text-[#334155] mb-1">URL Slug</label>
+                    <input id="wpSlugInput" type="text" value="${escapeHtml(ed.slug)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label for="wpTemplateSelect" class="block font-semibold text-[#334155] mb-1">Page / Post Template</label>
+                    <select id="wpTemplateSelect" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-medium text-[#0F172A]">
+                      <option value="Full-Width Landing" ${ed.template === 'Full-Width Landing' ? 'selected' : ''}>Full-Width Landing</option>
+                      <option value="Standard Page" ${ed.template === 'Standard Page' ? 'selected' : ''}>Standard Page</option>
+                      <option value="Cutlist & Decor Guide" ${ed.template === 'Cutlist & Decor Guide' ? 'selected' : ''}>Cutlist &amp; Decor Guide</option>
+                      <option value="Service Page" ${ed.template === 'Service Page' ? 'selected' : ''}>Service Page</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="wpCategorySelect" class="block font-semibold text-[#334155] mb-1">Category</label>
+                    <select id="wpCategorySelect" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-medium text-[#0F172A]">
+                      <option value="Panel Cutting & Joinery" ${ed.category === 'Panel Cutting & Joinery' ? 'selected' : ''}>Panel Cutting &amp; Joinery</option>
+                      <option value="Wardrobes & Doors" ${ed.category === 'Wardrobes & Doors' ? 'selected' : ''}>Wardrobes &amp; Doors</option>
+                      <option value="CAD & Beam Saw Guides" ${ed.category === 'CAD & Beam Saw Guides' ? 'selected' : ''}>CAD &amp; Beam Saw Guides</option>
+                      <option value="Decor & Swatch Notes" ${ed.category === 'Decor & Swatch Notes' ? 'selected' : ''}>Decor &amp; Swatch Notes</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="wpFeaturedDecorSelect" class="block font-semibold text-[#334155] mb-1">Featured Board / Decor</label>
+                    <select id="wpFeaturedDecorSelect" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-medium text-[#0F172A]">
+                      ${state.mediaAssets
+                        .map(
+                          (m) =>
+                            `<option value="${escapeHtml(m.code + ' ' + m.title)}" ${ed.featuredDecor.includes(m.code) ? 'selected' : ''}>${escapeHtml(m.code)} — ${escapeHtml(m.title)}</option>`
+                        )
+                        .join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label for="wpSeoTitleInput" class="block font-semibold text-[#334155] mb-1">SEO Meta Title</label>
+                    <input id="wpSeoTitleInput" type="text" value="${escapeHtml(ed.seoTitle || '')}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label for="wpSeoDescInput" class="block font-semibold text-[#334155] mb-1">SEO Meta Description</label>
+                    <input id="wpSeoDescInput" type="text" value="${escapeHtml(ed.seoDescription || '')}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs text-[#0F172A]" />
+                  </div>
+                </div>
+
+                <!-- Add Block Bar -->
+                <div class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-3 space-y-2">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">+ Add Block / Section to Stack</div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" data-add-block="HERO_BANNER" class="px-2.5 py-1.5 rounded-xl border border-[#DCE3EE] bg-white hover:bg-blue-50 hover:border-blue-300 font-semibold text-[#0F172A] cursor-pointer">+ Hero / Full-Width Banner</button>
+                    <button type="button" data-add-block="DECOR_SHOWCASE" class="px-2.5 py-1.5 rounded-xl border border-[#DCE3EE] bg-white hover:bg-blue-50 hover:border-blue-300 font-semibold text-[#0F172A] cursor-pointer">+ 2-Col Decor Showcase</button>
+                    <button type="button" data-add-block="CUTLIST_CALLOUT" class="px-2.5 py-1.5 rounded-xl border border-[#DCE3EE] bg-white hover:bg-blue-50 hover:border-blue-300 font-semibold text-[#0F172A] cursor-pointer">+ Cutlist &amp; Kerf Callout</button>
+                    <button type="button" data-add-block="FAQ_ACCORDION" class="px-2.5 py-1.5 rounded-xl border border-[#DCE3EE] bg-white hover:bg-blue-50 hover:border-blue-300 font-semibold text-[#0F172A] cursor-pointer">+ FAQ Accordion</button>
+                    <button type="button" data-add-block="CTA_STRIP" class="px-2.5 py-1.5 rounded-xl border border-[#DCE3EE] bg-white hover:bg-blue-50 hover:border-blue-300 font-semibold text-[#0F172A] cursor-pointer">+ CTA Strip</button>
+                  </div>
+                </div>
+
+                <!-- Modular Block Stack -->
+                <div class="space-y-3">${blockListHtml}</div>
+              </div>
+
+              <!-- Right 5 Cols: Live Desktop / Mobile Preview Pane -->
+              <div class="xl:col-span-5 rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-[#0F172A]">Live Visual Page Preview</span>
+                  <div class="inline-flex rounded-xl border border-[#E5E9F0] bg-white p-0.5 text-[11px]">
+                    <button type="button" data-preview-device="DESKTOP" class="px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${state.previewDevice === 'DESKTOP' ? 'bg-[#0F172A] text-white' : 'text-[#475569]'}">Desktop</button>
+                    <button type="button" data-preview-device="MOBILE" class="px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${state.previewDevice === 'MOBILE' ? 'bg-[#0F172A] text-white' : 'text-[#475569]'}">Mobile</button>
+                  </div>
+                </div>
+
+                <div class="${previewFrameClass}">
+                  <div class="pb-2.5 mb-3 border-b border-[#E5E9F0] flex items-center justify-between text-[11px]">
+                    <span class="font-bold text-[#0F172A] truncate">${escapeHtml(ed.title || 'Untitled')}</span>
+                    <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0">${escapeHtml(ed.status)}</span>
+                  </div>
+                  <div class="space-y-3">
+                    ${(ed.blocks || []).map((b) => renderBlockPreviewHtml(b)).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      // 2. All Pages & Posts Manager Table
+      function renderAllPagesAndPostsHtml(forceKind) {
+        let list = state.items.slice();
+        if (forceKind) {
+          list = list.filter((i) => i.kind === forceKind);
+        } else if (state.contentFilterType !== 'ALL') {
+          list = list.filter((i) => i.kind === state.contentFilterType);
+        }
+
+        const q = (state.contentSearch || '').trim().toLowerCase();
+        if (q) {
+          list = list.filter(
+            (i) =>
+              i.title.toLowerCase().includes(q) ||
+              i.slug.toLowerCase().includes(q) ||
+              (i.category || '').toLowerCase().includes(q) ||
+              (i.featuredDecor || '').toLowerCase().includes(q)
+          );
+        }
+
+        const headingText =
+          forceKind === 'POST'
+            ? 'All Posts & Workshop Blogs'
+            : forceKind === 'PAGE'
+            ? 'All Pages & Landing Templates'
+            : 'All Pages, Blogs & Workshop Content';
+
+        const rowsHtml = list.length
+          ? list
+              .map((it) => {
+                const stBadge =
+                  it.status === 'Published'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-amber-100 text-amber-800';
+                return `
+              <tr class="border-t border-[#E5E9F0] hover:bg-[#FAFBFD] transition">
+                <td class="py-3 px-3.5">
+                  <div class="font-bold text-xs sm:text-sm text-[#0F172A]">${escapeHtml(it.title)}</div>
+                  <div class="font-mono text-[11px] text-[#64748B]">/${escapeHtml(it.slug)} &middot; ${escapeHtml(it.category || '')}</div>
+                </td>
+                <td class="py-3 px-3 whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-[11px] font-bold">${escapeHtml(it.kind)}</span>
+                </td>
+                <td class="py-3 px-3 text-xs text-[#334155] whitespace-nowrap">${escapeHtml(it.template)}</td>
+                <td class="py-3 px-3 text-xs text-[#475569]">${escapeHtml(it.featuredDecor || '—')}</td>
+                <td class="py-3 px-3 whitespace-nowrap">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${stBadge}">${escapeHtml(it.status)}</span>
+                </td>
+                <td class="py-3 px-3 font-mono text-xs text-[#64748B] whitespace-nowrap tabular-nums">${escapeHtml(it.updatedAt)}</td>
+                <td class="py-3 px-3.5 text-right whitespace-nowrap no-print">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button type="button" data-edit-cms-item="${escapeHtml(it.id)}" class="px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                      Edit Blocks
+                    </button>
+                    <button type="button" data-toggle-cms-status="${escapeHtml(it.id)}" class="px-2.5 py-1.5 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-100 text-xs font-semibold text-[#0F172A] cursor-pointer">
+                      ${it.status === 'Published' ? 'Unpublish' : 'Publish'}
+                    </button>
+                    <button type="button" data-del-cms-item="${escapeHtml(it.id)}" class="px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 cursor-pointer">
+                      Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+              })
+              .join('')
+          : `<tr><td colspan="7" class="py-8 px-4 text-center text-xs text-[#64748B]">No pages or posts match the active filter.</td></tr>`;
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">${escapeHtml(headingText)}</h2>
+                <p class="text-xs text-[#64748B]">Open any page or blog post in the WordPress-style block builder, toggle publish status, or create a new item.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                <button type="button" data-create-kind="POST" class="px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] cursor-pointer">+ New Post</button>
+                <button type="button" data-create-kind="PAGE" class="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold cursor-pointer">+ New Page</button>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+              <input
+                id="cmsContentSearchInput"
+                type="text"
+                value="${escapeHtml(state.contentSearch)}"
+                placeholder="Search title, slug, decor or category..."
+                class="w-full sm:max-w-sm px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white text-xs sm:text-sm text-[#0F172A]"
+              />
+              ${
+                !forceKind
+                  ? `<div class="flex items-center gap-1.5">
+                      ${['ALL', 'PAGE', 'POST']
+                        .map(
+                          (f) =>
+                            `<button type="button" data-content-filter="${f}" class="px-3 py-1.5 rounded-xl text-xs font-semibold border cursor-pointer ${state.contentFilterType === f ? 'bg-[#0F172A] text-white border-[#0F172A]' : 'bg-[#FAFBFD] text-[#475569] border-[#E5E9F0]'}">${f === 'ALL' ? 'All Items' : f + 's'}</button>`
+                        )
+                        .join('')}
+                    </div>`
+                  : ''
+              }
+            </div>
+
+            <div class="w-full overflow-x-auto rounded-2xl border border-[#E5E9F0]">
+              <table class="w-full text-left border-collapse min-w-[920px] bg-white">
+                <thead class="bg-[#FAFBFD] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  <tr>
+                    <th class="py-2.5 px-3.5">Title &amp; Slug</th>
+                    <th class="py-2.5 px-3">Type</th>
+                    <th class="py-2.5 px-3">Template</th>
+                    <th class="py-2.5 px-3">Featured Decor</th>
+                    <th class="py-2.5 px-3">Status</th>
+                    <th class="py-2.5 px-3">Updated</th>
+                    <th class="py-2.5 px-3.5 text-right no-print">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      // 3. Home Page & Full-Width Banner Manager
+      function renderFullWidthBannerManagerHtml() {
+        const bannerCards = state.banners
+          .map((bnr, idx) => {
+            const themeCls = getBannerThemeClasses(bnr.theme);
+            const alignCls = bnr.align === 'RIGHT' ? 'text-right items-end' : 'text-left items-start';
+            return `
+              <div class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono font-bold px-2 py-0.5 rounded bg-[#0F172A] text-white">${escapeHtml(bnr.id)}</span>
+                    <span class="font-bold text-[#0F172A]">${escapeHtml(bnr.name)}</span>
+                    <span class="text-[#64748B]">· ${escapeHtml(bnr.slot)}</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 no-print">
+                    <button type="button" data-bnr-move="${idx}:UP" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-[#E5E9F0] bg-white disabled:opacity-35 font-bold cursor-pointer">&uarr;</button>
+                    <button type="button" data-bnr-move="${idx}:DOWN" ${idx === state.banners.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-[#E5E9F0] bg-white disabled:opacity-35 font-bold cursor-pointer">&darr;</button>
+                    <button type="button" data-bnr-toggle="${escapeHtml(bnr.id)}" class="px-3 py-1 rounded-xl text-xs font-semibold cursor-pointer ${bnr.active ? 'bg-emerald-100 text-emerald-900 border border-emerald-200' : 'bg-slate-200 text-slate-800'}">
+                      ${bnr.active ? 'Active (Live)' : 'Paused'}
+                    </button>
+                    <button type="button" data-bnr-edit="${escapeHtml(bnr.id)}" class="px-3 py-1 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                      Edit Banner
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Live Full-Width Banner Visual Preview -->
+                <div class="w-full rounded-2xl border p-5 sm:p-6 flex flex-col justify-between gap-3 ${themeCls} ${alignCls}">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full bg-white/15 font-mono text-[10px] font-bold uppercase tracking-wider">${escapeHtml(bnr.badge)}</span>
+                    <span class="font-mono text-[10px] text-white/75">${escapeHtml(bnr.scheduleLabel || '')}</span>
+                  </div>
+                  <div class="max-w-3xl space-y-1">
+                    <h3 class="text-base sm:text-xl font-extrabold leading-snug">${escapeHtml(bnr.headline)}</h3>
+                    <p class="text-xs sm:text-sm text-white/85 leading-relaxed">${escapeHtml(bnr.subcopy)}</p>
+                  </div>
+                  <span class="inline-block px-4 py-2 rounded-xl bg-white text-[#0F172A] text-xs font-bold">${escapeHtml(bnr.ctaLabel)}</span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5E9F0]">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Home Page &amp; Full-Width Banner Manager</h2>
+                <p class="text-xs text-[#64748B]">Create, edit, reorder, and toggle full-width hero and promotional banners across the PanelCraft storefront.</p>
+              </div>
+              <button type="button" id="btnAddNewFullBanner" class="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold cursor-pointer no-print">
+                + Create Full-Width Banner
+              </button>
+            </div>
+
+            <div class="space-y-4">${bannerCards}</div>
+          </section>
+        `;
+      }
+
+      // 4. WordPress-Style Plugin Manager & Media / Decor Library
+      function renderPluginManagerHtml() {
+        const cards = state.plugins
+          .map((plg) => {
+            return `
+              <div class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 flex flex-col justify-between gap-3">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-white border border-[#E5E9F0] text-[#334155]">${escapeHtml(plg.version)}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${plg.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
+                      ${plg.active ? 'Active' : 'Inactive'}
+                    </span>
+                  </div>
+                  <h3 class="text-sm font-bold text-[#0F172A]">${escapeHtml(plg.name)}</h3>
+                  <p class="text-xs text-[#475569] leading-relaxed">${escapeHtml(plg.description)}</p>
+                </div>
+                <div class="pt-2.5 border-t border-[#E5E9F0] flex items-center justify-between gap-2 text-xs no-print">
+                  <span class="font-mono text-[11px] text-[#64748B] truncate">${escapeHtml(plg.configSummary)}</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-plg-configure="${escapeHtml(plg.id)}" class="px-2.5 py-1.5 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-100 font-semibold text-[#0F172A] cursor-pointer">
+                      Settings
+                    </button>
+                    <button type="button" data-plg-toggle="${escapeHtml(plg.id)}" class="px-3 py-1.5 rounded-xl font-semibold cursor-pointer ${plg.active ? 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100' : 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]'}">
+                      ${plg.active ? 'Deactivate' : 'Activate'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div class="pb-3 border-b border-[#E5E9F0]">
+              <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">WordPress-Style Workshop Plugin Manager</h2>
+              <p class="text-xs text-[#64748B]">Enable or configure shortcodes and modules for 2D cutlists, Egger/Kronospan/Cleaf swatches, 20% UK VAT pricing, and JSON-LD SEO.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">${cards}</div>
+          </section>
+        `;
+      }
+
+      function renderMediaDecorLibraryHtml() {
+        const tiles = state.mediaAssets
+          .map(
+            (m) => `
+          <div class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="h-24 w-full border-b border-[#E5E9F0] flex items-end p-3" style="background-color: ${escapeHtml(m.swatchHex)};">
+                <span class="px-2 py-0.5 rounded bg-white/90 text-[#0F172A] font-mono text-[11px] font-bold">${escapeHtml(m.code)}</span>
+              </div>
+              <div class="p-3.5 space-y-1 text-xs">
+                <div class="font-bold text-[#0F172A]">${escapeHtml(m.title)}</div>
+                <div class="text-[11px] text-[#64748B]">${escapeHtml(m.category)} · <strong class="font-mono text-[#0F172A]">${escapeHtml(m.priceExVat)}</strong> ex VAT</div>
+              </div>
+            </div>
+            <div class="px-3.5 pb-3.5 no-print">
+              <button type="button" data-insert-media-block="${escapeHtml(m.id)}" class="w-full py-1.5 px-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                + Insert Decor Block into Editor
+              </button>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div class="pb-3 border-b border-[#E5E9F0]">
+              <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Media &amp; Board Decor Swatch Library</h2>
+              <p class="text-xs text-[#64748B]">Insert Egger, Kronospan, Cleaf, Xylo, Saviola, and edgebanding blocks directly into your active page or post.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">${tiles}</div>
+          </section>
+        `;
+      }
+
+      function renderSeoSchemaHtml() {
+        const s = state.seoSettings;
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4 no-print">
+            <div class="pb-3 border-b border-[#E5E9F0]">
+              <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">SEO, Meta &amp; JSON-LD Schema Settings</h2>
+              <p class="text-xs text-[#64748B]">Configure global title templates, UK VAT &amp; GBP notices, and structured schema metadata for search engines.</p>
+            </div>
+            <form id="cmsSeoForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+              <div>
+                <label for="seoSiteName" class="block font-semibold text-[#334155] mb-1">Site / Workshop Name</label>
+                <input id="seoSiteName" type="text" value="${escapeHtml(s.siteName)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-sm text-[#0F172A]" />
+              </div>
+              <div>
+                <label for="seoSchemaType" class="block font-semibold text-[#334155] mb-1">JSON-LD Schema Type</label>
+                <input id="seoSchemaType" type="text" value="${escapeHtml(s.schemaType)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs text-[#0F172A]" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="seoDefaultDesc" class="block font-semibold text-[#334155] mb-1">Default Meta Description</label>
+                <textarea id="seoDefaultDesc" rows="2" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-sm text-[#0F172A]">${escapeHtml(s.defaultMetaDesc)}</textarea>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="seoVatNotice" class="block font-semibold text-[#334155] mb-1">UK VAT &amp; GBP Pricing Footer Note</label>
+                <input id="seoVatNotice" type="text" value="${escapeHtml(s.ukVatNotice)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-sm text-[#0F172A]" />
+              </div>
+              <div class="sm:col-span-2 flex justify-end">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+                  Save SEO &amp; Schema Settings
+                </button>
+              </div>
+            </form>
+          </section>
+        `;
+      }
+
+      function renderPrintSheetHtml() {
+        const itemRows = state.items
+          .map(
+            (i) => `
+          <tr class="border-t border-[#E5E9F0]">
+            <td class="py-2 px-3 font-mono text-xs font-bold">${escapeHtml(i.kind)}</td>
+            <td class="py-2 px-3 text-xs font-bold">${escapeHtml(i.title)}</td>
+            <td class="py-2 px-3 font-mono text-xs">/${escapeHtml(i.slug)}</td>
+            <td class="py-2 px-3 text-xs">${escapeHtml(i.template)}</td>
+            <td class="py-2 px-3 text-xs">${escapeHtml(i.status)}</td>
+          </tr>
+        `
+          )
+          .join('');
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-6 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-[#E5E9F0]">
+              <div>
+                <h2 class="text-lg font-bold text-[#0F172A]">PanelCraft Backend CMS — Content &amp; Banner Sheet</h2>
+                <p class="text-xs text-[#64748B]">GBP (£) · 20% UK VAT · Stoke-on-Trent Workshop</p>
+              </div>
+              <div class="flex items-center gap-2 no-print">
+                <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-semibold cursor-pointer">Print Sheet</button>
+                <button type="button" id="btnExitCmsPrint" class="px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-white text-xs font-semibold cursor-pointer">Back to CMS</button>
+              </div>
+            </div>
+            <div class="w-full overflow-x-auto rounded-xl border border-[#E5E9F0]">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-[#FAFBFD] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  <tr>
+                    <th class="py-2 px-3">Type</th>
+                    <th class="py-2 px-3">Title</th>
+                    <th class="py-2 px-3">Slug</th>
+                    <th class="py-2 px-3">Template</th>
+                    <th class="py-2 px-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody>${itemRows}</tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderWorkspace() {
+        const ws = document.getElementById('cmsMainWorkspace');
+        if (!ws) return;
+
+        if (state.printMode) {
+          ws.innerHTML = renderPrintSheetHtml();
+          return;
+        }
+
+        const sec = state.activeSection;
+        if (sec === 'NEW_POST' || sec === 'NEW_BLOG' || sec === 'NEW_PAGE') {
+          ws.innerHTML = renderWpBlockEditorHtml() + renderAllPagesAndPostsHtml(null);
+          return;
+        }
+        if (sec === 'ALL_POSTS') {
+          ws.innerHTML = renderAllPagesAndPostsHtml('POST') + renderWpBlockEditorHtml();
+          return;
+        }
+        if (sec === 'ALL_PAGES') {
+          ws.innerHTML = renderAllPagesAndPostsHtml('PAGE') + renderWpBlockEditorHtml();
+          return;
+        }
+        if (sec === 'BANNER_MANAGER') {
+          ws.innerHTML = renderFullWidthBannerManagerHtml();
+          return;
+        }
+        if (sec === 'PLUGIN_MANAGER') {
+          ws.innerHTML = renderPluginManagerHtml() + renderMediaDecorLibraryHtml();
+          return;
+        }
+        if (sec === 'MEDIA_DECOR_LIB') {
+          ws.innerHTML = renderMediaDecorLibraryHtml() + renderWpBlockEditorHtml();
+          return;
+        }
+        if (sec === 'SEO_SCHEMA' || sec === 'CATEGORIES_TAGS') {
+          ws.innerHTML = renderSeoSchemaHtml() + renderAllPagesAndPostsHtml(null);
+          return;
+        }
+
+        // Default: HOME_BUILDER -> Full-Width Banner Manager + WP Block Builder + All Pages/Posts
+        ws.innerHTML =
+          renderFullWidthBannerManagerHtml() +
+          renderWpBlockEditorHtml() +
+          renderAllPagesAndPostsHtml(null);
+      }
+
+      function renderAll() {
+        updateHeaderIndicators();
+        updateUndoUi();
+        renderSideNavigation();
+        renderWorkspace();
+      }
+
+      function openDrawer(tag, title, bodyHtml, footerHtml) {
+        document.getElementById('drwTagBadge').textContent = tag || 'INSPECTOR';
+        document.getElementById('drwTitleHeading').textContent = title || 'Settings';
+        document.getElementById('cmsDrawerBody').innerHTML = bodyHtml || '';
+        document.getElementById('cmsDrawerFooter').innerHTML = footerHtml || '';
+        document.getElementById('cmsDrawerBackdrop')?.classList.remove('hidden');
+        document.getElementById('cmsInspectorDrawer')?.classList.remove('translate-x-full');
+      }
+
+      function closeDrawer() {
+        document.getElementById('cmsDrawerBackdrop')?.classList.add('hidden');
+        document.getElementById('cmsInspectorDrawer')?.classList.add('translate-x-full');
+      }
+
+      function openBannerEditorDrawer(bannerId) {
+        const bnr = state.banners.find((b) => b.id === bannerId);
+        if (!bnr) return;
+        const body = `
+          <div class="space-y-3">
+            <div>
+              <label class="block font-semibold text-[#334155] mb-1">Banner Internal Name</label>
+              <input id="edBnrName" type="text" value="${escapeHtml(bnr.name)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-sm text-[#0F172A]" />
+            </div>
+            <div>
+              <label class="block font-semibold text-[#334155] mb-1">Badge Label</label>
+              <input id="edBnrBadge" type="text" value="${escapeHtml(bnr.badge)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs text-[#0F172A]" />
+            </div>
+            <div>
+              <label class="block font-semibold text-[#334155] mb-1">Full-Width Headline</label>
+              <input id="edBnrHeadline" type="text" value="${escapeHtml(bnr.headline)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-sm font-semibold text-[#0F172A]" />
+            </div>
+            <div>
+              <label class="block font-semibold text-[#334155] mb-1">Subcopy</label>
+              <textarea id="edBnrSubcopy" rows="3" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs text-[#0F172A]">${escapeHtml(bnr.subcopy)}</textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block font-semibold text-[#334155] mb-1">CTA Button Text</label>
+                <input id="edBnrCta" type="text" value="${escapeHtml(bnr.ctaLabel)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs text-[#0F172A]" />
+              </div>
+              <div>
+                <label class="block font-semibold text-[#334155] mb-1">Color Theme</label>
+                <select id="edBnrTheme" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs text-[#0F172A]">
+                  <option value="SLATE_BLUE" ${bnr.theme === 'SLATE_BLUE' ? 'selected' : ''}>Slate &amp; Royal Blue</option>
+                  <option value="COBALT_ROYAL" ${bnr.theme === 'COBALT_ROYAL' ? 'selected' : ''}>Cobalt Trade Gradient</option>
+                  <option value="OBSIDIAN_GOLD" ${bnr.theme === 'OBSIDIAN_GOLD' ? 'selected' : ''}>Obsidian &amp; Warm Amber</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        `;
+        const footer = `
+          <button type="button" id="btnCancelBnrDrawer" class="px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-white text-xs font-semibold cursor-pointer">Close</button>
+          <button type="button" data-save-bnr-id="${escapeHtml(bnr.id)}" class="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold cursor-pointer">Save Banner</button>
+        `;
+        openDrawer(bnr.id, 'Edit Full-Width Banner', body, footer);
+      }
+
+      function openPluginSettingsDrawer(pluginId) {
+        const plg = state.plugins.find((p) => p.id === pluginId);
+        if (!plg) return;
+        const body = `
+          <div class="space-y-3">
+            <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-3 text-xs text-[#475569]">
+              <div><strong>Author:</strong> ${escapeHtml(plg.author)} (${escapeHtml(plg.version)})</div>
+              <div class="mt-1">${escapeHtml(plg.description)}</div>
+            </div>
+            <div>
+              <label class="block font-semibold text-[#334155] mb-1">Plugin Configuration Summary</label>
+              <input id="edPlgSummary" type="text" value="${escapeHtml(plg.configSummary)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs text-[#0F172A]" />
+            </div>
+          </div>
+        `;
+        const footer = `
+          <button type="button" id="btnCancelPlgDrawer" class="px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-white text-xs font-semibold cursor-pointer">Close</button>
+          <button type="button" data-save-plg-id="${escapeHtml(plg.id)}" class="px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">Save Plugin Config</button>
+        `;
+        openDrawer('WP PLUGIN', plg.name, body, footer);
+      }
+
+      function startNewEditorDraft(kind, isBlogAlias) {
+        state.printMode = false;
+        state.activeSection = kind === 'POST' ? (isBlogAlias ? 'NEW_BLOG' : 'NEW_POST') : 'NEW_PAGE';
+        const defaultTitle =
+          kind === 'POST'
+            ? isBlogAlias
+              ? 'Workshop Blog: Edgebanding & Sheet Yield Tips'
+              : 'New Panel Cutting & Joinery Post'
+            : 'New Bespoke Joinery Service Page';
+        state.editorDraft = {
+          id: (kind === 'POST' ? 'PST-' : 'PG-') + Math.floor(300 + Math.random() * 699),
+          kind,
+          title: defaultTitle,
+          slug: slugifyTitle(defaultTitle),
+          status: 'Draft',
+          template: kind === 'POST' ? 'Cutlist & Decor Guide' : 'Full-Width Landing',
+          category: kind === 'POST' ? 'CAD & Beam Saw Guides' : 'Panel Cutting & Joinery',
+          tags: 'Egger, Kronospan, Cleaf, ST4',
+          featuredDecor: 'Egger H3303 Natural Hamilton Oak 18mm',
+          seoTitle: `${defaultTitle} | PanelCraft UK`,
+          seoDescription: 'Bespoke CNC panel cutting, edgebanding, made-to-measure doors & wardrobes in Stoke-on-Trent, UK.',
+          blocks: [createBlockByType('HERO_BANNER'), createBlockByType('DECOR_SHOWCASE'), createBlockByType('CTA_STRIP')],
+        };
+        saveState();
+        renderAll();
+      }
+
+      function persistEditorDraftToItems(targetStatus) {
+        const ed = state.editorDraft;
+        ed.status = targetStatus || ed.status || 'Draft';
+        ed.slug = slugifyTitle(ed.slug || ed.title);
+        const record = {
+          id: ed.id,
+          kind: ed.kind,
+          title: ed.title || 'Untitled',
+          slug: ed.slug,
+          status: ed.status,
+          template: ed.template,
+          category: ed.category,
+          tags: ed.tags,
+          featuredDecor: ed.featuredDecor,
+          seoTitle: ed.seoTitle,
+          seoDescription: ed.seoDescription,
+          updatedAt: nowDateStamp(),
+          blocksCount: (ed.blocks || []).length,
+          blocks: cloneObj(ed.blocks || []),
+        };
+
+        const idx = state.items.findIndex((x) => x.id === record.id);
+        if (idx >= 0) state.items[idx] = record;
+        else state.items.unshift(record);
+      }
+
+      function bindAllEvents() {
+        // Header Buttons
+        document.getElementById('btnHeaderNewPost')?.addEventListener('click', () => {
+          pushUndo('Start New Post');
+          startNewEditorDraft('POST', false);
+        });
+
+        document.getElementById('btnHeaderNewPage')?.addEventListener('click', () => {
+          pushUndo('Start New Page');
+          startNewEditorDraft('PAGE', false);
+        });
+
+        document.getElementById('btnHeaderPrintSheet')?.addEventListener('click', () => {
+          state.printMode = !state.printMode;
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('btnHeaderUndo')?.addEventListener('click', performUndo);
+        document.getElementById('cmsBannerUndoBtn')?.addEventListener('click', performUndo);
+        document.getElementById('cmsBannerCloseBtn')?.addEventListener('click', () => {
+          document.getElementById('cmsBannerContainer')?.classList.add('hidden');
+        });
+
+        document.getElementById('btnHeaderResetDemo')?.addEventListener('click', () => {
+          const prevUndo = state.undoStack.slice(0, 15);
+          const fresh = createDefaultState();
+          fresh.undoStack = [
+            {
+              label: 'Before Reset Demo Data',
+              editorDraft: cloneObj(state.editorDraft),
+              items: cloneObj(state.items),
+              banners: cloneObj(state.banners),
+              plugins: cloneObj(state.plugins),
+              seoSettings: cloneObj(state.seoSettings),
+            },
+            ...prevUndo,
+          ].slice(0, 15);
+          state = fresh;
+          saveState();
+          renderAll();
+          showBanner('Restored default PanelCraft CMS pages, blogs, banners, and plugins (Undo available).', 'info', true);
+        });
+
+        // Side Menu Search & Navigation
+        document.getElementById('cmsNavSearchInput')?.addEventListener('input', (e) => {
+          state.navSearch = e.target.value || '';
+          renderSideNavigation();
+        });
+
+        document.getElementById('cmsSideNavContainer')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-cms-nav]');
+          if (!btn) return;
+          const navId = btn.dataset.cmsNav;
+          state.printMode = false;
+
+          if (navId === 'NEW_POST') {
+            startNewEditorDraft('POST', false);
+            return;
+          }
+          if (navId === 'NEW_BLOG') {
+            startNewEditorDraft('POST', true);
+            return;
+          }
+          if (navId === 'NEW_PAGE') {
+            startNewEditorDraft('PAGE', false);
+            return;
+          }
+
+          state.activeSection = navId;
+          saveState();
+          renderAll();
+        });
+
+        // Workspace Delegated Clicks
+        const ws = document.getElementById('cmsMainWorkspace');
+        ws?.addEventListener('click', (e) => {
+          if (e.target.closest('#btnExitCmsPrint')) {
+            state.printMode = false;
+            saveState();
+            renderAll();
+            return;
+          }
+
+          const devBtn = e.target.closest('[data-preview-device]');
+          if (devBtn) {
+            state.previewDevice = devBtn.dataset.previewDevice || 'DESKTOP';
+            renderWorkspace();
+            return;
+          }
+
+          const addBlkBtn = e.target.closest('[data-add-block]');
+          if (addBlkBtn) {
+            pushUndo('Add content block');
+            state.editorDraft.blocks.push(createBlockByType(addBlkBtn.dataset.addBlock));
+            saveState();
+            renderWorkspace();
+            showBanner('Added new block to page/post stack.', 'success', true);
+            return;
+          }
+
+          const moveBlkBtn = e.target.closest('[data-blk-move]');
+          if (moveBlkBtn) {
+            const [idxStr, dir] = moveBlkBtn.dataset.blkMove.split(':');
+            const idx = Number(idxStr);
+            const target = dir === 'UP' ? idx - 1 : idx + 1;
+            const arr = state.editorDraft.blocks;
+            if (idx >= 0 && target >= 0 && target < arr.length) {
+              pushUndo('Reorder block');
+              const tmp = arr[idx];
+              arr[idx] = arr[target];
+              arr[target] = tmp;
+              saveState();
+              renderWorkspace();
+            }
+            return;
+          }
+
+          const dupBlkBtn = e.target.closest('[data-blk-dup]');
+          if (dupBlkBtn) {
+            const idx = Number(dupBlkBtn.dataset.blkDup);
+            const orig = state.editorDraft.blocks[idx];
+            if (orig) {
+              pushUndo('Duplicate block');
+              const copy = cloneObj(orig);
+              copy.id = 'BLK-' + Math.floor(500 + Math.random() * 499);
+              state.editorDraft.blocks.splice(idx + 1, 0, copy);
+              saveState();
+              renderWorkspace();
+              showBanner('Duplicated block.', 'info', true);
+            }
+            return;
+          }
+
+          const delBlkBtn = e.target.closest('[data-blk-del]');
+          if (delBlkBtn) {
+            const idx = Number(delBlkBtn.dataset.blkDel);
+            if (state.editorDraft.blocks.length <= 1) {
+              showBanner('Keep at least one block in the page or post.', 'warn', false);
+              return;
+            }
+            pushUndo('Remove block');
+            state.editorDraft.blocks.splice(idx, 1);
+            saveState();
+            renderWorkspace();
+            showBanner('Removed block (Undo available).', 'info', true);
+            return;
+          }
+
+          if (e.target.closest('#btnWpSaveDraft')) {
+            pushUndo('Save draft');
+            persistEditorDraftToItems('Draft');
+            saveState();
+            renderAll();
+            showBanner(`Saved "${state.editorDraft.title}" as Draft.`, 'info', true);
+            return;
+          }
+
+          if (e.target.closest('#btnWpPublishItem')) {
+            pushUndo('Publish ' + state.editorDraft.kind.toLowerCase());
+            persistEditorDraftToItems('Published');
+            saveState();
+            renderAll();
+            showBanner(`Published "${state.editorDraft.title}" to PanelCraft CMS.`, 'success', true);
+            return;
+          }
+
+          // All Pages / Posts Table Actions
+          const createKindBtn = e.target.closest('[data-create-kind]');
+          if (createKindBtn) {
+            startNewEditorDraft(createKindBtn.dataset.createKind, false);
+            return;
+          }
+
+          const contentFiltBtn = e.target.closest('[data-content-filter]');
+          if (contentFiltBtn) {
+            state.contentFilterType = contentFiltBtn.dataset.contentFilter || 'ALL';
+            renderWorkspace();
+            return;
+          }
+
+          const editItemBtn = e.target.closest('[data-edit-cms-item]');
+          if (editItemBtn) {
+            const found = state.items.find((x) => x.id === editItemBtn.dataset.editCmsItem);
+            if (found) {
+              state.editorDraft = cloneObj(found);
+              state.activeSection = found.kind === 'POST' ? 'NEW_POST' : 'NEW_PAGE';
+              saveState();
+              renderAll();
+              showBanner(`Loaded "${found.title}" into block builder.`, 'info', false);
+            }
+            return;
+          }
+
+          const togStatusBtn = e.target.closest('[data-toggle-cms-status]');
+          if (togStatusBtn) {
+            const found = state.items.find((x) => x.id === togStatusBtn.dataset.toggleCmsStatus);
+            if (found) {
+              pushUndo('Toggle publish status');
+              found.status = found.status === 'Published' ? 'Draft' : 'Published';
+              found.updatedAt = nowDateStamp();
+              saveState();
+              renderAll();
+              showBanner(`Marked "${found.title}" as ${found.status}.`, 'success', true);
+            }
+            return;
+          }
+
+          const delItemBtn = e.target.closest('[data-del-cms-item]');
+          if (delItemBtn) {
+            const idx = state.items.findIndex((x) => x.id === delItemBtn.dataset.delCmsItem);
+            if (idx >= 0) {
+              const removed = state.items[idx];
+              pushUndo('Delete ' + removed.title);
+              state.items.splice(idx, 1);
+              saveState();
+              renderAll();
+              showBanner(`Deleted "${removed.title}" (Undo available).`, 'warn', true);
+            }
+            return;
+          }
+
+          // Full-Width Banner Manager Actions
+          if (e.target.closest('#btnAddNewFullBanner')) {
+            pushUndo('Create full-width banner');
+            const newId = 'BNR-' + String(state.banners.length + 1).padStart(2, '0');
+            state.banners.unshift({
+              id: newId,
+              name: 'New Full-Width Promotional Banner',
+              slot: 'Homepage Promo Strip (Full-Width)',
+              badge: 'PANELCRAFT TRADE · GBP + 20% VAT',
+              headline: 'Same-Week CNC Beam Saw Cutting & PUR Edgebanding',
+              subcopy: 'Order Egger, Kronospan, Cleaf & Xylo boards in Stoke-on-Trent with instant cutlist pricing.',
+              ctaLabel: 'Book Appointment',
+              ctaUrl: '#appointments',
+              theme: 'COBALT_ROYAL',
+              align: 'LEFT',
+              active: true,
+              scheduleLabel: 'Active Now · Top Slot',
+            });
+            saveState();
+            renderAll();
+            showBanner('Created new full-width banner.', 'success', true);
+            return;
+          }
+
+          const bnrMoveBtn = e.target.closest('[data-bnr-move]');
+          if (bnrMoveBtn) {
+            const [idxStr, dir] = bnrMoveBtn.dataset.bnrMove.split(':');
+            const idx = Number(idxStr);
+            const target = dir === 'UP' ? idx - 1 : idx + 1;
+            if (idx >= 0 && target >= 0 && target < state.banners.length) {
+              pushUndo('Reorder full-width banner');
+              const tmp = state.banners[idx];
+              state.banners[idx] = state.banners[target];
+              state.banners[target] = tmp;
+              saveState();
+              renderAll();
+            }
+            return;
+          }
+
+          const bnrToggleBtn = e.target.closest('[data-bnr-toggle]');
+          if (bnrToggleBtn) {
+            const bnr = state.banners.find((b) => b.id === bnrToggleBtn.dataset.bnrToggle);
+            if (bnr) {
+              pushUndo('Toggle banner active status');
+              bnr.active = !Boolean(bnr.active);
+              saveState();
+              renderAll();
+              showBanner(`Banner "${bnr.name}" is now ${bnr.active ? 'Active' : 'Paused'}.`, 'info', true);
+            }
+            return;
+          }
+
+          const bnrEditBtn = e.target.closest('[data-bnr-edit]');
+          if (bnrEditBtn) {
+            openBannerEditorDrawer(bnrEditBtn.dataset.bnrEdit);
+            return;
+          }
+
+          // Plugin Manager & Media Library Actions
+          const plgTogBtn = e.target.closest('[data-plg-toggle]');
+          if (plgTogBtn) {
+            const plg = state.plugins.find((p) => p.id === plgTogBtn.dataset.plgToggle);
+            if (plg) {
+              pushUndo('Toggle plugin ' + plg.name);
+              plg.active = !Boolean(plg.active);
+              saveState();
+              renderAll();
+              showBanner(`${plg.name} ${plg.active ? 'activated' : 'deactivated'}.`, 'success', true);
+            }
+            return;
+          }
+
+          const plgCfgBtn = e.target.closest('[data-plg-configure]');
+          if (plgCfgBtn) {
+            openPluginSettingsDrawer(plgCfgBtn.dataset.plgConfigure);
+            return;
+          }
+
+          const insMediaBtn = e.target.closest('[data-insert-media-block]');
+          if (insMediaBtn) {
+            const asset = state.mediaAssets.find((m) => m.id === insMediaBtn.dataset.insertMediaBlock);
+            if (asset) {
+              pushUndo('Insert decor block ' + asset.code);
+              state.editorDraft.blocks.push({
+                id: 'BLK-' + Math.floor(500 + Math.random() * 499),
+                type: 'DECOR_SHOWCASE',
+                heading: `${asset.code} — ${asset.title}`,
+                subcopy: `Selected from PanelCraft Media & Decor Library (${asset.category}) · ${asset.priceExVat} ex VAT (+20% UK VAT).`,
+                leftDecor: `${asset.code} ${asset.title} (${asset.priceExVat} ex VAT)`,
+                rightDecor: 'Matched ABS / PUR Edgebanding Spool',
+                note: 'Ready for CNC beam saw cutting & grain-lock check.',
+              });
+              state.editorDraft.featuredDecor = `${asset.code} ${asset.title}`;
+              state.activeSection = state.editorDraft.kind === 'POST' ? 'NEW_POST' : 'NEW_PAGE';
+              saveState();
+              renderAll();
+              showBanner(`Inserted ${asset.code} decor block into editor.`, 'success', true);
+            }
+          }
+        });
+
+        // Live Editor Field Sync
+        ws?.addEventListener('input', (e) => {
+          const el = e.target;
+          if (!el) return;
+
+          if (el.id === 'wpTitleInput') {
+            state.editorDraft.title = el.value;
+            state.editorDraft.slug = slugifyTitle(el.value);
+            const slugEl = document.getElementById('wpSlugInput');
+            if (slugEl) slugEl.value = state.editorDraft.slug;
+            return;
+          }
+          if (el.id === 'wpSlugInput') {
+            state.editorDraft.slug = slugifyTitle(el.value);
+            return;
+          }
+          if (el.id === 'wpSeoTitleInput') {
+            state.editorDraft.seoTitle = el.value;
+            return;
+          }
+          if (el.id === 'wpSeoDescInput') {
+            state.editorDraft.seoDescription = el.value;
+            return;
+          }
+          if (el.id === 'cmsContentSearchInput') {
+            state.contentSearch = el.value || '';
+            renderWorkspace();
+            const inp = document.getElementById('cmsContentSearchInput');
+            if (inp) {
+              inp.focus();
+              inp.setSelectionRange(inp.value.length, inp.value.length);
+            }
+            return;
+          }
+
+          if (el.dataset && el.dataset.blkField) {
+            const [idxStr, field] = el.dataset.blkField.split(':');
+            const idx = Number(idxStr);
+            if (state.editorDraft.blocks[idx]) {
+              state.editorDraft.blocks[idx][field] = el.value;
+            }
+          }
+        });
+
+        ws?.addEventListener('change', (e) => {
+          const el = e.target;
+          if (!el) return;
+          if (el.id === 'wpTemplateSelect') {
+            state.editorDraft.template = el.value;
+            renderWorkspace();
+          } else if (el.id === 'wpCategorySelect') {
+            state.editorDraft.category = el.value;
+          } else if (el.id === 'wpFeaturedDecorSelect') {
+            state.editorDraft.featuredDecor = el.value;
+          } else if (el.dataset && el.dataset.blkField) {
+            const [idxStr, field] = el.dataset.blkField.split(':');
+            const idx = Number(idxStr);
+            if (state.editorDraft.blocks[idx]) {
+              state.editorDraft.blocks[idx][field] = el.value;
+              renderWorkspace();
+            }
+          }
+        });
+
+        ws?.addEventListener('submit', (e) => {
+          if (e.target && e.target.id === 'cmsSeoForm') {
+            e.preventDefault();
+            pushUndo('Update SEO & Schema settings');
+            state.seoSettings.siteName = (document.getElementById('seoSiteName')?.value || '').trim();
+            state.seoSettings.schemaType = (document.getElementById('seoSchemaType')?.value || '').trim();
+            state.seoSettings.defaultMetaDesc = (document.getElementById('seoDefaultDesc')?.value || '').trim();
+            state.seoSettings.ukVatNotice = (document.getElementById('seoVatNotice')?.value || '').trim();
+            saveState();
+            renderAll();
+            showBanner('Saved SEO & JSON-LD schema settings.', 'success', true);
+          }
+        });
+
+        // Drawer Close & Save Actions
+        document.getElementById('btnCloseCmsDrawer')?.addEventListener('click', closeDrawer);
+        document.getElementById('cmsDrawerBackdrop')?.addEventListener('click', closeDrawer);
+
+        document.getElementById('cmsInspectorDrawer')?.addEventListener('click', (e) => {
+          if (e.target.closest('#btnCancelBnrDrawer') || e.target.closest('#btnCancelPlgDrawer')) {
+            closeDrawer();
+            return;
+          }
+
+          const saveBnrBtn = e.target.closest('[data-save-bnr-id]');
+          if (saveBnrBtn) {
+            const bnr = state.banners.find((b) => b.id === saveBnrBtn.dataset.saveBnrId);
+            if (bnr) {
+              pushUndo('Edit banner ' + bnr.id);
+              bnr.name = (document.getElementById('edBnrName')?.value || '').trim() || bnr.name;
+              bnr.badge = (document.getElementById('edBnrBadge')?.value || '').trim();
+              bnr.headline = (document.getElementById('edBnrHeadline')?.value || '').trim();
+              bnr.subcopy = (document.getElementById('edBnrSubcopy')?.value || '').trim();
+              bnr.ctaLabel = (document.getElementById('edBnrCta')?.value || '').trim();
+              bnr.theme = document.getElementById('edBnrTheme')?.value || bnr.theme;
+              saveState();
+              closeDrawer();
+              renderAll();
+              showBanner(`Updated full-width banner "${bnr.name}".`, 'success', true);
+            }
+            return;
+          }
+
+          const savePlgBtn = e.target.closest('[data-save-plg-id]');
+          if (savePlgBtn) {
+            const plg = state.plugins.find((p) => p.id === savePlgBtn.dataset.savePlgId);
+            if (plg) {
+              pushUndo('Configure plugin ' + plg.name);
+              plg.configSummary = (document.getElementById('edPlgSummary')?.value || '').trim() || plg.configSummary;
+              saveState();
+              closeDrawer();
+              renderAll();
+              showBanner(`Updated configuration for ${plg.name}.`, 'success', true);
+            }
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeDrawer();
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        bindAllEvents();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>

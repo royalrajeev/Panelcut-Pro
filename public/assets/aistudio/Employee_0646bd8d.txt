@@ -1,0 +1,2875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Manager & Website Access — PanelCraft Workshop</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            card: '0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03)',
+            drawer: '-12px 0 32px rgba(15, 23, 42, 0.14)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #F4F6F9;
+      color: #0F172A;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #FFFFFF !important;
+      }
+    }
+  </style>
+</head>
+<body class="w-full min-h-screen bg-[#F4F6F9] text-[#0F172A]">
+  <!-- Top Header Bar -->
+  <header class="w-full bg-white border-b border-[#E5E9F0] sticky top-0 z-30 no-print">
+    <div class="w-full px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <!-- Left Title & Breadcrumb -->
+      <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+        <div class="w-11 h-11 rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] flex items-center justify-center shrink-0 text-[#0F172A] shadow-xs">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A] leading-tight">
+            Employee Manager &amp; Website Access
+          </h1>
+          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-[#64748B] mt-0.5">
+            <span>Home</span>
+            <span>&rsaquo;</span>
+            <span>Workshop ERP</span>
+            <span>&rsaquo;</span>
+            <span class="font-semibold text-[#2563EB]">Employees &amp; Admin Access</span>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Right KPI Pills + Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] text-xs tabular-nums">
+          <span class="text-[#64748B] font-medium">Total Staff:</span>
+          <span id="kpiTotalStaff" class="font-mono font-bold text-[#0F172A]">6</span>
+          <span class="text-[#CBD5E1]">|</span>
+          <span class="text-[#64748B] font-medium">Active on Floor:</span>
+          <span id="kpiActiveFloor" class="font-mono font-bold text-emerald-700">5</span>
+        </div>
+
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] text-xs tabular-nums">
+          <span class="text-[#64748B] font-medium">Admin Users:</span>
+          <span id="kpiAdminUsers" class="font-mono font-bold text-[#2563EB]">5</span>
+          <span class="text-[#CBD5E1]">|</span>
+          <span class="text-[#64748B] font-medium">Monthly Payroll Est.:</span>
+          <span id="kpiMonthlyPayroll" class="font-mono font-bold text-[#0F172A]">&pound;16,420</span>
+        </div>
+
+        <button
+          id="btnHeaderAddEmployee"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold transition cursor-pointer"
+        >
+          <span>+ Add Employee</span>
+        </button>
+
+        <button
+          id="btnUndoAction"
+          type="button"
+          disabled
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed text-[#0F172A] text-xs font-semibold transition cursor-pointer"
+        >
+          <span>Undo</span>
+          <span id="undoCountBadge" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">0</span>
+        </button>
+
+        <button
+          id="btnResetDemoData"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer"
+        >
+          <span>Reset Demo Data</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Inline Feedback Banner (Zero alert() / confirm()) -->
+  <div id="feedbackBannerWrap" class="w-full px-4 sm:px-6 lg:px-8 pt-3 no-print hidden">
+    <div id="feedbackBanner" class="w-full rounded-xl border px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm font-medium bg-white border-[#E5E9F0] text-[#0F172A] shadow-xs">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="feedbackDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+        <span id="feedbackText" class="truncate">Ready</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="feedbackUndoBtn"
+          type="button"
+          class="hidden px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition cursor-pointer"
+        >
+          Undo Last
+        </button>
+        <button
+          id="feedbackCloseBtn"
+          type="button"
+          aria-label="Dismiss notification"
+          class="px-2 py-0.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 text-xs font-semibold transition cursor-pointer"
+        >
+          &times;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Two-Column Workshop Layout -->
+  <main class="w-full px-4 sm:px-6 lg:px-8 py-5">
+    <div class="w-full flex flex-col lg:flex-row items-start gap-5">
+      <!-- Left Side Navigation Card -->
+      <aside class="w-full lg:w-[280px] xl:w-[300px] shrink-0 bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-3.5 space-y-4 no-print">
+        <!-- Section Search -->
+        <div class="relative">
+          <svg class="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="sidebarNavSearch"
+            type="text"
+            placeholder="Find a section..."
+            aria-label="Find a section"
+            class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition"
+          />
+        </div>
+
+        <!-- Grouped Navigation -->
+        <nav id="sidebarNavContainer" aria-label="Employee manager navigation" class="space-y-4"></nav>
+
+        <!-- Workshop Meta Footer Box -->
+        <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-3 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-[#475569]">Workshop Unit</span>
+            <span class="font-semibold text-[#0F172A]">PanelCraft Stoke-on-Trent</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-[#475569]">Security Audit</span>
+            <span id="sidebarAuditDate" class="font-mono text-[11px] font-semibold text-emerald-700">11 Dec 2026</span>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-[#E5E9F0]">
+            <span class="text-[#64748B]">Storage Key</span>
+            <span class="font-mono text-[10px] text-[#475569]">panelcraft_employee_manager_v1</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Fluid Main Workspace -->
+      <section id="mainWorkspaceContainer" class="w-full flex-1 min-w-0 space-y-5"></section>
+    </div>
+  </main>
+
+  <!-- Slide-Over Employee Editor & Personal Details Drawer -->
+  <div id="empDrawerBackdrop" class="fixed inset-0 bg-slate-900/40 z-40 hidden no-print" aria-hidden="true"></div>
+  <aside
+    id="empEditorDrawer"
+    aria-label="Employee Details and Website Access Drawer"
+    class="fixed top-0 right-0 h-full w-full max-w-2xl bg-white border-l border-[#E5E9F0] shadow-drawer z-50 transform translate-x-full transition-transform duration-200 flex flex-col no-print"
+  >
+    <!-- Drawer Header -->
+    <div class="px-5 py-4 border-b border-[#E5E9F0] flex items-center justify-between gap-3 bg-[#FAFBFD]">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span id="drawerEmpId" class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-xs font-bold tabular-nums">EMP-2026-01</span>
+          <span id="drawerEmpDeptBadge" class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold">Management</span>
+          <span id="drawerEmpStatusBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">Active</span>
+        </div>
+        <h2 id="drawerEmpFullName" class="text-base sm:text-lg font-bold text-[#0F172A] truncate">Employee Details</h2>
+      </div>
+      <button
+        id="btnCloseEmpDrawer"
+        type="button"
+        aria-label="Close drawer"
+        class="w-8 h-8 rounded-lg border border-[#E5E9F0] bg-white hover:bg-slate-100 text-slate-600 flex items-center justify-center text-base font-bold cursor-pointer shrink-0"
+      >
+        &times;
+      </button>
+    </div>
+
+    <!-- Drawer Tabs -->
+    <div class="px-5 pt-2.5 border-b border-[#E5E9F0] bg-white flex flex-wrap items-center gap-1.5">
+      <button type="button" data-drawer-tab="PERSONAL" class="drawer-tab-btn px-3 py-2 text-xs font-semibold rounded-t-xl border-b-2 border-[#0F172A] text-[#0F172A] cursor-pointer">
+        Personal Details
+      </button>
+      <button type="button" data-drawer-tab="ROLE_PAY" class="drawer-tab-btn px-3 py-2 text-xs font-semibold rounded-t-xl border-b-2 border-transparent text-[#64748B] hover:text-[#0F172A] cursor-pointer">
+        Role &amp; Pay
+      </button>
+      <button type="button" data-drawer-tab="WEB_ACCESS" class="drawer-tab-btn px-3 py-2 text-xs font-semibold rounded-t-xl border-b-2 border-transparent text-[#64748B] hover:text-[#0F172A] cursor-pointer">
+        Website Access
+      </button>
+      <button type="button" data-drawer-tab="ACTIVITY" class="drawer-tab-btn px-3 py-2 text-xs font-semibold rounded-t-xl border-b-2 border-transparent text-[#64748B] hover:text-[#0F172A] cursor-pointer">
+        Activity / Notes
+      </button>
+    </div>
+
+    <!-- Drawer Scrollable Body -->
+    <div id="drawerBodyContent" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+
+    <!-- Drawer Footer -->
+    <div class="px-5 py-3.5 border-t border-[#E5E9F0] bg-[#FAFBFD] flex items-center justify-between gap-2">
+      <button
+        id="btnDeleteEmpDrawer"
+        type="button"
+        class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer"
+      >
+        Delete Employee
+      </button>
+      <div class="flex items-center gap-2">
+        <button
+          id="btnCancelEmpDrawer"
+          type="button"
+          class="px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-100 text-xs font-semibold text-[#0F172A] transition cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          id="btnSaveEmpDrawer"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold transition cursor-pointer"
+        >
+          Save Employee Changes
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Temporary Password Generator Modal (Zero alert/confirm) -->
+  <div id="tempPassModalBackdrop" class="fixed inset-0 bg-slate-900/45 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="w-full max-w-md bg-white rounded-2xl border border-[#E5E9F0] shadow-xl p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-mono text-[11px] font-bold">SECURITY ACTION</span>
+          <h3 id="tempPassModalTitle" class="text-base font-bold text-[#0F172A] mt-1">Temporary Portal Password</h3>
+        </div>
+        <button id="btnCloseTempPassModal" type="button" class="w-8 h-8 rounded-lg border border-[#E5E9F0] text-slate-600 hover:bg-slate-100 font-bold cursor-pointer">&times;</button>
+      </div>
+      <p class="text-xs text-[#475569]">
+        Share this one-time password securely with the staff member. They will be prompted to set a personal password on next login.
+      </p>
+      <div class="rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] p-3.5 flex items-center justify-between gap-2">
+        <code id="tempPassCodeOutput" class="font-mono text-sm sm:text-base font-bold text-[#0F172A] select-all">PC-2026-X8K9!</code>
+        <button id="btnCopyTempPass" type="button" class="px-3 py-1.5 rounded-lg bg-[#0F172A] text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer">
+          Copy
+        </button>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="btnRegenerateTempPass" type="button" class="px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] cursor-pointer">
+          Generate Another
+        </button>
+        <button id="btnDoneTempPass" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'panelcraft_employee_manager_v1';
+
+      const ADMIN_PAGES = [
+        { key: 'dashboard', label: 'Dashboard & Live Telemetry', code: 'PG-01', category: 'Core' },
+        { key: 'cutlist', label: 'Cutlist & 2D Nesting Optimizer (CLIST)', code: 'PG-02', category: 'Production' },
+        { key: 'stock', label: 'Stock & Offcut Manager', code: 'PG-03', category: 'Production' },
+        { key: 'orders', label: 'Orders & Job Tracker (PC26-)', code: 'PG-04', category: 'Production' },
+        { key: 'customers', label: 'Customer Manager & Coupons', code: 'PG-05', category: 'Commercial' },
+        { key: 'support', label: 'Customer Support Hub (WhatsApp/Tickets)', code: 'PG-06', category: 'Commercial' },
+        { key: 'social', label: 'Social Media Manager', code: 'PG-07', category: 'Commercial' },
+        { key: 'pricing', label: 'Pricing, VAT & Supplier Rates', code: 'PG-08', category: 'Finance' },
+        { key: 'employees', label: 'Employee Manager & Payroll', code: 'PG-09', category: 'Admin' },
+        { key: 'admin_access', label: 'Admin Website Access & Settings', code: 'PG-10', category: 'Admin' },
+      ];
+
+      const ACCESS_LEVELS = ['No Access', 'View Only', 'Edit & Create', 'Full Admin'];
+
+      const ACCESS_PRESETS = {
+        'Super Admin': {
+          badge: 'Super Admin',
+          permissions: {
+            dashboard: 'Full Admin',
+            cutlist: 'Full Admin',
+            stock: 'Full Admin',
+            orders: 'Full Admin',
+            customers: 'Full Admin',
+            support: 'Full Admin',
+            social: 'Full Admin',
+            pricing: 'Full Admin',
+            employees: 'Full Admin',
+            admin_access: 'Full Admin',
+          },
+        },
+        'Workshop & Cutlist': {
+          badge: 'Workshop & Cutlist',
+          permissions: {
+            dashboard: 'View Only',
+            cutlist: 'Edit & Create',
+            stock: 'Edit & Create',
+            orders: 'Edit & Create',
+            customers: 'No Access',
+            support: 'View Only',
+            social: 'No Access',
+            pricing: 'No Access',
+            employees: 'No Access',
+            admin_access: 'No Access',
+          },
+        },
+        'Data Entry Only': {
+          badge: 'Data Entry Only',
+          permissions: {
+            dashboard: 'View Only',
+            cutlist: 'Edit & Create',
+            stock: 'View Only',
+            orders: 'Edit & Create',
+            customers: 'Edit & Create',
+            support: 'View Only',
+            social: 'No Access',
+            pricing: 'No Access',
+            employees: 'No Access',
+            admin_access: 'No Access',
+          },
+        },
+        'Sales & Support': {
+          badge: 'Sales & Support',
+          permissions: {
+            dashboard: 'View Only',
+            cutlist: 'Edit & Create',
+            stock: 'View Only',
+            orders: 'Edit & Create',
+            customers: 'Full Admin',
+            support: 'Full Admin',
+            social: 'Edit & Create',
+            pricing: 'View Only',
+            employees: 'No Access',
+            admin_access: 'No Access',
+          },
+        },
+        'No Portal Access': {
+          badge: 'No Portal Access',
+          permissions: {
+            dashboard: 'No Access',
+            cutlist: 'No Access',
+            stock: 'No Access',
+            orders: 'No Access',
+            customers: 'No Access',
+            support: 'No Access',
+            social: 'No Access',
+            pricing: 'No Access',
+            employees: 'No Access',
+            admin_access: 'No Access',
+          },
+        },
+      };
+
+      const DEPARTMENTS = [
+        'Management',
+        'Workshop & CNC',
+        'Edgebanding & Assembly',
+        'Data Entry & Quoting',
+        'Sales & Design',
+        'Delivery & Installation',
+      ];
+
+      const PAY_GRADES = [
+        {
+          grade: 'M1 · Workshop & Operations Management',
+          roles: 'Workshop Manager, Production Director',
+          payRange: '£44,000 – £54,000 / yr',
+          defaultAccess: 'Super Admin',
+          requirements: 'Full ERP oversight, HOMAG CNC scheduling, UK H&S & payroll sign-off.',
+        },
+        {
+          grade: 'T3 · Senior CNC & Beam Saw Technician',
+          roles: 'CNC Nesting Operator, Beam Saw Lead',
+          payRange: '£17.50 – £21.00 / hr',
+          defaultAccess: 'Workshop & Cutlist',
+          requirements: '2D nesting optimization, 3mm kerf calibration, grain-lock verification.',
+        },
+        {
+          grade: 'T2 · Edgebanding & Assembly Specialist',
+          roles: 'Edgebander Technician, Cabinet Assembler',
+          payRange: '£15.50 – £18.25 / hr',
+          defaultAccess: 'Workshop & Cutlist',
+          requirements: '22×1mm & 22×2mm ABS PUR edgebanding, Egger/Kronospan/Cleaf handling.',
+        },
+        {
+          grade: 'O2 · Cutlist Data Entry & Quoting Clerk',
+          roles: 'Cutlist Data Entry Specialist, Order Coordinator',
+          payRange: '£26,500 – £31,000 / yr',
+          defaultAccess: 'Data Entry Only',
+          requirements: 'CLIST entry, board & edging validation, GBP £ Ex. 20% VAT customer quotes.',
+        },
+        {
+          grade: 'S3 · Bespoke Kitchen & Wardrobe Designer',
+          roles: 'Kitchen & Wardrobe Designer, Trade Account Lead',
+          payRange: '£32,000 – £39,500 / yr',
+          defaultAccess: 'Sales & Support',
+          requirements: '3D cabinetry layouts, decor specification (Cleaf, Xylo, Saviola), trade support.',
+        },
+        {
+          grade: 'L1 · Delivery & Site Installation Driver',
+          roles: 'Delivery & Van Driver, Site Fitter',
+          payRange: '£14.25 – £16.50 / hr',
+          defaultAccess: 'No Portal Access',
+          requirements: 'Clean UK driving licence, panel pallet handling, Stoke & Midlands routes.',
+        },
+      ];
+
+      function cloneObj(v) {
+        return JSON.parse(JSON.stringify(v));
+      }
+
+      function createDefaultState() {
+        return {
+          activeSection: 'ALL_EMPLOYEES',
+          navSearch: '',
+          empSearch: '',
+          empStatusFilter: 'ALL', // ALL | Active | On Leave | Suspended
+          directoryViewMode: 'CARDS', // CARDS | TABLE
+          selectedAccessEmpId: 'EMP-2026-02',
+          accessMatrixView: 'INSPECTOR', // INSPECTOR | GLOBAL_MATRIX
+          lastSecurityAudit: '11 Dec 2026 · 09:15 GMT',
+          undoStack: [],
+          addDraft: {
+            fullName: '',
+            preferredName: '',
+            dob: '1992-06-14',
+            pronouns: 'He/Him',
+            personalEmail: '',
+            mobilePhone: '',
+            homeAddress: '',
+            postcode: 'ST4 ',
+            niNumber: '',
+            emergencyName: '',
+            emergencyRelation: 'Partner',
+            emergencyPhone: '',
+            dateOfJoining: '2026-12-14',
+            department: 'Workshop & CNC',
+            jobRole: 'CNC Nesting Operator',
+            employmentType: 'Full-Time',
+            shiftPattern: 'Mon–Fri · 07:30–16:30',
+            payType: 'Hourly',
+            payRate: 18.5,
+            probationEndDate: '2027-03-14',
+            certifications: 'Counterbalance Forklift, HOMAG WoodWOP',
+            grantPortalAccess: true,
+            workLoginEmail: '',
+            accessPreset: 'Workshop & Cutlist',
+            twoFactorRequired: true,
+          },
+          employees: [
+            {
+              id: 'EMP-2026-01',
+              fullName: 'Gareth Whitmore',
+              preferredName: 'Gareth',
+              dob: '1981-04-19',
+              pronouns: 'He/Him',
+              personalEmail: 'g.whitmore.home@btinternet.com',
+              mobilePhone: '07700 900142',
+              homeAddress: '14 Trentham Road, Longton, Stoke-on-Trent',
+              postcode: 'ST3 4DW',
+              niNumber: 'QQ 48 19 22 C',
+              emergencyName: 'Claire Whitmore',
+              emergencyRelation: 'Spouse',
+              emergencyPhone: '07700 900199',
+              dateOfJoining: '2019-03-11',
+              department: 'Management',
+              jobRole: 'Workshop Manager',
+              employmentType: 'Full-Time',
+              shiftPattern: 'Mon–Fri · 07:00–17:00',
+              status: 'Active',
+              payType: 'Annual Salary',
+              payRate: 48500,
+              probationEndDate: '2019-06-11',
+              certifications: 'IOSH Managing Safely, First Aid at Work, HOMAG CNC Lead',
+              portalAccess: {
+                enabled: true,
+                status: 'Active Login',
+                workEmail: 'gareth@panelcraft-uk.co.uk',
+                accessLevelBadge: 'Super Admin',
+                twoFactorEnabled: true,
+                lastLogin: 'Today · 10:48',
+                permissions: cloneObj(ACCESS_PRESETS['Super Admin'].permissions),
+              },
+              activityLog: [
+                { date: '11 Dec 2026', text: 'Approved weekly beam saw schedule and Egger H3303 sheet allocation.' },
+                { date: '04 Dec 2026', text: 'Completed Q4 workshop safety & extraction audit.' },
+              ],
+              rota: { Mon: '07:00–17:00', Tue: '07:00–17:00', Wed: '07:00–17:00', Thu: '07:00–17:00', Fri: '07:00–16:00', Sat: 'Off' },
+            },
+            {
+              id: 'EMP-2026-02',
+              fullName: 'Tomasz Kowalski',
+              preferredName: 'Tom',
+              dob: '1988-09-03',
+              pronouns: 'He/Him',
+              personalEmail: 'tkowalski88@gmail.com',
+              mobilePhone: '07700 900318',
+              homeAddress: '82 Hartshill Road, Stoke-on-Trent',
+              postcode: 'ST4 7RB',
+              niNumber: 'JX 71 04 89 A',
+              emergencyName: 'Anna Kowalska',
+              emergencyRelation: 'Spouse',
+              emergencyPhone: '07700 900319',
+              dateOfJoining: '2021-07-19',
+              department: 'Workshop & CNC',
+              jobRole: 'CNC Nesting Operator',
+              employmentType: 'Full-Time',
+              shiftPattern: 'Mon–Fri · 07:30–16:30',
+              status: 'Active',
+              payType: 'Hourly',
+              payRate: 19.25,
+              probationEndDate: '2021-10-19',
+              certifications: 'HOMAG Nesting CNC, Counterbalance Forklift, Abrasive Wheels',
+              portalAccess: {
+                enabled: true,
+                status: 'Active Login',
+                workEmail: 'tomasz.cnc@panelcraft-uk.co.uk',
+                accessLevelBadge: 'Workshop & Cutlist',
+                twoFactorEnabled: true,
+                lastLogin: 'Today · 09:32',
+                permissions: cloneObj(ACCESS_PRESETS['Workshop & Cutlist'].permissions),
+              },
+              activityLog: [
+                { date: '11 Dec 2026', text: 'Nested 24 sheets of Egger H3303 & Kronospan 8685 (CLIST-2612-014).' },
+                { date: '28 Nov 2026', text: 'Updated offcut bay remnant dimensions in Stock Manager.' },
+              ],
+              rota: { Mon: '07:30–16:30', Tue: '07:30–16:30', Wed: '07:30–16:30', Thu: '07:30–16:30', Fri: '07:30–15:30', Sat: '08:00–12:00' },
+            },
+            {
+              id: 'EMP-2026-03',
+              fullName: 'Declan Finnegan',
+              preferredName: 'Dec',
+              dob: '1991-11-27',
+              pronouns: 'He/Him',
+              personalEmail: 'declan.finnegan@yahoo.co.uk',
+              mobilePhone: '07700 900487',
+              homeAddress: '5 Victoria Park Road, Tunstall, Stoke-on-Trent',
+              postcode: 'ST6 6DX',
+              niNumber: 'NW 33 82 14 B',
+              emergencyName: 'Mairead Finnegan',
+              emergencyRelation: 'Mother',
+              emergencyPhone: '07700 900490',
+              dateOfJoining: '2022-02-07',
+              department: 'Edgebanding & Assembly',
+              jobRole: 'Edgebander & Assembly Lead',
+              employmentType: 'Full-Time',
+              shiftPattern: 'Mon–Fri · 07:30–16:30',
+              status: 'Active',
+              payType: 'Hourly',
+              payRate: 17.5,
+              probationEndDate: '2022-05-07',
+              certifications: 'PUR Edgebander Calibration, Manual Handling, First Aid',
+              portalAccess: {
+                enabled: true,
+                status: 'Active Login',
+                workEmail: 'declan.edge@panelcraft-uk.co.uk',
+                accessLevelBadge: 'Workshop & Cutlist',
+                twoFactorEnabled: false,
+                lastLogin: 'Yesterday · 16:15',
+                permissions: cloneObj(ACCESS_PRESETS['Workshop & Cutlist'].permissions),
+              },
+              activityLog: [
+                { date: '10 Dec 2026', text: 'Completed 22×2mm ABS PUR edgebanding run for PC26-0418-1211.' },
+              ],
+              rota: { Mon: '07:30–16:30', Tue: '07:30–16:30', Wed: '07:30–16:30', Thu: '07:30–16:30', Fri: '07:30–15:30', Sat: 'Off' },
+            },
+            {
+              id: 'EMP-2026-04',
+              fullName: 'Priya Nair',
+              preferredName: 'Priya',
+              dob: '1995-02-14',
+              pronouns: 'She/Her',
+              personalEmail: 'priya.nair95@outlook.com',
+              mobilePhone: '07700 900612',
+              homeAddress: '29 King Street, Newcastle-under-Lyme',
+              postcode: 'ST5 1EJ',
+              niNumber: 'YS 62 91 05 D',
+              emergencyName: 'Rohan Nair',
+              emergencyRelation: 'Brother',
+              emergencyPhone: '07700 900615',
+              dateOfJoining: '2024-05-13',
+              department: 'Data Entry & Quoting',
+              jobRole: 'Cutlist Data Entry Specialist',
+              employmentType: 'Full-Time',
+              shiftPattern: 'Mon–Fri · 08:30–17:00',
+              status: 'Active',
+              payType: 'Annual Salary',
+              payRate: 28800,
+              probationEndDate: '2024-08-13',
+              certifications: 'CLIST CAD/CSV Import Specialist, Sage & VAT Invoicing',
+              portalAccess: {
+                enabled: true,
+                status: 'Active Login',
+                workEmail: 'priya.cutlist@panelcraft-uk.co.uk',
+                accessLevelBadge: 'Data Entry Only',
+                twoFactorEnabled: true,
+                lastLogin: 'Today · 11:02',
+                permissions: cloneObj(ACCESS_PRESETS['Data Entry Only'].permissions),
+              },
+              activityLog: [
+                { date: '11 Dec 2026', text: 'Entered 3 trade cutlists (CLIST-2612-014 to 016) with grain-lock flags.' },
+                { date: '08 Dec 2026', text: 'Verified Cleaf S079 & Saviola Ash supplier SKU mappings.' },
+              ],
+              rota: { Mon: '08:30–17:00', Tue: '08:30–17:00', Wed: '08:30–17:00', Thu: '08:30–17:00', Fri: '08:30–16:30', Sat: 'Off' },
+            },
+            {
+              id: 'EMP-2026-05',
+              fullName: 'Hannah Pemberton',
+              preferredName: 'Hannah',
+              dob: '1990-08-22',
+              pronouns: 'She/Her',
+              personalEmail: 'hannah.pemberton.design@gmail.com',
+              mobilePhone: '07700 900734',
+              homeAddress: '112 London Road, Oakhill, Stoke-on-Trent',
+              postcode: 'ST4 5NZ',
+              niNumber: 'PA 19 47 63 A',
+              emergencyName: 'Oliver Pemberton',
+              emergencyRelation: 'Spouse',
+              emergencyPhone: '07700 900739',
+              dateOfJoining: '2023-09-04',
+              department: 'Sales & Design',
+              jobRole: 'Kitchen & Wardrobe Designer',
+              employmentType: 'Full-Time',
+              shiftPattern: 'Tue–Sat · 09:00–17:30',
+              status: 'On Leave',
+              payType: 'Annual Salary',
+              payRate: 35400,
+              probationEndDate: '2023-12-04',
+              certifications: 'Winner Design 3D, Egger & Cleaf Specification Advisor',
+              portalAccess: {
+                enabled: true,
+                status: 'Active Login',
+                workEmail: 'hannah.design@panelcraft-uk.co.uk',
+                accessLevelBadge: 'Sales & Support',
+                twoFactorEnabled: true,
+                lastLogin: '09 Dec 2026 · 17:20',
+                permissions: cloneObj(ACCESS_PRESETS['Sales & Support'].permissions),
+              },
+              activityLog: [
+                { date: '09 Dec 2026', text: 'Signed off Cleaf S079 fitted wardrobe elevation (PC26-0418-1211).' },
+              ],
+              rota: { Mon: 'Off', Tue: '09:00–17:30', Wed: '09:00–17:30', Thu: '09:00–17:30', Fri: '09:00–17:30', Sat: '09:00–16:00' },
+            },
+            {
+              id: 'EMP-2026-06',
+              fullName: 'Callum MacLeod',
+              preferredName: 'Cal',
+              dob: '1986-12-05',
+              pronouns: 'He/Him',
+              personalEmail: 'cmacleod.logistics@gmail.com',
+              mobilePhone: '07700 900891',
+              homeAddress: '41 Leek Road, Milton, Stoke-on-Trent',
+              postcode: 'ST2 7AF',
+              niNumber: 'KL 84 20 91 C',
+              emergencyName: 'Fiona MacLeod',
+              emergencyRelation: 'Sister',
+              emergencyPhone: '07700 900895',
+              dateOfJoining: '2025-01-20',
+              department: 'Delivery & Installation',
+              jobRole: 'Delivery & Van Driver',
+              employmentType: 'Full-Time',
+              shiftPattern: 'Mon–Fri · 07:00–16:00',
+              status: 'Active',
+              payType: 'Hourly',
+              payRate: 15.25,
+              probationEndDate: '2025-04-20',
+              certifications: 'Clean UK Cat B/C1 Licence, Tail-Lift & Panel Strapping',
+              portalAccess: {
+                enabled: false,
+                status: 'No Access',
+                workEmail: 'callum.van@panelcraft-uk.co.uk',
+                accessLevelBadge: 'No Portal Access',
+                twoFactorEnabled: false,
+                lastLogin: 'Never',
+                permissions: cloneObj(ACCESS_PRESETS['No Portal Access'].permissions),
+              },
+              activityLog: [
+                { date: '11 Dec 2026', text: 'Completed 6 Midlands trade panel drops (Manchester & Stafford route).' },
+              ],
+              rota: { Mon: '07:00–16:00', Tue: '07:00–16:00', Wed: '07:00–16:00', Thu: '07:00–16:00', Fri: '07:00–15:30', Sat: 'Off' },
+            },
+          ],
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          return {
+            ...def,
+            ...parsed,
+            addDraft: { ...def.addDraft, ...(parsed && parsed.addDraft ? parsed.addDraft : {}) },
+            employees: Array.isArray(parsed && parsed.employees) ? parsed.employees : def.employees,
+            undoStack: Array.isArray(parsed && parsed.undoStack) ? parsed.undoStack.slice(0, 15) : [],
+          };
+        } catch (_err) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let activeDrawerEmpId = null;
+      let activeDrawerTab = 'PERSONAL';
+
+      function saveState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              activeSection: state.activeSection,
+              empSearch: state.empSearch,
+              empStatusFilter: state.empStatusFilter,
+              directoryViewMode: state.directoryViewMode,
+              selectedAccessEmpId: state.selectedAccessEmpId,
+              accessMatrixView: state.accessMatrixView,
+              lastSecurityAudit: state.lastSecurityAudit,
+              addDraft: state.addDraft,
+              employees: state.employees,
+              undoStack: state.undoStack.slice(0, 15),
+            })
+          );
+        } catch (_err) {
+          showFeedback('Browser storage limit reached; changes remain active in this session.', 'warn', false);
+        }
+      }
+
+      function pushUndoSnapshot(label) {
+        state.undoStack.unshift({
+          label: label || 'Employee Change',
+          employees: cloneObj(state.employees),
+          selectedAccessEmpId: state.selectedAccessEmpId,
+        });
+        if (state.undoStack.length > 15) state.undoStack.length = 15;
+        updateUndoControls();
+      }
+
+      function performUndo() {
+        if (!state.undoStack.length) return;
+        const snap = state.undoStack.shift();
+        state.employees = cloneObj(snap.employees);
+        if (snap.selectedAccessEmpId) state.selectedAccessEmpId = snap.selectedAccessEmpId;
+        saveState();
+        updateUndoControls();
+        renderAll();
+        showFeedback('Undid: ' + snap.label, 'info', false);
+      }
+
+      function updateUndoControls() {
+        const btn = document.getElementById('btnUndoAction');
+        const badge = document.getElementById('undoCountBadge');
+        const bannerUndo = document.getElementById('feedbackUndoBtn');
+        const count = state.undoStack.length;
+        if (btn) btn.disabled = count === 0;
+        if (badge) badge.textContent = String(count);
+        if (bannerUndo) {
+          if (count > 0) bannerUndo.classList.remove('hidden');
+          else bannerUndo.classList.add('hidden');
+        }
+      }
+
+      let feedbackTimer = null;
+      function showFeedback(message, type, allowUndo) {
+        const wrap = document.getElementById('feedbackBannerWrap');
+        const banner = document.getElementById('feedbackBanner');
+        const dot = document.getElementById('feedbackDot');
+        const text = document.getElementById('feedbackText');
+        const undoBtn = document.getElementById('feedbackUndoBtn');
+        if (!wrap || !banner || !dot || !text) return;
+
+        text.textContent = String(message || '');
+        wrap.classList.remove('hidden');
+
+        dot.className =
+          'w-2.5 h-2.5 rounded-full shrink-0 ' +
+          (type === 'warn'
+            ? 'bg-amber-500'
+            : type === 'error'
+            ? 'bg-rose-500'
+            : type === 'info'
+            ? 'bg-blue-500'
+            : 'bg-emerald-500');
+
+        banner.className =
+          'w-full rounded-xl border px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm font-medium shadow-xs ' +
+          (type === 'warn'
+            ? 'bg-amber-50 border-amber-200 text-amber-950'
+            : type === 'error'
+            ? 'bg-rose-50 border-rose-200 text-rose-950'
+            : type === 'info'
+            ? 'bg-blue-50 border-blue-200 text-blue-950'
+            : 'bg-white border-[#E5E9F0] text-[#0F172A]');
+
+        if (undoBtn) {
+          if (allowUndo && state.undoStack.length > 0) undoBtn.classList.remove('hidden');
+          else undoBtn.classList.add('hidden');
+        }
+
+        if (feedbackTimer) clearTimeout(feedbackTimer);
+        feedbackTimer = setTimeout(() => {
+          wrap.classList.add('hidden');
+        }, 4600);
+      }
+
+      function escapeHtml(val) {
+        return String(val == null ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getInitials(name) {
+        const parts = String(name || 'EE').trim().split(/\s+/);
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      function formatCurrency(num) {
+        const n = Number(num) || 0;
+        return '\u00A3' + n.toLocaleString('en-GB', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+      }
+
+      function formatPayLabel(emp) {
+        const rate = Number(emp.payRate) || 0;
+        if (emp.payType === 'Annual Salary') {
+          return '\u00A3' + rate.toLocaleString('en-GB', { maximumFractionDigits: 0 }) + '/yr';
+        }
+        return '\u00A3' + rate.toFixed(2) + '/hr';
+      }
+
+      function estimateMonthlyPayroll(empList) {
+        return empList.reduce((sum, emp) => {
+          if (emp.status === 'Suspended') return sum;
+          const rate = Number(emp.payRate) || 0;
+          if (emp.payType === 'Annual Salary') return sum + rate / 12;
+          return sum + rate * 40 * 4.33;
+        }, 0);
+      }
+
+      function generateNextEmployeeId() {
+        let maxNum = 0;
+        state.employees.forEach((e) => {
+          const m = String(e.id || '').match(/(\d+)$/);
+          if (m) {
+            const n = parseInt(m[1], 10);
+            if (n > maxNum) maxNum = n;
+          }
+        });
+        return 'EMP-2026-' + String(maxNum + 1).padStart(2, '0');
+      }
+
+      function deriveAccessBadge(permissions, enabled) {
+        if (!enabled) return 'No Portal Access';
+        const vals = Object.values(permissions || {});
+        if (vals.every((v) => v === 'Full Admin')) return 'Super Admin';
+        if (vals.every((v) => v === 'No Access')) return 'No Portal Access';
+        if (
+          permissions.cutlist === 'Edit & Create' &&
+          permissions.stock === 'Edit & Create' &&
+          permissions.customers === 'No Access'
+        ) {
+          return 'Workshop & Cutlist';
+        }
+        if (
+          permissions.cutlist === 'Edit & Create' &&
+          permissions.customers === 'Edit & Create' &&
+          permissions.pricing === 'No Access'
+        ) {
+          return 'Data Entry Only';
+        }
+        if (permissions.customers === 'Full Admin' || permissions.support === 'Full Admin') {
+          return 'Sales & Support';
+        }
+        return 'Custom Access';
+      }
+
+      function countGrantedPages(emp) {
+        if (!emp || !emp.portalAccess || !emp.portalAccess.enabled) return 0;
+        return Object.values(emp.portalAccess.permissions || {}).filter((v) => v !== 'No Access').length;
+      }
+
+      function updateHeaderKpis() {
+        const total = state.employees.length;
+        const activeFloor = state.employees.filter((e) => e.status === 'Active').length;
+        const adminUsers = state.employees.filter((e) => e.portalAccess && e.portalAccess.enabled).length;
+        const monthlyEst = Math.round(estimateMonthlyPayroll(state.employees));
+
+        const elTotal = document.getElementById('kpiTotalStaff');
+        const elActive = document.getElementById('kpiActiveFloor');
+        const elAdmins = document.getElementById('kpiAdminUsers');
+        const elPay = document.getElementById('kpiMonthlyPayroll');
+
+        if (elTotal) elTotal.textContent = String(total);
+        if (elActive) elActive.textContent = String(activeFloor);
+        if (elAdmins) elAdmins.textContent = String(adminUsers);
+        if (elPay) elPay.textContent = '\u00A3' + monthlyEst.toLocaleString('en-GB');
+      }
+
+      function isWorkshopDept(dept) {
+        return dept === 'Workshop & CNC' || dept === 'Edgebanding & Assembly' || dept === 'Management';
+      }
+
+      function isOfficeDept(dept) {
+        return dept === 'Data Entry & Quoting' || dept === 'Sales & Design' || dept === 'Management';
+      }
+
+      function isDriverDept(dept) {
+        return dept === 'Delivery & Installation';
+      }
+
+      function renderSidebarNav() {
+        const nav = document.getElementById('sidebarNavContainer');
+        if (!nav) return;
+
+        const q = (state.navSearch || '').trim().toLowerCase();
+
+        const counts = {
+          ALL_EMPLOYEES: state.employees.length,
+          ADD_EMPLOYEE: null,
+          DEPT_WORKSHOP: state.employees.filter((e) => isWorkshopDept(e.department)).length,
+          DEPT_OFFICE: state.employees.filter((e) => isOfficeDept(e.department)).length,
+          DEPT_DRIVERS: state.employees.filter((e) => isDriverDept(e.department)).length,
+          ADMIN_ACCESS: state.employees.filter((e) => e.portalAccess && e.portalAccess.enabled).length,
+          SHIFTS_LEAVE: state.employees.filter((e) => e.status === 'On Leave').length,
+          ROLES_PAY: PAY_GRADES.length,
+        };
+
+        const groups = [
+          {
+            title: 'STAFF & HR DIRECTORY',
+            items: [
+              { id: 'ALL_EMPLOYEES', label: 'All Employees', count: counts.ALL_EMPLOYEES, badge: null },
+              { id: 'ADD_EMPLOYEE', label: 'Add Employee', count: null, badge: 'NEW' },
+              { id: 'DEPT_WORKSHOP', label: 'Workshop & CNC Operators', count: counts.DEPT_WORKSHOP, badge: null },
+              { id: 'DEPT_OFFICE', label: 'Office, Sales & Data Entry', count: counts.DEPT_OFFICE, badge: null },
+              { id: 'DEPT_DRIVERS', label: 'Drivers & Installers', count: counts.DEPT_DRIVERS, badge: null },
+            ],
+          },
+          {
+            title: 'ACCESS & OPERATIONS',
+            items: [
+              { id: 'ADMIN_ACCESS', label: 'Admin Website Access', count: counts.ADMIN_ACCESS, badge: 'PERMISSIONS' },
+              { id: 'SHIFTS_LEAVE', label: 'Shifts, Leave & Attendance', count: counts.SHIFTS_LEAVE, badge: 'Leave' },
+              { id: 'ROLES_PAY', label: 'Roles & Pay Grades', count: counts.ROLES_PAY, badge: 'GBP £' },
+            ],
+          },
+        ];
+
+        const html = groups
+          .map((grp) => {
+            const visible = grp.items.filter(
+              (it) => !q || it.label.toLowerCase().includes(q) || grp.title.toLowerCase().includes(q)
+            );
+            if (!visible.length) return '';
+
+            const itemsHtml = visible
+              .map((item) => {
+                const isActive = state.activeSection === item.id;
+                return `
+                  <button
+                    type="button"
+                    data-nav-id="${escapeHtml(item.id)}"
+                    class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition cursor-pointer ${
+                      isActive
+                        ? 'bg-[#0F172A] text-white font-semibold shadow-xs'
+                        : 'text-[#334155] hover:bg-[#F1F5F9] font-medium'
+                    }"
+                  >
+                    <span class="truncate">${escapeHtml(item.label)}</span>
+                    <span class="flex items-center gap-1.5 shrink-0">
+                      ${
+                        item.count !== null
+                          ? `<span class="font-mono text-[11px] px-1.5 py-0.5 rounded-md tabular-nums ${
+                              isActive ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-700'
+                            }">${item.count}</span>`
+                          : ''
+                      }
+                      ${
+                        item.badge
+                          ? `<span class="font-mono text-[10px] font-semibold ${
+                              isActive ? 'text-blue-300' : 'text-[#2563EB]'
+                            }">${escapeHtml(item.badge)}</span>`
+                          : ''
+                      }
+                    </span>
+                  </button>
+                `;
+              })
+              .join('');
+
+            return `
+              <div class="space-y-1">
+                <div class="px-2.5 text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                  ${escapeHtml(grp.title)}
+                </div>
+                <div class="space-y-0.5">${itemsHtml}</div>
+              </div>
+            `;
+          })
+          .join('');
+
+        nav.innerHTML = html || `<div class="px-3 py-4 text-xs text-[#64748B] text-center">No matching sections.</div>`;
+      }
+
+      function statusBadgeHtml(status) {
+        if (status === 'Active') {
+          return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Active</span>';
+        }
+        if (status === 'On Leave') {
+          return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">On Leave</span>';
+        }
+        return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-800">Suspended</span>';
+      }
+
+      function accessLevelBadgeHtml(badge) {
+        if (badge === 'Super Admin') {
+          return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-100 text-violet-800">Super Admin</span>';
+        }
+        if (badge === 'Workshop & Cutlist') {
+          return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800">Workshop &amp; Cutlist</span>';
+        }
+        if (badge === 'Data Entry Only') {
+          return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Data Entry Only</span>';
+        }
+        if (badge === 'Sales & Support') {
+          return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Sales &amp; Support</span>';
+        }
+        if (badge === 'Custom Access') {
+          return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800">Custom Access</span>';
+        }
+        return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">No Portal Access</span>';
+      }
+
+      function getFilteredEmployees() {
+        let list = state.employees.slice();
+
+        if (state.activeSection === 'DEPT_WORKSHOP') {
+          list = list.filter((e) => isWorkshopDept(e.department));
+        } else if (state.activeSection === 'DEPT_OFFICE') {
+          list = list.filter((e) => isOfficeDept(e.department));
+        } else if (state.activeSection === 'DEPT_DRIVERS') {
+          list = list.filter((e) => isDriverDept(e.department));
+        }
+
+        if (state.empStatusFilter !== 'ALL') {
+          list = list.filter((e) => e.status === state.empStatusFilter);
+        }
+
+        const q = (state.empSearch || '').trim().toLowerCase();
+        if (q) {
+          list = list.filter(
+            (e) =>
+              String(e.fullName || '').toLowerCase().includes(q) ||
+              String(e.id || '').toLowerCase().includes(q) ||
+              String(e.jobRole || '').toLowerCase().includes(q) ||
+              String(e.department || '').toLowerCase().includes(q) ||
+              String(e.personalEmail || '').toLowerCase().includes(q) ||
+              String(e.mobilePhone || '').toLowerCase().includes(q) ||
+              String(e.postcode || '').toLowerCase().includes(q)
+          );
+        }
+
+        return list;
+      }
+
+      // VIEW 1: All Employees & Role-Filtered Directory (Cards + Toggleable Compact Table)
+      function renderDirectoryViewHtml() {
+        const list = getFilteredEmployees();
+
+        const titleMap = {
+          ALL_EMPLOYEES: 'All Workshop & Office Employees',
+          DEPT_WORKSHOP: 'Workshop, CNC & Edgebanding Operators',
+          DEPT_OFFICE: 'Office, Sales & Cutlist Data Entry Staff',
+          DEPT_DRIVERS: 'Delivery Drivers & Site Installers',
+        };
+        const subMap = {
+          ALL_EMPLOYEES: 'Manage personal records, joining dates, roles, pay grades, and website admin permissions.',
+          DEPT_WORKSHOP: 'Beam saw, HOMAG CNC nesting, and PUR edgebanding floor personnel.',
+          DEPT_OFFICE: 'CLIST data entry specialists, customer support, kitchen designers, and management.',
+          DEPT_DRIVERS: 'Stoke-on-Trent & nationwide UK panel delivery and installation crew.',
+        };
+
+        const heading = titleMap[state.activeSection] || titleMap.ALL_EMPLOYEES;
+        const subtitle = subMap[state.activeSection] || subMap.ALL_EMPLOYEES;
+
+        const statusTabs = ['ALL', 'Active', 'On Leave', 'Suspended']
+          .map((st) => {
+            const active = state.empStatusFilter === st;
+            return `
+              <button
+                type="button"
+                data-emp-status-filter="${escapeHtml(st)}"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  active ? 'bg-[#0F172A] text-white' : 'text-[#475569] hover:text-[#0F172A]'
+                }"
+              >
+                ${escapeHtml(st === 'ALL' ? 'All Staff' : st)}
+              </button>
+            `;
+          })
+          .join('');
+
+        let bodyHtml = '';
+
+        if (!list.length) {
+          bodyHtml = `
+            <div class="rounded-2xl border border-dashed border-[#CBD5E1] bg-[#FAFBFD] p-8 text-center space-y-2">
+              <div class="text-sm font-bold text-[#0F172A]">No employees match the current filter</div>
+              <p class="text-xs text-[#64748B]">Try clearing the search box or switching status filters.</p>
+              <button type="button" id="btnResetEmpFilters" class="mt-2 px-3.5 py-1.5 rounded-xl bg-[#0F172A] text-white text-xs font-semibold cursor-pointer">
+                Reset Filters
+              </button>
+            </div>
+          `;
+        } else if (state.directoryViewMode === 'TABLE') {
+          const rows = list
+            .map((emp) => {
+              const badge = emp.portalAccess ? emp.portalAccess.accessLevelBadge : 'No Portal Access';
+              return `
+                <tr class="border-t border-[#E5E9F0] hover:bg-[#FAFBFD] transition">
+                  <td class="py-3 px-3">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-8 h-8 rounded-xl bg-[#0F172A] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                        ${escapeHtml(getInitials(emp.fullName))}
+                      </div>
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold text-[#0F172A] truncate">${escapeHtml(emp.fullName)}</div>
+                        <div class="font-mono text-[11px] text-[#64748B] tabular-nums">${escapeHtml(emp.id)}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3 px-3">
+                    <div class="text-xs font-semibold text-[#0F172A]">${escapeHtml(emp.jobRole)}</div>
+                    <div class="text-[11px] text-[#64748B]">${escapeHtml(emp.department)}</div>
+                  </td>
+                  <td class="py-3 px-3 font-mono text-xs text-[#334155] tabular-nums whitespace-nowrap">${escapeHtml(emp.dateOfJoining)}</td>
+                  <td class="py-3 px-3">
+                    <div class="font-mono text-xs text-[#0F172A] tabular-nums">${escapeHtml(emp.mobilePhone)}</div>
+                    <div class="text-[11px] text-[#64748B] truncate max-w-[180px]">${escapeHtml(emp.personalEmail)}</div>
+                  </td>
+                  <td class="py-3 px-3 font-mono text-xs font-bold text-[#0F172A] tabular-nums whitespace-nowrap">${escapeHtml(formatPayLabel(emp))}</td>
+                  <td class="py-3 px-3 whitespace-nowrap">${accessLevelBadgeHtml(badge)}</td>
+                  <td class="py-3 px-3 whitespace-nowrap">${statusBadgeHtml(emp.status)}</td>
+                  <td class="py-3 px-3 text-right whitespace-nowrap">
+                    <div class="inline-flex items-center gap-1.5">
+                      <button type="button" data-open-emp-drawer="${escapeHtml(emp.id)}" class="px-2.5 py-1.5 rounded-lg border border-[#DCE3EE] bg-white hover:bg-slate-100 text-[11px] font-semibold text-[#0F172A] cursor-pointer">
+                        Edit Details
+                      </button>
+                      <button type="button" data-jump-emp-access="${escapeHtml(emp.id)}" class="px-2.5 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[11px] font-semibold cursor-pointer">
+                        Website Access
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            })
+            .join('');
+
+          bodyHtml = `
+            <div class="w-full overflow-x-auto rounded-2xl border border-[#E5E9F0]">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-[#FAFBFD] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  <tr>
+                    <th class="py-2.5 px-3">Employee</th>
+                    <th class="py-2.5 px-3">Role &amp; Dept</th>
+                    <th class="py-2.5 px-3">Joined</th>
+                    <th class="py-2.5 px-3">Contact</th>
+                    <th class="py-2.5 px-3">Pay Rate</th>
+                    <th class="py-2.5 px-3">Website Access</th>
+                    <th class="py-2.5 px-3">Status</th>
+                    <th class="py-2.5 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          `;
+        } else {
+          const cards = list
+            .map((emp) => {
+              const badge = emp.portalAccess ? emp.portalAccess.accessLevelBadge : 'No Portal Access';
+              const grantedCount = countGrantedPages(emp);
+              return `
+                <article class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 flex flex-col justify-between gap-3.5 hover:border-[#CBD5E1] transition">
+                  <div class="space-y-3">
+                    <!-- Top Identity Row -->
+                    <div class="flex items-start justify-between gap-2.5">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-xl bg-[#0F172A] text-white font-mono text-sm font-bold flex items-center justify-center shrink-0">
+                          ${escapeHtml(getInitials(emp.fullName))}
+                        </div>
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5">
+                            <span class="font-mono text-[11px] font-bold text-[#2563EB] tabular-nums">${escapeHtml(emp.id)}</span>
+                            <span class="text-[#CBD5E1]">&middot;</span>
+                            <span class="text-[11px] font-semibold text-[#64748B]">${escapeHtml(emp.employmentType)}</span>
+                          </div>
+                          <h3 class="text-sm sm:text-[15px] font-bold text-[#0F172A] truncate">${escapeHtml(emp.fullName)}</h3>
+                          <div class="text-xs font-semibold text-[#334155] truncate">${escapeHtml(emp.jobRole)} &middot; <span class="text-[#64748B] font-medium">${escapeHtml(emp.department)}</span></div>
+                        </div>
+                      </div>
+                      <div class="shrink-0">${statusBadgeHtml(emp.status)}</div>
+                    </div>
+
+                    <!-- Personal & Employment Key Grid -->
+                    <div class="grid grid-cols-2 gap-2 rounded-xl border border-[#E5E9F0] bg-white p-3 text-xs">
+                      <div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">Date of Joining</div>
+                        <div class="font-mono font-semibold text-[#0F172A] tabular-nums mt-0.5">${escapeHtml(emp.dateOfJoining)}</div>
+                      </div>
+                      <div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">Pay Rate (GBP)</div>
+                        <div class="font-mono font-bold text-[#0F172A] tabular-nums mt-0.5">${escapeHtml(formatPayLabel(emp))}</div>
+                      </div>
+                      <div class="col-span-2 pt-1.5 border-t border-[#F1F5F9]">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">Phone &amp; Email</div>
+                        <div class="font-mono text-[11px] text-[#0F172A] tabular-nums mt-0.5">${escapeHtml(emp.mobilePhone)}</div>
+                        <div class="text-[11px] text-[#475569] truncate">${escapeHtml(emp.personalEmail)}</div>
+                      </div>
+                      <div class="col-span-2 pt-1.5 border-t border-[#F1F5F9]">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">Emergency Contact</div>
+                        <div class="text-[11px] font-medium text-[#334155] mt-0.5 truncate">
+                          ${escapeHtml(emp.emergencyName)} (${escapeHtml(emp.emergencyRelation)}) &middot; <span class="font-mono tabular-nums">${escapeHtml(emp.emergencyPhone)}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Website Access Strip -->
+                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#E5E9F0] text-xs">
+                      <div class="flex items-center gap-1.5">
+                        ${accessLevelBadgeHtml(badge)}
+                      </div>
+                      <span class="font-mono text-[11px] text-[#64748B] tabular-nums">${grantedCount} / ${ADMIN_PAGES.length} pages</span>
+                    </div>
+                  </div>
+
+                  <!-- Action Buttons -->
+                  <div class="pt-2.5 border-t border-[#E5E9F0] flex flex-wrap items-center justify-between gap-1.5 no-print">
+                    <button
+                      type="button"
+                      data-toggle-emp-status="${escapeHtml(emp.id)}"
+                      class="px-2.5 py-1.5 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-100 text-[11px] font-semibold text-[#334155] cursor-pointer"
+                    >
+                      Toggle Status
+                    </button>
+                    <div class="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        data-open-emp-drawer="${escapeHtml(emp.id)}"
+                        class="px-3 py-1.5 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-100 text-xs font-semibold text-[#0F172A] cursor-pointer"
+                      >
+                        Edit Details
+                      </button>
+                      <button
+                        type="button"
+                        data-jump-emp-access="${escapeHtml(emp.id)}"
+                        class="px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold cursor-pointer"
+                      >
+                        Website Access
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            })
+            .join('');
+
+          bodyHtml = `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">${cards}</div>`;
+        }
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">${escapeHtml(heading)}</h2>
+                <p class="text-xs text-[#64748B]">${escapeHtml(subtitle)} &middot; Showing <span class="font-mono font-bold text-[#0F172A] tabular-nums">${list.length}</span> staff member(s).</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                <input
+                  id="empDirectorySearchInput"
+                  type="text"
+                  value="${escapeHtml(state.empSearch)}"
+                  placeholder="Search name, EMP-2026-, role, phone..."
+                  class="w-56 sm:w-64 px-3 py-1.5 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white text-xs text-[#0F172A]"
+                />
+                <div class="flex items-center gap-1 bg-[#F4F6F9] p-1 rounded-xl border border-[#E5E9F0]">
+                  ${statusTabs}
+                </div>
+                <div class="flex items-center gap-1 bg-[#F4F6F9] p-1 rounded-xl border border-[#E5E9F0]">
+                  <button
+                    type="button"
+                    data-dir-view-mode="CARDS"
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                      state.directoryViewMode === 'CARDS' ? 'bg-[#0F172A] text-white' : 'text-[#475569] hover:text-[#0F172A]'
+                    }"
+                  >
+                    Cards
+                  </button>
+                  <button
+                    type="button"
+                    data-dir-view-mode="TABLE"
+                    class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                      state.directoryViewMode === 'TABLE' ? 'bg-[#0F172A] text-white' : 'text-[#475569] hover:text-[#0F172A]'
+                    }"
+                  >
+                    Table
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            ${bodyHtml}
+          </section>
+        `;
+      }
+
+      // VIEW 2: Dedicated Add Employee Page (Personal Details + Employment & Role + Website Portal Access + Live Preview Card)
+      function renderAddEmployeePageHtml() {
+        const d = state.addDraft;
+        const nextId = generateNextEmployeeId();
+        const previewName = (d.fullName || '').trim() || 'New Workshop Team Member';
+        const previewRole = (d.jobRole || '').trim() || 'CNC Nesting Operator';
+        const previewDept = d.department || 'Workshop & CNC';
+        const previewAccessBadge = d.grantPortalAccess ? d.accessPreset : 'No Portal Access';
+        const previewWorkEmail =
+          (d.workLoginEmail || '').trim() ||
+          (d.fullName
+            ? d.fullName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '.') + '@panelcraft-uk.co.uk'
+            : 'staff@panelcraft-uk.co.uk');
+
+        const deptOptions = DEPARTMENTS.map(
+          (dep) => `<option value="${escapeHtml(dep)}" ${d.department === dep ? 'selected' : ''}>${escapeHtml(dep)}</option>`
+        ).join('');
+
+        const presetOptions = Object.keys(ACCESS_PRESETS)
+          .filter((k) => k !== 'No Portal Access')
+          .map(
+            (k) => `<option value="${escapeHtml(k)}" ${d.accessPreset === k ? 'selected' : ''}>${escapeHtml(k)}</option>`
+          )
+          .join('');
+
+        return `
+          <div class="w-full grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+            <!-- Left 8 Columns: Multi-Card Employee Onboarding Form -->
+            <form id="addEmployeeForm" class="xl:col-span-8 space-y-5">
+              <!-- Card 1: Personal Details -->
+              <section class="bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+                <div class="flex items-center justify-between border-b border-[#E5E9F0] pb-3">
+                  <div>
+                    <span class="font-mono text-[11px] font-bold text-[#2563EB]">STEP 01 &middot; HR RECORD</span>
+                    <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Personal Details &amp; Emergency Contact</h2>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-[#FAFBFD] border border-[#E5E9F0] font-mono text-xs font-bold text-[#0F172A] tabular-nums">
+                    ID: ${escapeHtml(nextId)}
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  <div class="sm:col-span-2">
+                    <label for="addFullName" class="block text-xs font-semibold text-[#334155] mb-1">Full Legal Name *</label>
+                    <input id="addFullName" data-draft-field="fullName" type="text" required value="${escapeHtml(d.fullName)}" placeholder="e.g. Callum Hargreaves" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-xs sm:text-sm text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label for="addPreferredName" class="block text-xs font-semibold text-[#334155] mb-1">Preferred Name</label>
+                    <input id="addPreferredName" data-draft-field="preferredName" type="text" value="${escapeHtml(d.preferredName)}" placeholder="e.g. Cal" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-xs sm:text-sm text-[#0F172A]" />
+                  </div>
+
+                  <div>
+                    <label for="addDob" class="block text-xs font-semibold text-[#334155] mb-1">Date of Birth</label>
+                    <input id="addDob" data-draft-field="dob" type="date" value="${escapeHtml(d.dob)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs sm:text-sm text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label for="addPronouns" class="block text-xs font-semibold text-[#334155] mb-1">Gender / Pronouns</label>
+                    <select id="addPronouns" data-draft-field="pronouns" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]">
+                      <option value="He/Him" ${d.pronouns === 'He/Him' ? 'selected' : ''}>He/Him</option>
+                      <option value="She/Her" ${d.pronouns === 'She/Her' ? 'selected' : ''}>She/Her</option>
+                      <option value="They/Them" ${d.pronouns === 'They/Them' ? 'selected' : ''}>They/Them</option>
+                      <option value="Prefer not to say" ${d.pronouns === 'Prefer not to say' ? 'selected' : ''}>Prefer not to say</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="addNiNumber" class="block text-xs font-semibold text-[#334155] mb-1">National Insurance No.</label>
+                    <input id="addNiNumber" data-draft-field="niNumber" type="text" value="${escapeHtml(d.niNumber)}" placeholder="QQ 12 34 56 C" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs sm:text-sm uppercase text-[#0F172A]" />
+                  </div>
+
+                  <div>
+                    <label for="addPersonalEmail" class="block text-xs font-semibold text-[#334155] mb-1">Personal Email *</label>
+                    <input id="addPersonalEmail" data-draft-field="personalEmail" type="email" required value="${escapeHtml(d.personalEmail)}" placeholder="name@example.co.uk" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-xs sm:text-sm text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label for="addMobilePhone" class="block text-xs font-semibold text-[#334155] mb-1">UK Mobile Phone *</label>
+                    <input id="addMobilePhone" data-draft-field="mobilePhone" type="tel" required value="${escapeHtml(d.mobilePhone)}" placeholder="07700 900551" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white font-mono text-xs sm:text-sm text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label for="addPostcode" class="block text-xs font-semibold text-[#334155] mb-1">UK Postcode</label>
+                    <input id="addPostcode" data-draft-field="postcode" type="text" value="${escapeHtml(d.postcode)}" placeholder="ST4 2RF" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white font-mono text-xs sm:text-sm uppercase text-[#0F172A]" />
+                  </div>
+
+                  <div class="sm:col-span-2 lg:col-span-3">
+                    <label for="addHomeAddress" class="block text-xs font-semibold text-[#334155] mb-1">Home Address</label>
+                    <input id="addHomeAddress" data-draft-field="homeAddress" type="text" value="${escapeHtml(d.homeAddress)}" placeholder="Street address, Town / Stoke-on-Trent" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-xs sm:text-sm text-[#0F172A]" />
+                  </div>
+
+                  <!-- Emergency Contact Sub-bar -->
+                  <div>
+                    <label for="addEmergencyName" class="block text-xs font-semibold text-[#334155] mb-1">Emergency Contact Name</label>
+                    <input id="addEmergencyName" data-draft-field="emergencyName" type="text" value="${escapeHtml(d.emergencyName)}" placeholder="Next of kin full name" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label for="addEmergencyRelation" class="block text-xs font-semibold text-[#334155] mb-1">Relationship</label>
+                    <input id="addEmergencyRelation" data-draft-field="emergencyRelation" type="text" value="${escapeHtml(d.emergencyRelation)}" placeholder="Partner / Parent / Sibling" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label for="addEmergencyPhone" class="block text-xs font-semibold text-[#334155] mb-1">Emergency Phone</label>
+                    <input id="addEmergencyPhone" data-draft-field="emergencyPhone" type="tel" value="${escapeHtml(d.emergencyPhone)}" placeholder="07700 900559" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs sm:text-sm text-[#0F172A]" />
+                  </div>
+                </div>
+              </section>
+
+              <!-- Card 2: Employment, Date of Joining & Role Details -->
+              <section class="bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+                <div class="border-b border-[#E5E9F0] pb-3">
+                  <span class="font-mono text-[11px] font-bold text-emerald-700">STEP 02 &middot; CONTRACT &amp; WORKSHOP ROLE</span>
+                  <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Date of Joining, Role &amp; Pay Rate</h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                  <div>
+                    <label for="addEmpIdReadonly" class="block text-xs font-semibold text-[#334155] mb-1">Employee ID (Auto)</label>
+                    <input id="addEmpIdReadonly" type="text" readonly value="${escapeHtml(nextId)}" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-slate-100 font-mono text-xs sm:text-sm font-bold text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label for="addDateOfJoining" class="block text-xs font-semibold text-[#334155] mb-1">Date of Joining *</label>
+                    <input id="addDateOfJoining" data-draft-field="dateOfJoining" type="date" required value="${escapeHtml(d.dateOfJoining)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs sm:text-sm text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label for="addProbationEnd" class="block text-xs font-semibold text-[#334155] mb-1">Probation End Date</label>
+                    <input id="addProbationEnd" data-draft-field="probationEndDate" type="date" value="${escapeHtml(d.probationEndDate)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs sm:text-sm text-[#0F172A]" />
+                  </div>
+
+                  <div>
+                    <label for="addDepartment" class="block text-xs font-semibold text-[#334155] mb-1">Department *</label>
+                    <select id="addDepartment" data-draft-field="department" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm font-medium text-[#0F172A]">
+                      ${deptOptions}
+                    </select>
+                  </div>
+                  <div>
+                    <label for="addJobRole" class="block text-xs font-semibold text-[#334155] mb-1">Job Role *</label>
+                    <input id="addJobRole" data-draft-field="jobRole" type="text" required value="${escapeHtml(d.jobRole)}" placeholder="e.g. CNC Nesting Operator" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label for="addEmploymentType" class="block text-xs font-semibold text-[#334155] mb-1">Employment Type</label>
+                    <select id="addEmploymentType" data-draft-field="employmentType" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]">
+                      <option value="Full-Time" ${d.employmentType === 'Full-Time' ? 'selected' : ''}>Full-Time</option>
+                      <option value="Part-Time" ${d.employmentType === 'Part-Time' ? 'selected' : ''}>Part-Time</option>
+                      <option value="Contractor" ${d.employmentType === 'Contractor' ? 'selected' : ''}>Contractor</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label for="addShiftPattern" class="block text-xs font-semibold text-[#334155] mb-1">Shift Pattern</label>
+                    <input id="addShiftPattern" data-draft-field="shiftPattern" type="text" value="${escapeHtml(d.shiftPattern)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label for="addPayType" class="block text-xs font-semibold text-[#334155] mb-1">Pay Type</label>
+                    <select id="addPayType" data-draft-field="payType" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]">
+                      <option value="Hourly" ${d.payType === 'Hourly' ? 'selected' : ''}>Hourly (&pound;/hr)</option>
+                      <option value="Annual Salary" ${d.payType === 'Annual Salary' ? 'selected' : ''}>Annual Salary (&pound;/yr)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="addPayRate" class="block text-xs font-semibold text-[#334155] mb-1">Pay Rate (GBP &pound;)</label>
+                    <input id="addPayRate" data-draft-field="payRate" type="number" step="0.01" min="0" value="${escapeHtml(d.payRate)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs sm:text-sm text-[#0F172A] tabular-nums" />
+                  </div>
+
+                  <div class="sm:col-span-2 lg:col-span-3">
+                    <label for="addCertifications" class="block text-xs font-semibold text-[#334155] mb-1">Workshop Certifications &amp; Notes</label>
+                    <input id="addCertifications" data-draft-field="certifications" type="text" value="${escapeHtml(d.certifications)}" placeholder="e.g. HOMAG CNC, Forklift, First Aid, PUR Edgebander" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]" />
+                  </div>
+                </div>
+              </section>
+
+              <!-- Card 3: Quick Website Portal Access Setup -->
+              <section class="bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E9F0] pb-3">
+                  <div>
+                    <span class="font-mono text-[11px] font-bold text-violet-700">STEP 03 &middot; WEBSITE &amp; ERP LOGIN</span>
+                    <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Initial Website Admin Access Setup</h2>
+                  </div>
+                  <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs font-semibold text-[#0F172A] cursor-pointer">
+                    <input id="addGrantPortalAccess" data-draft-check="grantPortalAccess" type="checkbox" ${d.grantPortalAccess ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-blue-600" />
+                    <span>Grant Admin Website Login</span>
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 ${d.grantPortalAccess ? '' : 'opacity-50 pointer-events-none'}">
+                  <div>
+                    <label for="addWorkEmail" class="block text-xs font-semibold text-[#334155] mb-1">Work Login Email</label>
+                    <input id="addWorkEmail" data-draft-field="workLoginEmail" type="email" value="${escapeHtml(d.workLoginEmail)}" placeholder="name@panelcraft-uk.co.uk" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label for="addAccessPreset" class="block text-xs font-semibold text-[#334155] mb-1">Website Access Preset</label>
+                    <select id="addAccessPreset" data-draft-field="accessPreset" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm font-medium text-[#0F172A]">
+                      ${presetOptions}
+                    </select>
+                  </div>
+                  <div class="flex items-end">
+                    <label class="w-full inline-flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs font-semibold text-[#0F172A] cursor-pointer">
+                      <span>Require 2FA Verification</span>
+                      <input id="addTwoFactorReq" data-draft-check="twoFactorRequired" type="checkbox" ${d.twoFactorRequired ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-emerald-600" />
+                    </label>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-end gap-2.5 pt-3 border-t border-[#E5E9F0]">
+                  <button type="button" id="btnClearAddDraft" class="px-4 py-2.5 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-[#475569] cursor-pointer">
+                    Clear Form
+                  </button>
+                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs sm:text-sm font-semibold transition shadow-xs cursor-pointer">
+                    Save Employee &amp; Create Record
+                  </button>
+                </div>
+              </section>
+            </form>
+
+            <!-- Right 4 Columns: Live Employee Badge & Access Preview -->
+            <aside class="xl:col-span-4 bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4 sticky top-20">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Live Staff Pass Preview</span>
+                <span class="font-mono text-xs font-bold text-[#2563EB]">${escapeHtml(nextId)}</span>
+              </div>
+
+              <div class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-xl bg-[#0F172A] text-white font-mono text-base font-bold flex items-center justify-center shrink-0">
+                    ${escapeHtml(getInitials(previewName))}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold text-[#0F172A] truncate">${escapeHtml(previewName)}</div>
+                    <div class="text-xs font-semibold text-[#334155] truncate">${escapeHtml(previewRole)}</div>
+                    <div class="text-[11px] text-[#64748B]">${escapeHtml(previewDept)}</div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-[#E5E9F0] text-xs">
+                  <div>
+                    <div class="text-[10px] font-bold uppercase text-[#94A3B8]">Date of Joining</div>
+                    <div class="font-mono font-semibold text-[#0F172A] tabular-nums">${escapeHtml(d.dateOfJoining || '2026-12-14')}</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] font-bold uppercase text-[#94A3B8]">Pay Rate</div>
+                    <div class="font-mono font-bold text-[#0F172A] tabular-nums">
+                      ${escapeHtml(formatPayLabel({ payType: d.payType, payRate: d.payRate }))}
+                    </div>
+                  </div>
+                  <div class="col-span-2 pt-1">
+                    <div class="text-[10px] font-bold uppercase text-[#94A3B8]">Website Access</div>
+                    <div class="mt-1 flex items-center justify-between gap-2">
+                      ${accessLevelBadgeHtml(previewAccessBadge)}
+                      <span class="font-mono text-[11px] text-[#475569] truncate">${escapeHtml(previewWorkEmail)}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rounded-xl border border-blue-100 bg-blue-50/60 p-3.5 text-xs text-blue-950 space-y-1">
+                <div class="font-bold">After Saving:</div>
+                <p class="text-blue-900 leading-relaxed">
+                  You can immediately customize individual page-by-page permissions in the dedicated <strong>Admin Website Access</strong> page.
+                </p>
+              </div>
+            </aside>
+          </div>
+        `;
+      }
+
+      // VIEW 3: Dedicated Admin Website Access Control Page
+      function renderAdminWebsiteAccessPageHtml() {
+        const portalEnabledCount = state.employees.filter((e) => e.portalAccess && e.portalAccess.enabled).length;
+        const twoFaCount = state.employees.filter(
+          (e) => e.portalAccess && e.portalAccess.enabled && e.portalAccess.twoFactorEnabled
+        ).length;
+
+        const selectedEmp =
+          state.employees.find((e) => e.id === state.selectedAccessEmpId) || state.employees[0];
+
+        const staffSelectorListHtml = state.employees
+          .map((emp) => {
+            const isSelected = selectedEmp && emp.id === selectedEmp.id;
+            const pa = emp.portalAccess || { enabled: false, accessLevelBadge: 'No Portal Access' };
+            const pageCount = countGrantedPages(emp);
+
+            return `
+              <div
+                data-select-access-emp="${escapeHtml(emp.id)}"
+                class="rounded-xl border p-3 transition cursor-pointer space-y-2 ${
+                  isSelected
+                    ? 'border-[#0F172A] bg-[#0F172A] text-white shadow-xs'
+                    : 'border-[#E5E9F0] bg-[#FAFBFD] hover:bg-white text-[#0F172A]'
+                }"
+              >
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-mono text-[11px] font-bold ${isSelected ? 'text-blue-300' : 'text-[#2563EB]'} tabular-nums">${escapeHtml(emp.id)}</span>
+                      <span class="text-[11px] ${isSelected ? 'text-slate-300' : 'text-[#64748B]'}">&middot; ${escapeHtml(emp.jobRole)}</span>
+                    </div>
+                    <div class="text-xs sm:text-sm font-bold truncate mt-0.5">${escapeHtml(emp.fullName)}</div>
+                    <div class="font-mono text-[11px] truncate ${isSelected ? 'text-slate-300' : 'text-[#64748B]'}">${escapeHtml(pa.workEmail || emp.personalEmail)}</div>
+                  </div>
+                  <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold shrink-0 cursor-pointer" onclick="event.stopPropagation()">
+                    <input
+                      type="checkbox"
+                      data-toggle-portal-enabled="${escapeHtml(emp.id)}"
+                      ${pa.enabled ? 'checked' : ''}
+                      class="w-4 h-4 rounded border-slate-300 text-emerald-500"
+                    />
+                    <span>${pa.enabled ? 'Active' : 'Off'}</span>
+                  </label>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1.5 border-t ${isSelected ? 'border-white/15' : 'border-[#E5E9F0]'} text-[11px]">
+                  <span>${accessLevelBadgeHtml(pa.accessLevelBadge)}</span>
+                  <span class="font-mono tabular-nums ${isSelected ? 'text-slate-300' : 'text-[#64748B]'}">
+                    ${pageCount}/${ADMIN_PAGES.length} pages &middot; ${pa.twoFactorEnabled ? '2FA ON' : 'No 2FA'}
+                  </span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        // Inspector for Selected Employee
+        let inspectorHtml = '';
+        if (selectedEmp) {
+          const pa = selectedEmp.portalAccess || {
+            enabled: false,
+            workEmail: selectedEmp.personalEmail,
+            accessLevelBadge: 'No Portal Access',
+            twoFactorEnabled: false,
+            lastLogin: 'Never',
+            permissions: cloneObj(ACCESS_PRESETS['No Portal Access'].permissions),
+          };
+
+          const presetButtonsHtml = Object.keys(ACCESS_PRESETS)
+            .map((presetName) => {
+              const active = pa.accessLevelBadge === presetName;
+              return `
+                <button
+                  type="button"
+                  data-apply-access-preset="${escapeHtml(presetName)}"
+                  data-target-emp-id="${escapeHtml(selectedEmp.id)}"
+                  class="px-3 py-1.5 rounded-xl border text-xs font-semibold transition cursor-pointer ${
+                    active
+                      ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                      : 'bg-[#FAFBFD] hover:bg-white text-[#334155] border-[#DCE3EE]'
+                  }"
+                >
+                  ${escapeHtml(presetName)}
+                </button>
+              `;
+            })
+            .join('');
+
+          const pageRowsHtml = ADMIN_PAGES.map((pg) => {
+            const curLevel = (pa.permissions && pa.permissions[pg.key]) || 'No Access';
+            const levelPills = ACCESS_LEVELS.map((lvl) => {
+              const isSelectedLvl = curLevel === lvl;
+              let activeClass = 'bg-[#0F172A] text-white border-[#0F172A]';
+              if (isSelectedLvl && lvl === 'Full Admin') activeClass = 'bg-violet-700 text-white border-violet-700';
+              else if (isSelectedLvl && lvl === 'Edit & Create') activeClass = 'bg-blue-600 text-white border-blue-600';
+              else if (isSelectedLvl && lvl === 'View Only') activeClass = 'bg-emerald-700 text-white border-emerald-700';
+              else if (isSelectedLvl && lvl === 'No Access') activeClass = 'bg-slate-700 text-white border-slate-700';
+
+              return `
+                <button
+                  type="button"
+                  data-set-page-perm="${escapeHtml(pg.key)}"
+                  data-perm-level="${escapeHtml(lvl)}"
+                  data-emp-id="${escapeHtml(selectedEmp.id)}"
+                  ${!pa.enabled ? 'disabled' : ''}
+                  class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                    isSelectedLvl
+                      ? activeClass
+                      : 'bg-white hover:bg-slate-100 text-[#475569] border-[#E5E9F0]'
+                  }"
+                >
+                  ${escapeHtml(lvl)}
+                </button>
+              `;
+            }).join('');
+
+            return `
+              <tr class="border-t border-[#E5E9F0] hover:bg-[#FAFBFD]">
+                <td class="py-2.5 px-3">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(pg.code)}</span>
+                    <div>
+                      <div class="text-xs font-bold text-[#0F172A]">${escapeHtml(pg.label)}</div>
+                      <div class="text-[10px] font-semibold uppercase tracking-wider text-[#94A3B8]">${escapeHtml(pg.category)}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-2.5 px-3 text-right">
+                  <div class="inline-flex flex-wrap justify-end gap-1">
+                    ${levelPills}
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          inspectorHtml = `
+            <div class="space-y-4">
+              <!-- Selected Employee Credential & Security Header -->
+              <div class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-mono text-xs font-bold text-[#2563EB]">${escapeHtml(selectedEmp.id)}</span>
+                      <h3 class="text-base font-bold text-[#0F172A]">${escapeHtml(selectedEmp.fullName)}</h3>
+                      ${accessLevelBadgeHtml(pa.accessLevelBadge)}
+                    </div>
+                    <div class="text-xs text-[#64748B] mt-0.5">
+                      ${escapeHtml(selectedEmp.jobRole)} (${escapeHtml(selectedEmp.department)}) &middot; Last login: <span class="font-mono text-[#0F172A]">${escapeHtml(pa.lastLogin || 'Never')}</span>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      data-open-temp-pass="${escapeHtml(selectedEmp.id)}"
+                      class="px-3 py-1.5 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-100 text-xs font-semibold text-[#0F172A] cursor-pointer"
+                    >
+                      Reset Temp Password
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#E5E9F0]">
+                  <div>
+                    <label for="accessWorkEmailInput" class="block text-[11px] font-semibold text-[#475569] mb-1">Website Login Email</label>
+                    <input
+                      id="accessWorkEmailInput"
+                      data-access-email-emp="${escapeHtml(selectedEmp.id)}"
+                      type="email"
+                      value="${escapeHtml(pa.workEmail || '')}"
+                      class="w-full px-3 py-1.5 rounded-xl border border-[#DCE3EE] bg-white font-mono text-xs text-[#0F172A]"
+                    />
+                  </div>
+                  <div class="flex items-end">
+                    <label class="w-full inline-flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border border-[#DCE3EE] bg-white text-xs font-semibold text-[#0F172A] cursor-pointer">
+                      <span>Portal Login Active</span>
+                      <input
+                        type="checkbox"
+                        data-toggle-portal-enabled="${escapeHtml(selectedEmp.id)}"
+                        ${pa.enabled ? 'checked' : ''}
+                        class="w-4 h-4 rounded border-slate-300 text-blue-600"
+                      />
+                    </label>
+                  </div>
+                  <div class="flex items-end">
+                    <label class="w-full inline-flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl border border-[#DCE3EE] bg-white text-xs font-semibold text-[#0F172A] cursor-pointer">
+                      <span>2FA Authenticator</span>
+                      <input
+                        type="checkbox"
+                        data-toggle-portal-2fa="${escapeHtml(selectedEmp.id)}"
+                        ${pa.twoFactorEnabled ? 'checked' : ''}
+                        class="w-4 h-4 rounded border-slate-300 text-emerald-600"
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Role Preset Quick-Apply Bar -->
+                <div class="space-y-1.5 pt-1">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Quick-Apply Website Role Preset</div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${presetButtonsHtml}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Granular 10-Page Permission Table -->
+              <div class="w-full overflow-x-auto rounded-2xl border border-[#E5E9F0]">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-[#FAFBFD] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                    <tr>
+                      <th class="py-2.5 px-3">Website / ERP Admin Page</th>
+                      <th class="py-2.5 px-3 text-right">Permission Level</th>
+                    </tr>
+                  </thead>
+                  <tbody>${pageRowsHtml}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }
+
+        // Global All-Staff Matrix View
+        const globalMatrixHeaderCols = state.employees
+          .map(
+            (e) =>
+              `<th class="py-2.5 px-2.5 text-center font-mono text-[11px] text-[#0F172A]">
+                <div>${escapeHtml(e.preferredName || e.fullName.split(' ')[0])}</div>
+                <div class="text-[10px] font-normal text-[#64748B]">${escapeHtml(e.id)}</div>
+              </th>`
+          )
+          .join('');
+
+        const globalMatrixRows = ADMIN_PAGES.map((pg) => {
+          const cells = state.employees
+            .map((emp) => {
+              const pa = emp.portalAccess || { enabled: false, permissions: {} };
+              const lvl = pa.enabled ? (pa.permissions && pa.permissions[pg.key]) || 'No Access' : 'No Access';
+              const shortTag =
+                lvl === 'Full Admin'
+                  ? '<span class="px-2 py-0.5 rounded bg-violet-100 text-violet-800 font-bold">Full</span>'
+                  : lvl === 'Edit & Create'
+                  ? '<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">Edit</span>'
+                  : lvl === 'View Only'
+                  ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">View</span>'
+                  : '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-400">—</span>';
+              return `<td class="py-2.5 px-2.5 text-center text-[11px]">${shortTag}</td>`;
+            })
+            .join('');
+
+          return `
+            <tr class="border-t border-[#E5E9F0] hover:bg-[#FAFBFD]">
+              <td class="py-2.5 px-3 text-xs font-semibold text-[#0F172A]">
+                <span class="font-mono text-[11px] text-[#64748B] mr-1.5">${escapeHtml(pg.code)}</span>
+                ${escapeHtml(pg.label)}
+              </td>
+              ${cells}
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-5">
+            <!-- Top Security Summary Bar -->
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 pb-4 border-b border-[#E5E9F0]">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Admin Website Access &amp; Page Permissions</h2>
+                  <span class="px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200 text-xs font-semibold">
+                    Role-Based Access Control
+                  </span>
+                </div>
+                <p class="text-xs text-[#64748B] mt-0.5">
+                  Control which employees can log into the PanelCraft admin website and set granular View, Edit &amp; Create, or Full Admin rights per page.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="px-3 py-1.5 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] text-xs tabular-nums">
+                  Portal Accounts: <strong class="font-mono text-[#0F172A]">${portalEnabledCount} / ${state.employees.length}</strong> &middot;
+                  2FA Enabled: <strong class="font-mono text-emerald-700">${twoFaCount}</strong> &middot;
+                  Audit: <span class="font-mono text-[#475569]">${escapeHtml(state.lastSecurityAudit)}</span>
+                </div>
+
+                <button
+                  type="button"
+                  id="btnRunSecurityAudit"
+                  class="px-3 py-1.5 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] cursor-pointer"
+                >
+                  Log Audit Now
+                </button>
+
+                <div class="flex items-center gap-1 bg-[#F4F6F9] p-1 rounded-xl border border-[#E5E9F0]">
+                  <button
+                    type="button"
+                    data-access-matrix-mode="INSPECTOR"
+                    class="px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                      state.accessMatrixView === 'INSPECTOR' ? 'bg-[#0F172A] text-white' : 'text-[#475569] hover:text-[#0F172A]'
+                    }"
+                  >
+                    Employee Inspector
+                  </button>
+                  <button
+                    type="button"
+                    data-access-matrix-mode="GLOBAL_MATRIX"
+                    class="px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                      state.accessMatrixView === 'GLOBAL_MATRIX' ? 'bg-[#0F172A] text-white' : 'text-[#475569] hover:text-[#0F172A]'
+                    }"
+                  >
+                    Global Matrix
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            ${
+              state.accessMatrixView === 'GLOBAL_MATRIX'
+                ? `
+              <div class="w-full overflow-x-auto rounded-2xl border border-[#E5E9F0]">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-[#FAFBFD] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                    <tr>
+                      <th class="py-2.5 px-3">Website Admin Page</th>
+                      ${globalMatrixHeaderCols}
+                    </tr>
+                  </thead>
+                  <tbody>${globalMatrixRows}</tbody>
+                </table>
+              </div>
+            `
+                : `
+              <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+                <div class="xl:col-span-4 space-y-2.5 max-h-[680px] overflow-y-auto pr-0.5">
+                  ${staffSelectorListHtml}
+                </div>
+                <div class="xl:col-span-8">
+                  ${inspectorHtml}
+                </div>
+              </div>
+            `
+            }
+          </section>
+        `;
+      }
+
+      // VIEW 4: Shifts, Leave & Attendance Rota
+      function renderShiftsLeavePageHtml() {
+        const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const rowsHtml = state.employees
+          .map((emp) => {
+            const rota = emp.rota || {};
+            const dayCells = days
+              .map((d) => {
+                const slot = rota[d] || 'Off';
+                const isOff = slot === 'Off';
+                return `
+                  <td class="py-2.5 px-2.5 text-center font-mono text-[11px] tabular-nums">
+                    <span class="inline-block px-2 py-1 rounded-lg ${
+                      isOff ? 'bg-slate-100 text-slate-400' : 'bg-blue-50 text-blue-900 font-semibold'
+                    }">${escapeHtml(slot)}</span>
+                  </td>
+                `;
+              })
+              .join('');
+
+            return `
+              <tr class="border-t border-[#E5E9F0] hover:bg-[#FAFBFD]">
+                <td class="py-3 px-3">
+                  <div class="text-xs font-bold text-[#0F172A]">${escapeHtml(emp.fullName)}</div>
+                  <div class="text-[11px] text-[#64748B]">${escapeHtml(emp.jobRole)}</div>
+                </td>
+                ${dayCells}
+                <td class="py-3 px-3 text-right whitespace-nowrap">
+                  <button
+                    type="button"
+                    data-toggle-emp-status="${escapeHtml(emp.id)}"
+                    class="px-2.5 py-1 rounded-lg border border-[#DCE3EE] bg-white hover:bg-slate-100 text-[11px] font-semibold text-[#0F172A] cursor-pointer"
+                  >
+                    ${statusBadgeHtml(emp.status)}
+                  </button>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E5E9F0]">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Workshop Shifts, Leave &amp; Weekly Rota</h2>
+                <p class="text-xs text-[#64748B]">Stoke-on-Trent CNC, beam saw, edgebanding, office, and delivery coverage. Click any status badge to toggle Active / On Leave.</p>
+              </div>
+            </div>
+
+            <div class="w-full overflow-x-auto rounded-2xl border border-[#E5E9F0]">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-[#FAFBFD] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  <tr>
+                    <th class="py-2.5 px-3">Staff Member</th>
+                    ${days.map((d) => `<th class="py-2.5 px-2.5 text-center">${d}</th>`).join('')}
+                    <th class="py-2.5 px-3 text-right">Attendance Status</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      // VIEW 5: Roles & Pay Grades Benchmarks
+      function renderRolesPayGradesHtml() {
+        const cards = PAY_GRADES.map(
+          (g) => `
+          <article class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-sm font-bold text-[#0F172A]">${escapeHtml(g.grade)}</h3>
+              ${accessLevelBadgeHtml(g.defaultAccess)}
+            </div>
+            <div class="font-mono text-sm font-bold text-emerald-700 tabular-nums">${escapeHtml(g.payRange)}</div>
+            <div class="text-xs font-semibold text-[#334155]">Typical Roles: ${escapeHtml(g.roles)}</div>
+            <p class="text-xs text-[#64748B] leading-relaxed">${escapeHtml(g.requirements)}</p>
+          </article>
+        `
+        ).join('');
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div class="border-b border-[#E5E9F0] pb-3">
+              <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Workshop Roles &amp; UK Pay Grade Benchmarks</h2>
+              <p class="text-xs text-[#64748B]">Standardized GBP &pound; pay bands and default website access templates across PanelCraft departments.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              ${cards}
+            </div>
+          </section>
+        `;
+      }
+
+      function renderMainWorkspace() {
+        const ws = document.getElementById('mainWorkspaceContainer');
+        if (!ws) return;
+
+        if (state.activeSection === 'ADD_EMPLOYEE') {
+          ws.innerHTML = renderAddEmployeePageHtml();
+          return;
+        }
+        if (state.activeSection === 'ADMIN_ACCESS') {
+          ws.innerHTML = renderAdminWebsiteAccessPageHtml();
+          return;
+        }
+        if (state.activeSection === 'SHIFTS_LEAVE') {
+          ws.innerHTML = renderShiftsLeavePageHtml();
+          return;
+        }
+        if (state.activeSection === 'ROLES_PAY') {
+          ws.innerHTML = renderRolesPayGradesHtml();
+          return;
+        }
+
+        ws.innerHTML = renderDirectoryViewHtml();
+      }
+
+      function renderAll() {
+        updateHeaderKpis();
+        updateUndoControls();
+        renderSidebarNav();
+        renderMainWorkspace();
+      }
+
+      // Slide-Over Employee Editor Drawer
+      function openEmployeeDrawer(empId, initialTab) {
+        const emp = state.employees.find((e) => e.id === empId);
+        if (!emp) return;
+
+        activeDrawerEmpId = emp.id;
+        activeDrawerTab = initialTab || 'PERSONAL';
+
+        document.getElementById('drawerEmpId').textContent = emp.id;
+        document.getElementById('drawerEmpDeptBadge').textContent = emp.department;
+        document.getElementById('drawerEmpStatusBadge').textContent = emp.status;
+        document.getElementById('drawerEmpFullName').textContent = emp.fullName;
+
+        renderDrawerTabContent();
+
+        document.getElementById('empDrawerBackdrop')?.classList.remove('hidden');
+        document.getElementById('empEditorDrawer')?.classList.remove('translate-x-full');
+      }
+
+      function closeEmployeeDrawer() {
+        activeDrawerEmpId = null;
+        document.getElementById('empDrawerBackdrop')?.classList.add('hidden');
+        document.getElementById('empEditorDrawer')?.classList.add('translate-x-full');
+      }
+
+      function renderDrawerTabContent() {
+        const emp = state.employees.find((e) => e.id === activeDrawerEmpId);
+        const body = document.getElementById('drawerBodyContent');
+        if (!emp || !body) return;
+
+        document.querySelectorAll('.drawer-tab-btn').forEach((btn) => {
+          const isThis = btn.dataset.drawerTab === activeDrawerTab;
+          btn.className = `drawer-tab-btn px-3 py-2 text-xs font-semibold rounded-t-xl border-b-2 transition cursor-pointer ${
+            isThis ? 'border-[#0F172A] text-[#0F172A]' : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
+          }`;
+        });
+
+        if (activeDrawerTab === 'PERSONAL') {
+          body.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-[#334155] mb-1">Full Legal Name</label>
+                <input id="drwFullName" type="text" value="${escapeHtml(emp.fullName)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm font-semibold text-[#0F172A]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334155] mb-1">Preferred Name</label>
+                <input id="drwPreferredName" type="text" value="${escapeHtml(emp.preferredName || '')}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334155] mb-1">Date of Birth</label>
+                <input id="drwDob" type="date" value="${escapeHtml(emp.dob || '')}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs sm:text-sm text-[#0F172A]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334155] mb-1">Personal Email</label>
+                <input id="drwPersonalEmail" type="email" value="${escapeHtml(emp.personalEmail || '')}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334155] mb-1">Mobile Phone</label>
+                <input id="drwMobilePhone" type="tel" value="${escapeHtml(emp.mobilePhone || '')}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs sm:text-sm text-[#0F172A]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334155] mb-1">UK Postcode</label>
+                <input id="drwPostcode" type="text" value="${escapeHtml(emp.postcode || '')}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs sm:text-sm uppercase text-[#0F172A]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334155] mb-1">National Insurance No.</label>
+                <input id="drwNiNumber" type="text" value="${escapeHtml(emp.niNumber || '')}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs sm:text-sm uppercase text-[#0F172A]" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-[#334155] mb-1">Home Address</label>
+                <input id="drwHomeAddress" type="text" value="${escapeHtml(emp.homeAddress || '')}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334155] mb-1">Emergency Contact Name</label>
+                <input id="drwEmergencyName" type="text" value="${escapeHtml(emp.emergencyName || '')}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334155] mb-1">Emergency Phone</label>
+                <input id="drwEmergencyPhone" type="tel" value="${escapeHtml(emp.emergencyPhone || '')}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs sm:text-sm text-[#0F172A]" />
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        if (activeDrawerTab === 'ROLE_PAY') {
+          const deptOpts = DEPARTMENTS.map(
+            (dep) => `<option value="${escapeHtml(dep)}" ${emp.department === dep ? 'selected' : ''}>${escapeHtml(dep)}</option>`
+          ).join('');
+
+          body.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-[#334155] mb-1">Department</label>
+                <select id="drwDepartment" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]">
+                  ${deptOpts}
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334155] mb-1">Job Role</label>
+                <input id="drwJobRole" type="text" value="${escapeHtml(emp.jobRole || '')}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334155] mb-1">Date of Joining</label>
+                <input id="drwDateOfJoining" type="date" value="${escapeHtml(emp.dateOfJoining || '')}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs sm:text-sm text-[#0F172A]" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334155] mb-1">Employment Status</label>
+                <select id="drwStatus" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]">
+                  <option value="Active" ${emp.status === 'Active' ? 'selected' : ''}>Active</option>
+                  <option value="On Leave" ${emp.status === 'On Leave' ? 'selected' : ''}>On Leave</option>
+                  <option value="Suspended" ${emp.status === 'Suspended' ? 'selected' : ''}>Suspended</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334155] mb-1">Pay Type</label>
+                <select id="drwPayType" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]">
+                  <option value="Hourly" ${emp.payType === 'Hourly' ? 'selected' : ''}>Hourly (&pound;/hr)</option>
+                  <option value="Annual Salary" ${emp.payType === 'Annual Salary' ? 'selected' : ''}>Annual Salary (&pound;/yr)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-[#334155] mb-1">Pay Rate (GBP &pound;)</label>
+                <input id="drwPayRate" type="number" step="0.01" value="${escapeHtml(emp.payRate)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs sm:text-sm text-[#0F172A]" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-[#334155] mb-1">Shift Pattern</label>
+                <input id="drwShiftPattern" type="text" value="${escapeHtml(emp.shiftPattern || '')}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-[#334155] mb-1">Certifications &amp; Workshop Skills</label>
+                <input id="drwCertifications" type="text" value="${escapeHtml(emp.certifications || '')}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]" />
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        if (activeDrawerTab === 'WEB_ACCESS') {
+          const pa = emp.portalAccess || {
+            enabled: false,
+            workEmail: emp.personalEmail,
+            accessLevelBadge: 'No Portal Access',
+            twoFactorEnabled: false,
+            permissions: cloneObj(ACCESS_PRESETS['No Portal Access'].permissions),
+          };
+          const presetOpts = Object.keys(ACCESS_PRESETS)
+            .map(
+              (k) => `<option value="${escapeHtml(k)}" ${pa.accessLevelBadge === k ? 'selected' : ''}>${escapeHtml(k)}</option>`
+            )
+            .join('');
+
+          body.innerHTML = `
+            <div class="space-y-4">
+              <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-3">
+                <label class="flex items-center justify-between text-xs font-bold text-[#0F172A] cursor-pointer">
+                  <span>Enable Admin Website Portal Login</span>
+                  <input id="drwPortalEnabled" type="checkbox" ${pa.enabled ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-blue-600" />
+                </label>
+                <div>
+                  <label class="block text-xs font-semibold text-[#334155] mb-1">Work Login Email</label>
+                  <input id="drwWorkEmail" type="email" value="${escapeHtml(pa.workEmail || '')}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white font-mono text-xs text-[#0F172A]" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-[#334155] mb-1">Apply Role Access Preset</label>
+                  <select id="drwAccessPreset" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs font-semibold text-[#0F172A]">
+                    ${presetOpts}
+                  </select>
+                </div>
+                <label class="flex items-center justify-between text-xs font-semibold text-[#334155] cursor-pointer">
+                  <span>Require 2FA Authenticator</span>
+                  <input id="drwTwoFactor" type="checkbox" ${pa.twoFactorEnabled ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-emerald-600" />
+                </label>
+              </div>
+              <button
+                type="button"
+                data-jump-emp-access="${escapeHtml(emp.id)}"
+                class="w-full py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer"
+              >
+                Open Full 10-Page Permission Matrix &rarr;
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        // ACTIVITY tab
+        const logsHtml = (emp.activityLog || [])
+          .map(
+            (l) => `
+          <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-3 text-xs space-y-0.5">
+            <div class="font-mono text-[11px] font-bold text-[#2563EB]">${escapeHtml(l.date)}</div>
+            <div class="text-[#0F172A]">${escapeHtml(l.text)}</div>
+          </div>
+        `
+          )
+          .join('');
+
+        body.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex gap-2">
+              <input id="drwNewNoteInput" type="text" placeholder="Add HR or workshop certification note..." class="flex-1 px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs text-[#0F172A]" />
+              <button type="button" id="btnAddDrawerNote" class="px-3.5 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-semibold cursor-pointer">
+                Add Note
+              </button>
+            </div>
+            <div class="space-y-2">${logsHtml || '<div class="text-xs text-[#64748B]">No notes recorded yet.</div>'}</div>
+          </div>
+        `;
+      }
+
+      function generateRandomTempPass() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = 'PC-2026-';
+        for (let i = 0; i < 4; i++) {
+          out += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return out + '!';
+      }
+
+      function openTempPassModal(empId) {
+        const emp = state.employees.find((e) => e.id === empId);
+        if (!emp) return;
+        const titleEl = document.getElementById('tempPassModalTitle');
+        const codeEl = document.getElementById('tempPassCodeOutput');
+        const backdrop = document.getElementById('tempPassModalBackdrop');
+        if (titleEl) titleEl.textContent = `Temporary Password for ${emp.fullName}`;
+        if (codeEl) codeEl.textContent = generateRandomTempPass();
+        if (backdrop) {
+          backdrop.classList.remove('hidden');
+          backdrop.classList.add('flex');
+        }
+      }
+
+      function closeTempPassModal() {
+        const backdrop = document.getElementById('tempPassModalBackdrop');
+        if (backdrop) {
+          backdrop.classList.add('hidden');
+          backdrop.classList.remove('flex');
+        }
+      }
+
+      function bindEvents() {
+        // Header buttons
+        document.getElementById('btnHeaderAddEmployee')?.addEventListener('click', () => {
+          state.activeSection = 'ADD_EMPLOYEE';
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('btnUndoAction')?.addEventListener('click', performUndo);
+        document.getElementById('feedbackUndoBtn')?.addEventListener('click', performUndo);
+        document.getElementById('feedbackCloseBtn')?.addEventListener('click', () => {
+          document.getElementById('feedbackBannerWrap')?.classList.add('hidden');
+        });
+
+        document.getElementById('btnResetDemoData')?.addEventListener('click', () => {
+          const prevUndo = state.undoStack.slice(0, 15);
+          const fresh = createDefaultState();
+          fresh.undoStack = [
+            {
+              label: 'Before Reset Demo Data',
+              employees: cloneObj(state.employees),
+              selectedAccessEmpId: state.selectedAccessEmpId,
+            },
+            ...prevUndo,
+          ].slice(0, 15);
+          state = fresh;
+          saveState();
+          renderAll();
+          showFeedback('Demo employee & website access records restored (Undo available).', 'info', true);
+        });
+
+        // Sidebar search & navigation
+        document.getElementById('sidebarNavSearch')?.addEventListener('input', (e) => {
+          state.navSearch = e.target.value || '';
+          renderSidebarNav();
+        });
+
+        document.getElementById('sidebarNavContainer')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-nav-id]');
+          if (!btn) return;
+          state.activeSection = btn.dataset.navId || 'ALL_EMPLOYEES';
+          saveState();
+          renderAll();
+        });
+
+        // Workspace delegated clicks
+        const ws = document.getElementById('mainWorkspaceContainer');
+        ws?.addEventListener('click', (e) => {
+          // Directory status filter
+          const stBtn = e.target.closest('[data-emp-status-filter]');
+          if (stBtn) {
+            state.empStatusFilter = stBtn.dataset.empStatusFilter || 'ALL';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          // Directory view mode (CARDS / TABLE)
+          const modeBtn = e.target.closest('[data-dir-view-mode]');
+          if (modeBtn) {
+            state.directoryViewMode = modeBtn.dataset.dirViewMode || 'CARDS';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          if (e.target.closest('#btnResetEmpFilters')) {
+            state.empSearch = '';
+            state.empStatusFilter = 'ALL';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          // Toggle employee status (Active -> On Leave -> Suspended -> Active)
+          const toggleStatusBtn = e.target.closest('[data-toggle-emp-status]');
+          if (toggleStatusBtn) {
+            const emp = state.employees.find((x) => x.id === toggleStatusBtn.dataset.toggleEmpStatus);
+            if (!emp) return;
+            pushUndoSnapshot(`Change status for ${emp.fullName}`);
+            const cycle = ['Active', 'On Leave', 'Suspended'];
+            const nextIdx = (cycle.indexOf(emp.status) + 1) % cycle.length;
+            emp.status = cycle[nextIdx];
+            saveState();
+            renderAll();
+            showFeedback(`${emp.fullName} status updated to ${emp.status}.`, 'info', true);
+            return;
+          }
+
+          // Open Employee Details Drawer
+          const openDrawerBtn = e.target.closest('[data-open-emp-drawer]');
+          if (openDrawerBtn) {
+            openEmployeeDrawer(openDrawerBtn.dataset.openEmpDrawer, 'PERSONAL');
+            return;
+          }
+
+          // Jump to Dedicated Admin Website Access Page for this employee
+          const jumpAccessBtn = e.target.closest('[data-jump-emp-access]');
+          if (jumpAccessBtn) {
+            state.selectedAccessEmpId = jumpAccessBtn.dataset.jumpEmpAccess;
+            state.activeSection = 'ADMIN_ACCESS';
+            state.accessMatrixView = 'INSPECTOR';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          // Clear Add Employee Draft
+          if (e.target.closest('#btnClearAddDraft')) {
+            state.addDraft = createDefaultState().addDraft;
+            saveState();
+            renderAll();
+            showFeedback('Cleared Add Employee form draft.', 'info', false);
+            return;
+          }
+
+          // Admin Website Access Page: Select employee card
+          const selAccessCard = e.target.closest('[data-select-access-emp]');
+          if (selAccessCard) {
+            state.selectedAccessEmpId = selAccessCard.dataset.selectAccessEmp;
+            saveState();
+            renderMainWorkspace();
+            return;
+          }
+
+          // Admin Website Access Page: Switch Inspector / Global Matrix
+          const matModeBtn = e.target.closest('[data-access-matrix-mode]');
+          if (matModeBtn) {
+            state.accessMatrixView = matModeBtn.dataset.accessMatrixMode || 'INSPECTOR';
+            saveState();
+            renderMainWorkspace();
+            return;
+          }
+
+          // Admin Website Access Page: Apply Role Preset
+          const presetBtn = e.target.closest('[data-apply-access-preset]');
+          if (presetBtn) {
+            const presetName = presetBtn.dataset.applyAccessPreset;
+            const empId = presetBtn.dataset.targetEmpId;
+            const emp = state.employees.find((x) => x.id === empId);
+            const preset = ACCESS_PRESETS[presetName];
+            if (!emp || !preset) return;
+            pushUndoSnapshot(`Apply "${presetName}" preset to ${emp.fullName}`);
+            const enable = presetName !== 'No Portal Access';
+            emp.portalAccess = {
+              ...(emp.portalAccess || {}),
+              enabled: enable,
+              status: enable ? 'Active Login' : 'No Access',
+              workEmail:
+                (emp.portalAccess && emp.portalAccess.workEmail) ||
+                emp.fullName.toLowerCase().replace(/[^a-z0-9]+/g, '.') + '@panelcraft-uk.co.uk',
+              accessLevelBadge: preset.badge,
+              permissions: cloneObj(preset.permissions),
+            };
+            saveState();
+            renderAll();
+            showFeedback(`Applied "${presetName}" website permissions to ${emp.fullName}.`, 'success', true);
+            return;
+          }
+
+          // Admin Website Access Page: Granular Page Permission Button
+          const permBtn = e.target.closest('[data-set-page-perm]');
+          if (permBtn) {
+            const pageKey = permBtn.dataset.setPagePerm;
+            const level = permBtn.dataset.permLevel;
+            const empId = permBtn.dataset.empId;
+            const emp = state.employees.find((x) => x.id === empId);
+            if (!emp || !emp.portalAccess || !emp.portalAccess.enabled) return;
+            pushUndoSnapshot(`Set ${pageKey} to ${level} for ${emp.fullName}`);
+            emp.portalAccess.permissions = emp.portalAccess.permissions || {};
+            emp.portalAccess.permissions[pageKey] = level;
+            emp.portalAccess.accessLevelBadge = deriveAccessBadge(emp.portalAccess.permissions, true);
+            saveState();
+            renderAll();
+            showFeedback(`Updated ${emp.fullName} permission to "${level}".`, 'success', true);
+            return;
+          }
+
+          // Log Security Audit Now
+          if (e.target.closest('#btnRunSecurityAudit')) {
+            const d = new Date();
+            const hh = String(d.getHours()).padStart(2, '0');
+            const mm = String(d.getMinutes()).padStart(2, '0');
+            state.lastSecurityAudit = `11 Dec 2026 · ${hh}:${mm} GMT`;
+            saveState();
+            renderMainWorkspace();
+            showFeedback('Website access & 2FA security audit timestamp updated.', 'success', false);
+            return;
+          }
+
+          // Open Temp Password Modal
+          const tempPassBtn = e.target.closest('[data-open-temp-pass]');
+          if (tempPassBtn) {
+            openTempPassModal(tempPassBtn.dataset.openTempPass);
+            return;
+          }
+        });
+
+        // Workspace input & change listeners
+        ws?.addEventListener('input', (e) => {
+          const target = e.target;
+          if (!target) return;
+
+          if (target.id === 'empDirectorySearchInput') {
+            state.empSearch = target.value || '';
+            renderMainWorkspace();
+            const reInp = document.getElementById('empDirectorySearchInput');
+            if (reInp) {
+              reInp.focus();
+              const len = reInp.value.length;
+              reInp.setSelectionRange(len, len);
+            }
+            return;
+          }
+
+          if (target.dataset && target.dataset.draftField) {
+            const field = target.dataset.draftField;
+            state.addDraft[field] = field === 'payRate' ? Number(target.value) || 0 : target.value;
+            saveState();
+            if (
+              field === 'fullName' ||
+              field === 'jobRole' ||
+              field === 'department' ||
+              field === 'dateOfJoining' ||
+              field === 'payType' ||
+              field === 'payRate' ||
+              field === 'workLoginEmail'
+            ) {
+              // Refresh preview without losing focus
+              const activeId = target.id;
+              const selStart = target.selectionStart;
+              const selEnd = target.selectionEnd;
+              renderMainWorkspace();
+              const restored = document.getElementById(activeId);
+              if (restored) {
+                restored.focus();
+                if (typeof selStart === 'number' && restored.setSelectionRange) {
+                  try {
+                    restored.setSelectionRange(selStart, selEnd);
+                  } catch (_err) {}
+                }
+              }
+            }
+            return;
+          }
+
+          if (target.dataset && target.dataset.accessEmailEmp) {
+            const emp = state.employees.find((x) => x.id === target.dataset.accessEmailEmp);
+            if (emp && emp.portalAccess) {
+              emp.portalAccess.workEmail = target.value;
+              saveState();
+            }
+          }
+        });
+
+        ws?.addEventListener('change', (e) => {
+          const target = e.target;
+          if (!target) return;
+
+          if (target.dataset && target.dataset.draftCheck) {
+            state.addDraft[target.dataset.draftCheck] = Boolean(target.checked);
+            saveState();
+            renderMainWorkspace();
+            return;
+          }
+
+          if (target.dataset && target.dataset.draftField) {
+            state.addDraft[target.dataset.draftField] = target.value;
+            saveState();
+            renderMainWorkspace();
+            return;
+          }
+
+          if (target.dataset && target.dataset.togglePortalEnabled) {
+            const emp = state.employees.find((x) => x.id === target.dataset.togglePortalEnabled);
+            if (!emp) return;
+            pushUndoSnapshot(`Toggle website login for ${emp.fullName}`);
+            const enabled = Boolean(target.checked);
+            emp.portalAccess = emp.portalAccess || {
+              workEmail: emp.fullName.toLowerCase().replace(/[^a-z0-9]+/g, '.') + '@panelcraft-uk.co.uk',
+              permissions: cloneObj(ACCESS_PRESETS['Workshop & Cutlist'].permissions),
+            };
+            emp.portalAccess.enabled = enabled;
+            emp.portalAccess.status = enabled ? 'Active Login' : 'No Access';
+            if (enabled && Object.values(emp.portalAccess.permissions || {}).every((v) => v === 'No Access')) {
+              emp.portalAccess.permissions = cloneObj(ACCESS_PRESETS['Workshop & Cutlist'].permissions);
+            }
+            emp.portalAccess.accessLevelBadge = deriveAccessBadge(emp.portalAccess.permissions, enabled);
+            saveState();
+            renderAll();
+            showFeedback(
+              `${emp.fullName} website portal access ${enabled ? 'enabled' : 'disabled'}.`,
+              enabled ? 'success' : 'warn',
+              true
+            );
+            return;
+          }
+
+          if (target.dataset && target.dataset.togglePortal2fa) {
+            const emp = state.employees.find((x) => x.id === target.dataset.togglePortal2fa);
+            if (!emp || !emp.portalAccess) return;
+            pushUndoSnapshot(`Toggle 2FA for ${emp.fullName}`);
+            emp.portalAccess.twoFactorEnabled = Boolean(target.checked);
+            saveState();
+            renderAll();
+            showFeedback(
+              `2FA ${emp.portalAccess.twoFactorEnabled ? 'enabled' : 'disabled'} for ${emp.fullName}.`,
+              'info',
+              true
+            );
+          }
+        });
+
+        // Submit Add Employee Form
+        ws?.addEventListener('submit', (e) => {
+          if (e.target && e.target.id === 'addEmployeeForm') {
+            e.preventDefault();
+            const d = state.addDraft;
+            const fullName = (d.fullName || '').trim();
+            const personalEmail = (d.personalEmail || '').trim();
+            const mobilePhone = (d.mobilePhone || '').trim();
+            const jobRole = (d.jobRole || '').trim();
+
+            if (!fullName || !personalEmail || !mobilePhone || !jobRole) {
+              showFeedback('Please complete Full Name, Personal Email, UK Mobile Phone, and Job Role.', 'warn', false);
+              return;
+            }
+
+            const newId = generateNextEmployeeId();
+            const presetName = d.grantPortalAccess ? d.accessPreset : 'No Portal Access';
+            const presetObj = ACCESS_PRESETS[presetName] || ACCESS_PRESETS['No Portal Access'];
+            const workEmail =
+              (d.workLoginEmail || '').trim() ||
+              fullName.toLowerCase().replace(/[^a-z0-9]+/g, '.') + '@panelcraft-uk.co.uk';
+
+            const newEmp = {
+              id: newId,
+              fullName,
+              preferredName: (d.preferredName || '').trim() || fullName.split(' ')[0],
+              dob: d.dob || '1992-01-01',
+              pronouns: d.pronouns || 'Prefer not to say',
+              personalEmail,
+              mobilePhone,
+              homeAddress: (d.homeAddress || '').trim() || 'Stoke-on-Trent, Staffordshire',
+              postcode: (d.postcode || '').trim().toUpperCase() || 'ST4 2RF',
+              niNumber: (d.niNumber || '').trim().toUpperCase() || 'Pending HMRC',
+              emergencyName: (d.emergencyName || '').trim() || 'Next of Kin',
+              emergencyRelation: (d.emergencyRelation || '').trim() || 'Family',
+              emergencyPhone: (d.emergencyPhone || '').trim() || mobilePhone,
+              dateOfJoining: d.dateOfJoining || '2026-12-14',
+              department: d.department || 'Workshop & CNC',
+              jobRole,
+              employmentType: d.employmentType || 'Full-Time',
+              shiftPattern: (d.shiftPattern || '').trim() || 'Mon–Fri · 07:30–16:30',
+              status: 'Active',
+              payType: d.payType || 'Hourly',
+              payRate: Number(d.payRate) || 16.5,
+              probationEndDate: d.probationEndDate || '2027-03-14',
+              certifications: (d.certifications || '').trim(),
+              portalAccess: {
+                enabled: Boolean(d.grantPortalAccess),
+                status: d.grantPortalAccess ? 'Active Login' : 'No Access',
+                workEmail,
+                accessLevelBadge: presetObj.badge,
+                twoFactorEnabled: Boolean(d.grantPortalAccess && d.twoFactorRequired),
+                lastLogin: 'Never (Invited)',
+                permissions: cloneObj(presetObj.permissions),
+              },
+              activityLog: [
+                {
+                  date: '11 Dec 2026',
+                  text: `Employee profile created (${jobRole}, ${d.department}) with ${presetObj.badge} access.`,
+                },
+              ],
+              rota: { Mon: '07:30–16:30', Tue: '07:30–16:30', Wed: '07:30–16:30', Thu: '07:30–16:30', Fri: '07:30–15:30', Sat: 'Off' },
+            };
+
+            pushUndoSnapshot(`Add employee ${fullName}`);
+            state.employees.unshift(newEmp);
+            state.selectedAccessEmpId = newId;
+            state.addDraft = createDefaultState().addDraft;
+            state.activeSection = 'ALL_EMPLOYEES';
+            saveState();
+            renderAll();
+            showFeedback(`Added ${fullName} (${newId}) with ${presetObj.badge} permissions.`, 'success', true);
+          }
+        });
+
+        // Drawer events
+        document.getElementById('btnCloseEmpDrawer')?.addEventListener('click', closeEmployeeDrawer);
+        document.getElementById('btnCancelEmpDrawer')?.addEventListener('click', closeEmployeeDrawer);
+        document.getElementById('empDrawerBackdrop')?.addEventListener('click', closeEmployeeDrawer);
+
+        document.querySelectorAll('.drawer-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeDrawerTab = btn.dataset.drawerTab || 'PERSONAL';
+            renderDrawerTabContent();
+          });
+        });
+
+        document.getElementById('drawerBodyContent')?.addEventListener('click', (e) => {
+          const jumpBtn = e.target.closest('[data-jump-emp-access]');
+          if (jumpBtn) {
+            state.selectedAccessEmpId = jumpBtn.dataset.jumpEmpAccess;
+            state.activeSection = 'ADMIN_ACCESS';
+            state.accessMatrixView = 'INSPECTOR';
+            closeEmployeeDrawer();
+            saveState();
+            renderAll();
+            return;
+          }
+
+          if (e.target.closest('#btnAddDrawerNote')) {
+            const emp = state.employees.find((x) => x.id === activeDrawerEmpId);
+            const inp = document.getElementById('drwNewNoteInput');
+            const text = (inp && inp.value || '').trim();
+            if (!emp || !text) return;
+            pushUndoSnapshot(`Add note to ${emp.fullName}`);
+            emp.activityLog = emp.activityLog || [];
+            emp.activityLog.unshift({ date: '11 Dec 2026', text });
+            saveState();
+            renderDrawerTabContent();
+            showFeedback('Added note to employee record.', 'success', true);
+          }
+        });
+
+        document.getElementById('btnSaveEmpDrawer')?.addEventListener('click', () => {
+          const emp = state.employees.find((x) => x.id === activeDrawerEmpId);
+          if (!emp) return;
+
+          pushUndoSnapshot(`Edit ${emp.fullName}`);
+
+          if (activeDrawerTab === 'PERSONAL') {
+            emp.fullName = (document.getElementById('drwFullName')?.value || '').trim() || emp.fullName;
+            emp.preferredName = (document.getElementById('drwPreferredName')?.value || '').trim();
+            emp.dob = document.getElementById('drwDob')?.value || emp.dob;
+            emp.personalEmail = (document.getElementById('drwPersonalEmail')?.value || '').trim() || emp.personalEmail;
+            emp.mobilePhone = (document.getElementById('drwMobilePhone')?.value || '').trim() || emp.mobilePhone;
+            emp.postcode = (document.getElementById('drwPostcode')?.value || '').trim().toUpperCase();
+            emp.niNumber = (document.getElementById('drwNiNumber')?.value || '').trim().toUpperCase();
+            emp.homeAddress = (document.getElementById('drwHomeAddress')?.value || '').trim();
+            emp.emergencyName = (document.getElementById('drwEmergencyName')?.value || '').trim();
+            emp.emergencyPhone = (document.getElementById('drwEmergencyPhone')?.value || '').trim();
+          } else if (activeDrawerTab === 'ROLE_PAY') {
+            emp.department = document.getElementById('drwDepartment')?.value || emp.department;
+            emp.jobRole = (document.getElementById('drwJobRole')?.value || '').trim() || emp.jobRole;
+            emp.dateOfJoining = document.getElementById('drwDateOfJoining')?.value || emp.dateOfJoining;
+            emp.status = document.getElementById('drwStatus')?.value || emp.status;
+            emp.payType = document.getElementById('drwPayType')?.value || emp.payType;
+            emp.payRate = Number(document.getElementById('drwPayRate')?.value) || emp.payRate;
+            emp.shiftPattern = (document.getElementById('drwShiftPattern')?.value || '').trim();
+            emp.certifications = (document.getElementById('drwCertifications')?.value || '').trim();
+          } else if (activeDrawerTab === 'WEB_ACCESS') {
+            const enabled = Boolean(document.getElementById('drwPortalEnabled')?.checked);
+            const workEmail = (document.getElementById('drwWorkEmail')?.value || '').trim();
+            const presetName = document.getElementById('drwAccessPreset')?.value || 'Workshop & Cutlist';
+            const twoFactor = Boolean(document.getElementById('drwTwoFactor')?.checked);
+            const presetObj = ACCESS_PRESETS[enabled ? presetName : 'No Portal Access'] || ACCESS_PRESETS['No Portal Access'];
+
+            emp.portalAccess = {
+              ...(emp.portalAccess || {}),
+              enabled,
+              status: enabled ? 'Active Login' : 'No Access',
+              workEmail: workEmail || emp.personalEmail,
+              accessLevelBadge: presetObj.badge,
+              twoFactorEnabled: enabled && twoFactor,
+              permissions: cloneObj(presetObj.permissions),
+            };
+          }
+
+          saveState();
+          closeEmployeeDrawer();
+          renderAll();
+          showFeedback(`Saved updates for ${emp.fullName}.`, 'success', true);
+        });
+
+        document.getElementById('btnDeleteEmpDrawer')?.addEventListener('click', () => {
+          const idx = state.employees.findIndex((x) => x.id === activeDrawerEmpId);
+          if (idx === -1) return;
+          const removed = state.employees[idx];
+          pushUndoSnapshot(`Remove ${removed.fullName}`);
+          state.employees.splice(idx, 1);
+          if (state.selectedAccessEmpId === removed.id && state.employees[0]) {
+            state.selectedAccessEmpId = state.employees[0].id;
+          }
+          saveState();
+          closeEmployeeDrawer();
+          renderAll();
+          showFeedback(`Removed employee "${removed.fullName}" (Undo available).`, 'warn', true);
+        });
+
+        // Temporary Password Modal events
+        document.getElementById('btnCloseTempPassModal')?.addEventListener('click', closeTempPassModal);
+        document.getElementById('btnDoneTempPass')?.addEventListener('click', closeTempPassModal);
+        document.getElementById('btnRegenerateTempPass')?.addEventListener('click', () => {
+          const codeEl = document.getElementById('tempPassCodeOutput');
+          if (codeEl) codeEl.textContent = generateRandomTempPass();
+        });
+        document.getElementById('btnCopyTempPass')?.addEventListener('click', () => {
+          const codeEl = document.getElementById('tempPassCodeOutput');
+          if (!codeEl) return;
+          const range = document.createRange();
+          range.selectNodeContents(codeEl);
+          const sel = window.getSelection();
+          sel?.removeAllRanges();
+          sel?.addRange(range);
+          try {
+            document.execCommand('copy');
+            showFeedback('Temporary password copied to clipboard.', 'success', false);
+          } catch (_err) {
+            showFeedback('Select and copy the temporary password above.', 'info', false);
+          }
+          sel?.removeAllRanges();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeEmployeeDrawer();
+            closeTempPassModal();
+          }
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        bindEvents();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>

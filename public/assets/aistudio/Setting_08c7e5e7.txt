@@ -1,0 +1,2516 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Cutting Admin Settings — UK Joinery &amp; Board Mill</title>
+    <!-- Load Inter font and Tailwind CSS for clean, high-contrast full-width UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    },
+                    colors: {
+                        timber: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            500: '#d97706',
+                            600: '#b45309',
+                            700: '#92400e',
+                            900: '#78350f'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Custom scrollbar & smooth toast animation */
+        @keyframes toastSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .toast-animate {
+            animation: toastSlideIn 0.22s ease-out forwards;
+        }
+        /* Subtle custom scrollbar for sidebar & console */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans antialiased overflow-x-hidden min-h-screen flex flex-col">
+
+    <!-- Mobile Backdrop -->
+    <div id="mobile-drawer-backdrop" onclick="closeMobileDrawer()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- Top Application Header -->
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-xs border-b border-slate-200 w-full">
+        <div class="w-full px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button
+                    type="button"
+                    onclick="openMobileDrawer()"
+                    aria-label="Open navigation menu"
+                    class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 transition shrink-0"
+                >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-9 h-9 rounded-xl bg-amber-600 text-white font-extrabold text-sm flex items-center justify-center shadow-xs shrink-0">PC</span>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span id="header-brand-name" class="text-sm sm:text-base font-bold text-slate-900 truncate">Midlands Board &amp; Cut</span>
+                            <span class="hidden sm:inline-block text-slate-300">/</span>
+                            <span class="hidden sm:inline-block text-xs font-semibold text-slate-500">Settings Panel</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 truncate hidden md:block">Panel Cutting · Edgebanding · Made-to-Measure Doors, Kitchens &amp; Wardrobes</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <span id="header-system-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span>Mill Online · Speed 93/100</span>
+                </span>
+                <button
+                    type="button"
+                    id="undo-history-btn"
+                    onclick="undoLastStateChange()"
+                    disabled
+                    title="Undo last settings change"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-slate-700 transition"
+                >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l4-4m-4 4l4 4"/>
+                    </svg>
+                    <span>Undo</span>
+                    <span id="undo-count-pill" class="px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-600 font-mono text-[10px]">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Full-Width Shell: Left Sidebar + Right Full-Width Workspace -->
+    <div class="flex-1 flex w-full min-w-0">
+        <!-- Sidebar Navigation -->
+        <aside
+            id="sidebar-drawer"
+            class="fixed lg:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-72 shrink-0 bg-white border-r border-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out"
+        >
+            <div class="p-4 overflow-y-auto flex-1 space-y-4">
+                <!-- Sidebar Search Input -->
+                <div class="relative">
+                    <input
+                        type="text"
+                        id="sidebar-search-input"
+                        oninput="onSidebarSearchChange(this.value)"
+                        placeholder="Filter settings sections..."
+                        class="w-full pl-9 pr-8 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600 transition"
+                    >
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+                    </svg>
+                    <button
+                        type="button"
+                        id="sidebar-search-clear"
+                        onclick="clearSidebarSearch()"
+                        aria-label="Clear filter"
+                        class="hidden text-slate-400 hover:text-slate-700 absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold px-1"
+                    >✕</button>
+                </div>
+
+                <!-- Dynamic Grouped Navigation -->
+                <nav id="sidebar-nav-list" aria-label="Settings Sections"></nav>
+            </div>
+
+            <!-- Sidebar Footer Copyright -->
+            <div class="p-4 border-t border-slate-100 bg-slate-50/70 text-[11px] text-slate-500 leading-relaxed">
+                <div id="sidebar-copyright-text" class="font-medium text-slate-600">© 2026 Midlands Board &amp; Cut Ltd. All rights reserved.</div>
+                <div class="mt-0.5 text-slate-400">Currency: GBP (£) · Standard UK VAT: 20%</div>
+            </div>
+        </aside>
+
+        <!-- Full-Width Main Workspace -->
+        <main id="workspace-main" class="flex-1 min-w-0 w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+            <!-- Dynamic section content is rendered here -->
+        </main>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-5">
+            <div class="space-y-1.5">
+                <h3 id="confirm-modal-title" class="text-lg font-bold text-slate-900">Confirm Action</h3>
+                <p id="confirm-modal-message" class="text-sm text-slate-600 leading-relaxed">Are you sure you want to proceed?</p>
+            </div>
+            <div class="flex items-center justify-end gap-2.5 pt-2">
+                <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Cancel</button>
+                <button type="button" id="confirm-modal-action-btn" onclick="runConfirmedAction()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview Modal -->
+    <div id="preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+                <h3 id="preview-modal-title" class="text-base font-bold text-slate-900 truncate">Preview</h3>
+                <button type="button" onclick="closePreviewModal()" aria-label="Close preview" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">✕</button>
+            </div>
+            <div id="preview-modal-content" class="p-6 overflow-y-auto flex-1"></div>
+            <div class="px-6 py-3.5 border-t border-slate-100 bg-slate-50 flex justify-end">
+                <button type="button" onclick="closePreviewModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">Close Preview</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2.5 pointer-events-none max-w-full px-4 sm:px-0"></div>
+
+    <script>
+        // =====================================================================
+        // DEFAULT ASSETS & STATE FACTORY (UK PANEL CUTTING & JOINERY MILL)
+        // =====================================================================
+        const DEFAULT_LOGO_SRC = 'https://placehold.co/180x52/b45309/ffffff?text=MIDLANDS+CUT';
+        const DEFAULT_STAMP_SRC = 'https://placehold.co/200x84/fef3c7/92400e?text=APPROVED+JOINERY+SEAL';
+
+        function cloneState(obj) {
+            return JSON.parse(JSON.stringify(obj));
+        }
+
+        function createInitialState() {
+            return {
+                general: {
+                    workshopName: 'Midlands Board & Cut',
+                    adminUrl: 'https://mill.midlandsboardcut.co.uk/admin',
+                    contactEmail: 'trade@midlandsboardcut.co.uk',
+                    timezone: 'Europe/London',
+                    currency: 'GBP (£)',
+                    vatRate: 20,
+                    logoUrl: DEFAULT_LOGO_SRC
+                },
+                companyInfo: {
+                    legalName: 'Midlands Board & Cut Joinery Ltd.',
+                    tradingName: 'Midlands Board & Cut',
+                    companiesHouseNumber: '11489204',
+                    vatRegistrationNumber: 'GB319847210',
+                    industrySector: 'Panel Cutting, Edgebanding & Made-to-Measure Joinery',
+                    yearFounded: '2016',
+                    stampUrl: DEFAULT_STAMP_SRC,
+                    primaryEmail: 'hello@midlandsboardcut.co.uk',
+                    supportEmail: 'cutlist-desk@midlandsboardcut.co.uk',
+                    billingEmail: 'accounts@midlandsboardcut.co.uk',
+                    phone: '+44 1782 550 842',
+                    streetAddress: 'Unit 7, Etruria Valley Industrial Estate',
+                    city: 'Stoke-on-Trent',
+                    county: 'Staffordshire',
+                    postcode: 'ST1 5PE',
+                    country: 'United Kingdom',
+                    privacyUrl: 'https://midlandsboardcut.co.uk/privacy-policy',
+                    termsUrl: 'https://midlandsboardcut.co.uk/terms-of-trade',
+                    supportHours: 'Mon–Fri 07:30–17:30 GMT · Sat 08:00–12:00 GMT',
+                    websiteUrl: 'https://midlandsboardcut.co.uk',
+                    socialUrl: 'https://www.instagram.com/midlandsboardcut',
+                    copyrightTemplate: '© {year} {company_name}. All rights reserved.'
+                },
+                activityLogs: [
+                    { id: 'LOG-8419', actor: 'Gareth Pugh', role: 'Mill Manager', action: 'Approved cutlist CLIST-2026-1048 (18mm Cashmere MFC + 1mm ABS)', module: 'General Settings', ip: '185.42.19.104', timestamp: '12 Dec 2026, 01:18', status: 'Success' },
+                    { id: 'LOG-8418', actor: 'Hannah Patel', role: 'Estimator', action: 'Issued made-to-measure shaker door quote QTE-5592 (£1,428.00 ex VAT)', module: 'Email Templates', ip: '185.42.19.108', timestamp: '12 Dec 2026, 00:46', status: 'Success' },
+                    { id: 'LOG-8417', actor: 'Callum Reid', role: 'CNC & Edgeband Lead', action: 'Updated Homag edgebander glue & feed rate profile', module: 'Optimization', ip: '10.12.0.24', timestamp: '11 Dec 2026, 22:15', status: 'Success' },
+                    { id: 'LOG-8416', actor: 'Priya Nair', role: 'Accounts & Admin', action: 'Reconciled Stripe GBP payout for Order ORD-7910 (£2,856.00 inc VAT)', module: 'Payment Gateways', ip: '185.42.19.112', timestamp: '11 Dec 2026, 18:04', status: 'Success' },
+                    { id: 'LOG-8415', actor: 'System Cron', role: 'Automated Job', action: 'Completed nightly encrypted database & cutlist archive', module: 'Backup', ip: '127.0.0.1', timestamp: '11 Dec 2026, 02:00', status: 'Success' },
+                    { id: 'LOG-8414', actor: 'Unknown IP', role: 'Guest', action: 'Blocked repeated login attempt on /admin/login', module: 'Security', ip: '198.51.100.73', timestamp: '10 Dec 2026, 21:39', status: 'Warning' },
+                    { id: 'LOG-8413', actor: 'Gareth Pugh', role: 'Mill Manager', action: 'Added trade showroom IP 81.104.220.14 to Admin Whitelist', module: 'Security', ip: '185.42.19.104', timestamp: '10 Dec 2026, 15:10', status: 'Success' }
+                ],
+                notifications: {
+                    channels: {
+                        email: true,
+                        push: true,
+                        sms: true,
+                        slack: true
+                    },
+                    slackWebhookUrl: 'https://hooks.slack.com/services/T04UKMILL/B09EDGE/98kLmN2pQrStUvWxYz123456',
+                    deliveryMode: 'realtime',
+                    matrix: {
+                        cutlistSubmitted: { email: true, push: true, sms: false, slack: true },
+                        edgebandLowStock: { email: true, push: true, sms: true, slack: true },
+                        orderPaidGbp: { email: true, push: true, sms: false, slack: true },
+                        failedAdminLogin: { email: true, push: true, sms: true, slack: true }
+                    }
+                },
+                emailTemplates: {
+                    selectedKey: 'order_confirmation',
+                    items: {
+                        order_confirmation: {
+                            title: 'Order Confirmation',
+                            subject: 'Order {{order_ref}} Confirmed — {{workshop_name}} ({{total_gbp}})',
+                            body: `<p>Hi <strong>{{customer_name}}</strong>,</p>\n<p>Thank you for your order <strong>{{order_ref}}</strong> with <strong>{{workshop_name}}</strong>.</p>\n<p>Total (inc. 20% UK VAT): <strong>{{total_gbp}}</strong> · Est. Dispatch: <strong>{{dispatch_date}}</strong>.</p>\n<p>Track your job here: <a href="{{portal_url}}">{{portal_url}}</a></p>`
+                        },
+                        quote_cutlist_ready: {
+                            title: 'Quote / Cutlist Ready',
+                            subject: 'Cutlist {{cutlist_ref}} & Quote Ready — {{workshop_name}}',
+                            body: `<p>Hello <strong>{{customer_name}}</strong>,</p>\n<p>Your panel optimization &amp; edgebanding sheet for cutlist <strong>{{cutlist_ref}}</strong> is ready for review.</p>\n<p>Quoted Total: <strong>{{total_gbp}}</strong>. Approve or view sheet at <a href="{{portal_url}}">{{portal_url}}</a>.</p>`
+                        },
+                        password_reset: {
+                            title: 'Password Reset',
+                            subject: '[{{workshop_name}}] Reset Your Trade & Admin Password',
+                            body: `<p>Hi <strong>{{customer_name}}</strong>,</p>\n<p>We received a password reset request for your <strong>{{workshop_name}}</strong> account.</p>\n<p>Use this link within 30 minutes: <a href="{{portal_url}}">Reset Password</a></p>`
+                        },
+                        invoice: {
+                            title: 'Invoice',
+                            subject: 'VAT Invoice {{order_ref}} ({{total_gbp}}) — {{workshop_name}}',
+                            body: `<p>Dear <strong>{{customer_name}}</strong>,</p>\n<p>Please find your VAT invoice summary for order <strong>{{order_ref}}</strong> totalling <strong>{{total_gbp}}</strong> (including 20% UK VAT).</p>\n<p>Download PDF invoice at <a href="{{portal_url}}">{{portal_url}}</a>.</p>`
+                        }
+                    }
+                },
+                googleLogin: {
+                    enabled: true,
+                    clientId: '902184756310-ukmill44b9c8d7e6f5a4b3c2d1e0f9a8.apps.googleusercontent.com',
+                    clientSecret: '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3210abcd',
+                    redirectUri: 'https://mill.midlandsboardcut.co.uk/auth/google/callback',
+                    restrictDomain: 'midlandsboardcut.co.uk',
+                    autoCreateTradeAccount: false
+                },
+                paymentGateways: {
+                    activeProvider: 'stripe',
+                    stripe: {
+                        enabled: true,
+                        environment: 'live',
+                        keyPrimary: 'pk_live_51UKBoardCut9876543210abcdef123456',
+                        keySecret: 'sk_live_51UKBoardCut9876543210abcdef_secret',
+                        webhookSecret: 'whsec_gbp_884422110099'
+                    },
+                    paypal: {
+                        enabled: true,
+                        environment: 'sandbox',
+                        keyPrimary: 'AX_UK_Joinery_PayPal_Client_ID_998877',
+                        keySecret: 'EL_UK_Joinery_PayPal_Secret_665544',
+                        webhookSecret: 'WH-UK-GBP-773311'
+                    },
+                    razorpay: {
+                        enabled: false,
+                        environment: 'sandbox',
+                        keyPrimary: 'rzp_test_uk_boardmill_11223344',
+                        keySecret: 'rzp_test_secret_uk_9988776655',
+                        webhookSecret: 'rzp_whsec_uk_44556677'
+                    }
+                },
+                security: {
+                    enforce2FA: true,
+                    sessionTimeoutMins: 25,
+                    minPasswordLength: 12,
+                    requireSpecialChars: true,
+                    maxLoginAttempts: 5,
+                    ipWhitelist: ['185.42.19.104', '185.42.19.108', '81.104.220.14']
+                },
+                databaseUpdate: {
+                    installedVersion: 'v5.4.1',
+                    availableVersion: 'v5.5.0',
+                    updateAvailable: true,
+                    lastChecked: '12 Dec 2026, 01:30',
+                    pendingScripts: [
+                        '2026_12_08_01_add_sheet_nesting_waste_pct_column.sql',
+                        '2026_12_10_02_index_door_hinge_bore_specs.sql',
+                        '2026_12_11_03_create_wardrobe_carcass_presets_table.sql'
+                    ],
+                    consoleLines: [
+                        '[INFO] Connected to UK Mill DB cluster (uk-west-db-01, 2.1ms RTT)',
+                        '[OK] Integrity check passed for schema v5.4.1 (128 tables)'
+                    ]
+                },
+                demoData: {
+                    datasets: {
+                        cuttingLists: { label: 'Sample Cutting Lists (CLIST-DEMO-*)', records: 38, footprint: '4.6 MB', checked: true },
+                        demoOrders: { label: 'Demo Kitchen & Wardrobe Orders', records: 64, footprint: '9.8 MB', checked: true },
+                        testDecors: { label: 'Test MFC & Laminate Board Decors', records: 29, footprint: '18.2 MB', checked: false },
+                        sampleDoors: { label: 'Made-to-Measure Door & Drawer Samples', records: 52, footprint: '7.1 MB', checked: false }
+                    },
+                    lastPurged: null
+                },
+                maintenance: {
+                    enabled: false,
+                    headline: 'Scheduled Mill & Portal Maintenance',
+                    message: 'We are updating our board nesting engine and customer cutlist portal in Stoke-on-Trent. Made-to-measure orders and quotes will resume shortly.',
+                    estimatedReturn: '2026-12-12T06:00',
+                    allowAdminBypass: true
+                },
+                backup: {
+                    autoEnabled: true,
+                    schedule: 'daily',
+                    retentionDays: 30,
+                    destination: 'UK London S3 Vault (eu-west-2 AES-256)',
+                    snapshots: [
+                        { id: 'SNP-20261212', fileName: 'midlands_cut_2026-12-12_0200.tar.gz.enc', category: 'Daily Automated', size: '318 MB', created: '12 Dec 2026, 02:00', state: 'Verified' },
+                        { id: 'SNP-20261211', fileName: 'midlands_cut_2026-12-11_0200.tar.gz.enc', category: 'Daily Automated', size: '314 MB', created: '11 Dec 2026, 02:00', state: 'Verified' },
+                        { id: 'SNP-20261207', fileName: 'midlands_cut_pre_nesting_v541.tar.gz.enc', category: 'Manual Snapshot', size: '309 MB', created: '07 Dec 2026, 16:40', state: 'Verified' }
+                    ]
+                },
+                optimization: {
+                    score: 93,
+                    lcp: '1.0s',
+                    inp: '44ms',
+                    cls: '0.01',
+                    ttfb: '128ms',
+                    pageCache: true,
+                    minifyAssets: true,
+                    deferScripts: true,
+                    optimizeImages: true,
+                    cdnEdge: true,
+                    compression: true,
+                    queryCache: true,
+                    lastRun: '12 Dec 2026, 00:10',
+                    autoloadKb: 132,
+                    expiredTransients: 11
+                }
+            };
+        }
+
+        // =====================================================================
+        // APPLICATION RUNTIME STATE & UNDO STACK
+        // =====================================================================
+        let state = createInitialState();
+        let undoStack = [];
+        const MAX_UNDO_STEPS = 25;
+
+        let activeSection = 'general';
+        let sidebarSearchText = '';
+        let logSearchText = '';
+        let logRoleFilter = 'all';
+        let activeConfirmCallback = null;
+        let runningIntervalId = null;
+
+        const SECTIONS = [
+            { id: 'general', label: 'General Settings', group: 'Workshop & Identity', icon: 'sliders' },
+            { id: 'company_info', label: 'Company Info', group: 'Workshop & Identity', icon: 'building' },
+            { id: 'activity_logs', label: 'Activity Logs', group: 'Audit & Alerts', icon: 'activity' },
+            { id: 'notifications', label: 'Notifications', group: 'Audit & Alerts', icon: 'bell' },
+            { id: 'email_templates', label: 'Email Templates', group: 'Comms & Sign-In', icon: 'mail' },
+            { id: 'google_login', label: 'Google Login', group: 'Comms & Sign-In', icon: 'key' },
+            { id: 'payment_gateways', label: 'Payment Gateways', group: 'Trade & Security', icon: 'card' },
+            { id: 'security', label: 'Security', group: 'Trade & Security', icon: 'shield' },
+            { id: 'optimization', label: 'Optimization', group: 'System & Data', icon: 'zap', badge: () => `${state.optimization.score}/100` },
+            { id: 'database_update', label: 'Database Update', group: 'System & Data', icon: 'database', badge: () => state.databaseUpdate.updateAvailable ? 'Update' : null },
+            { id: 'remove_demo_data', label: 'Remove Demo Data', group: 'System & Data', icon: 'trash' },
+            { id: 'maintenance', label: 'Maintenance', group: 'System & Data', icon: 'wrench', badge: () => state.maintenance.enabled ? 'ON' : null },
+            { id: 'backup', label: 'Backup', group: 'System & Data', icon: 'archive' }
+        ];
+
+        function escapeHtml(val) {
+            if (val === null || val === undefined) return '';
+            return String(val)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function recordUndoSnapshot() {
+            undoStack.push(cloneState(state));
+            if (undoStack.length > MAX_UNDO_STEPS) {
+                undoStack.shift();
+            }
+            updateUndoButton();
+        }
+
+        function undoLastStateChange() {
+            if (!undoStack.length) {
+                showToast('Nothing to undo', 'info');
+                return;
+            }
+            const previous = undoStack.pop();
+            state = previous;
+            updateUndoButton();
+            syncShellChrome();
+            renderSidebarNav();
+            renderActiveSection();
+            showToast('Reverted last change via Undo', 'info');
+        }
+
+        function updateUndoButton() {
+            const btn = document.getElementById('undo-history-btn');
+            const pill = document.getElementById('undo-count-pill');
+            if (btn) btn.disabled = undoStack.length === 0;
+            if (pill) pill.textContent = String(undoStack.length);
+        }
+
+        function renderCopyrightPreview(template, st) {
+            const yr = new Date().getFullYear();
+            const comp = (st.companyInfo && (st.companyInfo.tradingName || st.companyInfo.legalName)) || st.general.workshopName;
+            return String(template || '© {year} {company_name}. All rights reserved.')
+                .replace(/\{year\}/gi, String(yr))
+                .replace(/\{company_name\}/gi, comp);
+        }
+
+        function addAuditLog(action, moduleName, status = 'Success') {
+            const now = new Date();
+            const stamp = now.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            state.activityLogs.unshift({
+                id: `LOG-${Math.floor(8420 + Math.random() * 1500)}`,
+                actor: 'Gareth Pugh',
+                role: 'Mill Manager',
+                action,
+                module: moduleName,
+                ip: '185.42.19.104',
+                timestamp: stamp,
+                status
+            });
+            if (state.activityLogs.length > 150) {
+                state.activityLogs.pop();
+            }
+        }
+
+        function showToast(message, variant = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const palette = {
+                success: 'bg-slate-900 text-white border-slate-800',
+                info: 'bg-amber-950 text-amber-50 border-amber-800',
+                warning: 'bg-amber-100 text-amber-950 border-amber-300',
+                error: 'bg-rose-600 text-white border-rose-700'
+            };
+            const dot = {
+                success: 'bg-emerald-400',
+                info: 'bg-amber-400',
+                warning: 'bg-amber-600',
+                error: 'bg-white'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `toast-animate pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium max-w-md ${palette[variant] || palette.success}`;
+            toast.innerHTML = `
+                <span class="w-2.5 h-2.5 rounded-full shrink-0 ${dot[variant] || dot.success}"></span>
+                <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
+                <button type="button" aria-label="Dismiss toast" onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 text-xs font-bold px-1">✕</button>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                if (toast && toast.parentElement) {
+                    toast.remove();
+                }
+            }, 3600);
+        }
+
+        function syncShellChrome() {
+            const headerBrand = document.getElementById('header-brand-name');
+            const headerBadge = document.getElementById('header-system-badge');
+            const sidebarCopy = document.getElementById('sidebar-copyright-text');
+
+            if (headerBrand) {
+                headerBrand.textContent = state.companyInfo.tradingName || state.general.workshopName || 'Midlands Board & Cut';
+            }
+
+            if (headerBadge) {
+                if (state.maintenance.enabled) {
+                    headerBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300';
+                    headerBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-600 animate-pulse"></span><span>Maintenance Mode ON</span>`;
+                } else {
+                    headerBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    headerBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Mill Online · Speed ${escapeHtml(state.optimization.score)}/100</span>`;
+                }
+            }
+
+            if (sidebarCopy) {
+                sidebarCopy.textContent = renderCopyrightPreview(state.companyInfo.copyrightTemplate, state);
+            }
+        }
+
+        // =====================================================================
+        // SIDEBAR & MOBILE DRAWER
+        // =====================================================================
+        function getSectionIcon(name) {
+            const map = {
+                sliders: '<path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>',
+                building: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9h1m-1 4h1m-1 4h1"/>',
+                activity: '<path stroke-linecap="round" stroke-linejoin="round" d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+                bell: '<path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>',
+                mail: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.9 5.3a2 2 0 002.2 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>',
+                key: '<path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.7 5.7L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.6a1 1 0 01.3-.7l6-6A6 6 0 1121 9z"/>',
+                card: '<path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>',
+                shield: '<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.6-4a12 12 0 01-8.6 18.7A12 12 0 013 9c0-2.5.8-4.8 2.2-6.7l6.8-1.4 8.6 3.1z"/>',
+                zap: '<path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>',
+                database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12c0 1.7-4 3-9 3s-9-1.3-9-3"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/>',
+                trash: '<path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.9 12.1A2 2 0 0116.1 21H7.9a2 2 0 01-2-1.9L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>',
+                wrench: '<path stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.8-3.8a6 6 0 01-8 8l-6.9 6.9a2.1 2.1 0 01-3-3l6.9-6.9a6 6 0 018-8l-3.8 3.8z"/>',
+                archive: '<path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/>'
+            };
+            return `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${map[name] || map.sliders}</svg>`;
+        }
+
+        function renderSidebarNav() {
+            const container = document.getElementById('sidebar-nav-list');
+            if (!container) return;
+
+            const q = sidebarSearchText.trim().toLowerCase();
+            const matches = SECTIONS.filter(sec => {
+                if (!q) return true;
+                return sec.label.toLowerCase().includes(q) || sec.group.toLowerCase().includes(q);
+            });
+
+            if (!matches.length) {
+                container.innerHTML = `
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-2">
+                        <p class="text-xs text-slate-500">No sections match "${escapeHtml(sidebarSearchText)}"</p>
+                        <button type="button" onclick="clearSidebarSearch()" class="text-xs font-semibold text-amber-700 hover:underline">Reset search</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const grouped = [];
+            matches.forEach(item => {
+                let grp = grouped.find(g => g.title === item.group);
+                if (!grp) {
+                    grp = { title: item.group, items: [] };
+                    grouped.push(grp);
+                }
+                grp.items.push(item);
+            });
+
+            container.innerHTML = grouped.map(grp => `
+                <div class="mb-5 last:mb-0">
+                    <div class="px-3 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">${escapeHtml(grp.title)}</div>
+                    <div class="space-y-1">
+                        ${grp.items.map(item => {
+                            const isSelected = activeSection === item.id;
+                            const badgeVal = typeof item.badge === 'function' ? item.badge() : item.badge;
+                            const badgeStyle = item.id === 'maintenance' && state.maintenance.enabled
+                                ? 'bg-amber-100 text-amber-900'
+                                : item.id === 'optimization'
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : 'bg-amber-100 text-amber-800';
+                            return `
+                                <button
+                                    type="button"
+                                    onclick="selectSection('${item.id}')"
+                                    class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left ${
+                                        isSelected
+                                            ? 'bg-amber-600 text-white shadow-xs'
+                                            : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                                    }"
+                                >
+                                    <span class="flex items-center gap-2.5 min-w-0">
+                                        <span class="${isSelected ? 'text-white' : 'text-slate-400'}">${getSectionIcon(item.icon)}</span>
+                                        <span class="truncate">${escapeHtml(item.label)}</span>
+                                    </span>
+                                    ${badgeVal ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${isSelected ? 'bg-white/20 text-white' : badgeStyle}">${escapeHtml(badgeVal)}</span>` : ''}
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function onSidebarSearchChange(val) {
+            sidebarSearchText = val || '';
+            const clearBtn = document.getElementById('sidebar-search-clear');
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', !sidebarSearchText.trim());
+            }
+            renderSidebarNav();
+        }
+
+        function clearSidebarSearch() {
+            sidebarSearchText = '';
+            const input = document.getElementById('sidebar-search-input');
+            const clearBtn = document.getElementById('sidebar-search-clear');
+            if (input) input.value = '';
+            if (clearBtn) clearBtn.classList.add('hidden');
+            renderSidebarNav();
+        }
+
+        function selectSection(sectionId) {
+            const exists = SECTIONS.some(s => s.id === sectionId);
+            activeSection = exists ? sectionId : 'general';
+            renderSidebarNav();
+            renderActiveSection();
+            closeMobileDrawer();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openMobileDrawer() {
+            const drawer = document.getElementById('sidebar-drawer');
+            const backdrop = document.getElementById('mobile-drawer-backdrop');
+            if (drawer) drawer.classList.remove('-translate-x-full');
+            if (backdrop) backdrop.classList.remove('hidden');
+        }
+
+        function closeMobileDrawer() {
+            if (window.innerWidth >= 1024) return;
+            const drawer = document.getElementById('sidebar-drawer');
+            const backdrop = document.getElementById('mobile-drawer-backdrop');
+            if (drawer) drawer.classList.add('-translate-x-full');
+            if (backdrop) backdrop.classList.add('hidden');
+        }
+
+        // =====================================================================
+        // MODAL & CLIPBOARD HELPERS
+        // =====================================================================
+        function openConfirmModal({ title, message, confirmText = 'Confirm', isDanger = true, onConfirm }) {
+            const modal = document.getElementById('confirm-modal');
+            const titleEl = document.getElementById('confirm-modal-title');
+            const msgEl = document.getElementById('confirm-modal-message');
+            const btnEl = document.getElementById('confirm-modal-action-btn');
+            if (!modal || !titleEl || !msgEl || !btnEl) return;
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+            btnEl.textContent = confirmText;
+            btnEl.className = isDanger
+                ? 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition'
+                : 'px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold transition';
+
+            activeConfirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            activeConfirmCallback = null;
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function runConfirmedAction() {
+            const fn = activeConfirmCallback;
+            closeConfirmModal();
+            if (typeof fn === 'function') fn();
+        }
+
+        function openPreviewModal(title, contentHtml) {
+            const modal = document.getElementById('preview-modal');
+            const titleEl = document.getElementById('preview-modal-title');
+            const bodyEl = document.getElementById('preview-modal-content');
+            if (!modal || !titleEl || !bodyEl) return;
+
+            titleEl.textContent = title;
+            bodyEl.innerHTML = contentHtml;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePreviewModal() {
+            const modal = document.getElementById('preview-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function copyTextSafe(text, toastMsg = 'Copied to clipboard') {
+            if (!text) return;
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(text)
+                        .then(() => showToast(toastMsg, 'info'))
+                        .catch(() => execCommandCopy(text, toastMsg));
+                } else {
+                    execCommandCopy(text, toastMsg);
+                }
+            } catch (_) {
+                execCommandCopy(text, toastMsg);
+            }
+        }
+
+        function execCommandCopy(text, toastMsg) {
+            try {
+                const helper = document.createElement('textarea');
+                helper.value = text;
+                helper.setAttribute('readonly', '');
+                helper.style.position = 'fixed';
+                helper.style.left = '-9999px';
+                document.body.appendChild(helper);
+                helper.select();
+                document.execCommand('copy');
+                document.body.removeChild(helper);
+                showToast(toastMsg, 'info');
+            } catch (_) {
+                showToast('Unable to copy automatically', 'warning');
+            }
+        }
+
+        function renderSectionHeading(title, subtitle, actionsHtml = '') {
+            return `
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 w-full">
+                    <div>
+                        <h1 class="text-2xl font-bold tracking-tight text-slate-900">${escapeHtml(title)}</h1>
+                        <p class="text-sm text-slate-500 mt-0.5">${escapeHtml(subtitle)}</p>
+                    </div>
+                    ${actionsHtml ? `<div class="flex flex-wrap items-center gap-2.5 shrink-0">${actionsHtml}</div>` : ''}
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // 1. GENERAL SETTINGS
+        // =====================================================================
+        function renderGeneralSection() {
+            const g = state.general;
+            const zones = ['Europe/London', 'UTC', 'Europe/Dublin', 'Europe/Berlin', 'America/New_York'];
+
+            return `
+                ${renderSectionHeading('General Settings', 'Configure workshop identity, UK time zone, GBP pricing defaults, and brand logo.', `
+                    <button type="button" onclick="resetGeneralSection()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Reset Defaults</button>
+                    <button type="button" onclick="saveGeneralSection()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition">Save Changes</button>
+                `)}
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-6 w-full">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-5 p-4 rounded-xl bg-slate-50 border border-slate-200 w-full">
+                        <img id="gen-logo-img" src="${escapeHtml(g.logoUrl)}" onerror="this.onerror=null;this.src='${DEFAULT_LOGO_SRC}'" alt="Workshop Logo" class="h-14 w-auto rounded-lg border border-slate-200 bg-white p-1.5 object-contain shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-900">Workshop &amp; Trade Portal Logo</div>
+                            <p class="text-xs text-slate-500 mt-0.5">Shown on trade cutlist sheets, quotes, and admin header.</p>
+                            <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                                    <span>Upload Logo</span>
+                                    <input type="file" accept="image/*" class="hidden" onchange="handleGeneralLogoUpload(this)">
+                                </label>
+                                <button type="button" onclick="resetGeneralLogo()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 transition">Reset Logo</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Workshop / Site Name</label>
+                            <input type="text" id="gen-name" value="${escapeHtml(g.workshopName)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Admin Portal URL</label>
+                            <input type="url" id="gen-url" value="${escapeHtml(g.adminUrl)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Primary Workshop Email</label>
+                            <input type="email" id="gen-email" value="${escapeHtml(g.contactEmail)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Time Zone</label>
+                            <select id="gen-tz" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                                ${zones.map(z => `<option value="${escapeHtml(z)}" ${g.timezone === z ? 'selected' : ''}>${escapeHtml(z)}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Default Currency</label>
+                            <input type="text" id="gen-currency" value="${escapeHtml(g.currency)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Standard UK VAT Rate (%)</label>
+                            <input type="number" id="gen-vat" min="0" max="50" step="0.5" value="${escapeHtml(g.vatRate)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleGeneralLogoUpload(input) {
+            const file = input && input.files && input.files[0];
+            if (!file) return;
+            recordUndoSnapshot();
+            const reader = new FileReader();
+            reader.onload = evt => {
+                state.general.logoUrl = evt.target.result;
+                const img = document.getElementById('gen-logo-img');
+                if (img) img.src = state.general.logoUrl;
+                showToast(`Uploaded "${file.name}" preview`, 'info');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetGeneralLogo() {
+            recordUndoSnapshot();
+            state.general.logoUrl = DEFAULT_LOGO_SRC;
+            const img = document.getElementById('gen-logo-img');
+            if (img) img.src = DEFAULT_LOGO_SRC;
+            showToast('Logo reset to default', 'info');
+        }
+
+        function saveGeneralSection() {
+            const nameVal = (document.getElementById('gen-name')?.value || '').trim();
+            if (!nameVal) {
+                showToast('Workshop name cannot be empty', 'warning');
+                return;
+            }
+            recordUndoSnapshot();
+            state.general.workshopName = nameVal;
+            state.general.adminUrl = (document.getElementById('gen-url')?.value || '').trim();
+            state.general.contactEmail = (document.getElementById('gen-email')?.value || '').trim();
+            state.general.timezone = document.getElementById('gen-tz')?.value || 'Europe/London';
+            state.general.currency = (document.getElementById('gen-currency')?.value || 'GBP (£)').trim();
+            state.general.vatRate = parseFloat(document.getElementById('gen-vat')?.value) || 20;
+
+            addAuditLog('Saved General Settings & UK VAT/GBP defaults', 'General Settings');
+            syncShellChrome();
+            showToast('General settings saved', 'success');
+        }
+
+        function resetGeneralSection() {
+            recordUndoSnapshot();
+            state.general = cloneState(createInitialState().general);
+            addAuditLog('Reset General Settings to defaults', 'General Settings');
+            syncShellChrome();
+            renderActiveSection();
+            showToast('General settings reset to defaults', 'info');
+        }
+
+        // =====================================================================
+        // 2. COMPANY INFO
+        // =====================================================================
+        function renderCompanyInfoSection() {
+            const c = state.companyInfo;
+            const counties = ['Staffordshire', 'West Midlands', 'Greater Manchester', 'Cheshire', 'Yorkshire', 'Kent', 'Surrey'];
+            const countries = ['United Kingdom', 'Isle of Man', 'Channel Islands', 'Ireland'];
+
+            return `
+                ${renderSectionHeading('Company Info', 'Manage UK Companies House details, VAT registration, mill address, contact emails, and legal footer.', `
+                    <button type="button" onclick="resetCompanyInfoSection()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Reset Defaults</button>
+                    <button type="button" onclick="saveCompanyInfoSection()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition">Save Company Info</button>
+                `)}
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-6 w-full">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-5 p-4 rounded-xl bg-slate-50 border border-slate-200 w-full">
+                        <img id="ci-stamp-img" src="${escapeHtml(c.stampUrl)}" onerror="this.onerror=null;this.src='${DEFAULT_STAMP_SRC}'" alt="Company Stamp" class="h-16 w-auto rounded-lg border border-slate-200 bg-white p-1.5 object-contain shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="text-sm font-bold text-slate-900">Official Joinery Stamp / Banner / Seal</div>
+                            <p class="text-xs text-slate-500 mt-0.5">Displayed on trade certificates, dispatch notes, and VAT invoices.</p>
+                            <div class="mt-2.5 flex flex-wrap items-center gap-2">
+                                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                                    <span>Upload Stamp / Banner</span>
+                                    <input type="file" accept="image/*" class="hidden" onchange="handleCompanyStampUpload(this)">
+                                </label>
+                                <button type="button" onclick="resetCompanyStamp()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 transition">Reset Stamp</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Legal Company Name</label>
+                            <input type="text" id="ci-legal" value="${escapeHtml(c.legalName)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Trading Name</label>
+                            <input type="text" id="ci-trading" oninput="refreshCopyrightPreviewLive()" value="${escapeHtml(c.tradingName)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">UK Companies House Number</label>
+                            <input type="text" id="ci-ch-no" value="${escapeHtml(c.companiesHouseNumber)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">UK VAT Registration Number</label>
+                            <input type="text" id="ci-vat-no" value="${escapeHtml(c.vatRegistrationNumber)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Industry / Sector</label>
+                            <input type="text" id="ci-sector" value="${escapeHtml(c.industrySector)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Year Founded</label>
+                            <input type="text" id="ci-founded" value="${escapeHtml(c.yearFounded)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 w-full">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Primary Email</label>
+                            <input type="email" id="ci-email-primary" value="${escapeHtml(c.primaryEmail)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Support / Cutlist Email</label>
+                            <input type="email" id="ci-email-support" value="${escapeHtml(c.supportEmail)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Billing / Accounts Email</label>
+                            <input type="email" id="ci-email-billing" value="${escapeHtml(c.billingEmail)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Telephone</label>
+                            <input type="text" id="ci-phone" value="${escapeHtml(c.phone)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5 w-full">
+                        <div class="lg:col-span-2">
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Street Address</label>
+                            <input type="text" id="ci-street" value="${escapeHtml(c.streetAddress)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">City / Town</label>
+                            <input type="text" id="ci-city" value="${escapeHtml(c.city)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">County &amp; UK Postcode</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="ci-county" class="w-full px-2.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                                    ${counties.map(cty => `<option value="${escapeHtml(cty)}" ${c.county === cty ? 'selected' : ''}>${escapeHtml(cty)}</option>`).join('')}
+                                </select>
+                                <input type="text" id="ci-postcode" value="${escapeHtml(c.postcode)}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-xs uppercase focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Country</label>
+                            <select id="ci-country" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                                ${countries.map(cn => `<option value="${escapeHtml(cn)}" ${c.country === cn ? 'selected' : ''}>${escapeHtml(cn)}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5 w-full">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Privacy Policy URL</label>
+                            <input type="url" id="ci-privacy" value="${escapeHtml(c.privacyUrl)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Terms of Trade URL</label>
+                            <input type="url" id="ci-terms" value="${escapeHtml(c.termsUrl)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Website URL</label>
+                            <input type="url" id="ci-website" value="${escapeHtml(c.websiteUrl)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Social Link</label>
+                            <input type="url" id="ci-social" value="${escapeHtml(c.socialUrl)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Support Hours</label>
+                            <input type="text" id="ci-hours" value="${escapeHtml(c.supportHours)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 w-full">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Copyright Notice Template <span class="text-xs font-normal text-slate-400">(supports {year} and {company_name})</span></label>
+                        <input type="text" id="ci-copyright" oninput="refreshCopyrightPreviewLive()" value="${escapeHtml(c.copyrightTemplate)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        <div class="mt-2 text-xs text-slate-500">
+                            Live preview: <span id="ci-copyright-live" class="font-semibold text-slate-800">${escapeHtml(renderCopyrightPreview(c.copyrightTemplate, state))}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleCompanyStampUpload(input) {
+            const file = input && input.files && input.files[0];
+            if (!file) return;
+            recordUndoSnapshot();
+            const reader = new FileReader();
+            reader.onload = evt => {
+                state.companyInfo.stampUrl = evt.target.result;
+                const img = document.getElementById('ci-stamp-img');
+                if (img) img.src = state.companyInfo.stampUrl;
+                showToast(`Uploaded "${file.name}" stamp preview`, 'info');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetCompanyStamp() {
+            recordUndoSnapshot();
+            state.companyInfo.stampUrl = DEFAULT_STAMP_SRC;
+            const img = document.getElementById('ci-stamp-img');
+            if (img) img.src = DEFAULT_STAMP_SRC;
+            showToast('Company stamp reset to default', 'info');
+        }
+
+        function refreshCopyrightPreviewLive() {
+            const tplInput = document.getElementById('ci-copyright');
+            const outEl = document.getElementById('ci-copyright-live');
+            if (!tplInput || !outEl) return;
+            const draftState = {
+                ...state,
+                companyInfo: {
+                    ...state.companyInfo,
+                    tradingName: (document.getElementById('ci-trading')?.value || state.companyInfo.tradingName),
+                    legalName: (document.getElementById('ci-legal')?.value || state.companyInfo.legalName)
+                }
+            };
+            outEl.textContent = renderCopyrightPreview(tplInput.value, draftState);
+        }
+
+        function saveCompanyInfoSection() {
+            const legalVal = (document.getElementById('ci-legal')?.value || '').trim();
+            if (!legalVal) {
+                showToast('Legal company name is required', 'warning');
+                return;
+            }
+            recordUndoSnapshot();
+            const c = state.companyInfo;
+            c.legalName = legalVal;
+            c.tradingName = (document.getElementById('ci-trading')?.value || '').trim();
+            c.companiesHouseNumber = (document.getElementById('ci-ch-no')?.value || '').trim();
+            c.vatRegistrationNumber = (document.getElementById('ci-vat-no')?.value || '').trim();
+            c.industrySector = (document.getElementById('ci-sector')?.value || '').trim();
+            c.yearFounded = (document.getElementById('ci-founded')?.value || '').trim();
+            c.primaryEmail = (document.getElementById('ci-email-primary')?.value || '').trim();
+            c.supportEmail = (document.getElementById('ci-email-support')?.value || '').trim();
+            c.billingEmail = (document.getElementById('ci-email-billing')?.value || '').trim();
+            c.phone = (document.getElementById('ci-phone')?.value || '').trim();
+            c.streetAddress = (document.getElementById('ci-street')?.value || '').trim();
+            c.city = (document.getElementById('ci-city')?.value || '').trim();
+            c.county = document.getElementById('ci-county')?.value || c.county;
+            c.postcode = (document.getElementById('ci-postcode')?.value || '').trim().toUpperCase();
+            c.country = document.getElementById('ci-country')?.value || 'United Kingdom';
+            c.privacyUrl = (document.getElementById('ci-privacy')?.value || '').trim();
+            c.termsUrl = (document.getElementById('ci-terms')?.value || '').trim();
+            c.websiteUrl = (document.getElementById('ci-website')?.value || '').trim();
+            c.socialUrl = (document.getElementById('ci-social')?.value || '').trim();
+            c.supportHours = (document.getElementById('ci-hours')?.value || '').trim();
+            c.copyrightTemplate = (document.getElementById('ci-copyright')?.value || '').trim();
+
+            addAuditLog('Updated UK Company Info, VAT & legal footer details', 'Company Info');
+            syncShellChrome();
+            showToast('Company info saved', 'success');
+        }
+
+        function resetCompanyInfoSection() {
+            recordUndoSnapshot();
+            state.companyInfo = cloneState(createInitialState().companyInfo);
+            addAuditLog('Reset Company Info to defaults', 'Company Info');
+            syncShellChrome();
+            renderActiveSection();
+            showToast('Company info reset to defaults', 'info');
+        }
+
+        // =====================================================================
+        // 3. ACTIVITY LOGS
+        // =====================================================================
+        function getFilteredAuditLogs() {
+            return state.activityLogs.filter(entry => {
+                const roleMatch = logRoleFilter === 'all' || entry.role === logRoleFilter;
+                const q = logSearchText.trim().toLowerCase();
+                if (!q) return roleMatch;
+                const combined = `${entry.id} ${entry.actor} ${entry.role} ${entry.action} ${entry.module} ${entry.ip}`.toLowerCase();
+                return roleMatch && combined.includes(q);
+            });
+        }
+
+        function renderActivityLogsSection() {
+            const roles = ['all', 'Mill Manager', 'Estimator', 'CNC & Edgeband Lead', 'Accounts & Admin', 'Automated Job', 'Guest'];
+            return `
+                ${renderSectionHeading('Activity Logs', 'Searchable single-line audit trail of cutlist approvals, quotes, mill edits, and admin actions.', `
+                    <button type="button" onclick="exportLogsAsCsv()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Export CSV</button>
+                    <button type="button" onclick="confirmClearAuditLogs()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-xs transition">Clear Logs</button>
+                `)}
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden w-full">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                        <div class="flex flex-col sm:flex-row gap-3 flex-1 w-full">
+                            <input
+                                type="text"
+                                value="${escapeHtml(logSearchText)}"
+                                oninput="onAuditSearchInput(this.value)"
+                                placeholder="Search cutlist ref, staff name, action, module, or IP..."
+                                class="w-full sm:max-w-md px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600"
+                            >
+                            <select
+                                onchange="onAuditRoleFilterChange(this.value)"
+                                class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600"
+                            >
+                                ${roles.map(r => `<option value="${escapeHtml(r)}" ${logRoleFilter === r ? 'selected' : ''}>${r === 'all' ? 'All Roles' : escapeHtml(r)}</option>`).join('')}
+                            </select>
+                        </div>
+                        <span id="audit-count-label" class="text-xs font-semibold text-slate-500 shrink-0"></span>
+                    </div>
+
+                    <div class="overflow-x-auto w-full">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="px-4 py-3 whitespace-nowrap">ID</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Staff / Actor</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Role</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Action</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Module</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">IP</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Time</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-logs-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAuditLogsRows() {
+            const tbody = document.getElementById('audit-logs-tbody');
+            const countLabel = document.getElementById('audit-count-label');
+            const rows = getFilteredAuditLogs();
+
+            if (countLabel) {
+                countLabel.textContent = `${rows.length} ${rows.length === 1 ? 'entry' : 'entries'}`;
+            }
+            if (!tbody) return;
+
+            if (!rows.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="px-6 py-10 text-center text-sm text-slate-500">No activity log entries match the current filter.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = rows.map(row => {
+                const badgeClass = row.status === 'Success'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : row.status === 'Warning'
+                        ? 'bg-amber-50 text-amber-800 border-amber-200'
+                        : 'bg-slate-100 text-slate-700 border-slate-200';
+                return `
+                    <tr class="hover:bg-slate-50/90 transition">
+                        <td class="px-4 py-3 font-mono text-xs text-slate-500 whitespace-nowrap">${escapeHtml(row.id)}</td>
+                        <td class="px-4 py-3 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(row.actor)}</td>
+                        <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(row.role)}</td>
+                        <td class="px-4 py-3 text-slate-800 whitespace-nowrap">${escapeHtml(row.action)}</td>
+                        <td class="px-4 py-3 text-xs font-semibold text-slate-600 whitespace-nowrap">${escapeHtml(row.module)}</td>
+                        <td class="px-4 py-3 font-mono text-xs text-slate-500 whitespace-nowrap">${escapeHtml(row.ip)}</td>
+                        <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(row.timestamp)}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${badgeClass}">${escapeHtml(row.status)}</span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function onAuditSearchInput(val) {
+            logSearchText = val || '';
+            renderAuditLogsRows();
+        }
+
+        function onAuditRoleFilterChange(val) {
+            logRoleFilter = val || 'all';
+            renderAuditLogsRows();
+        }
+
+        function exportLogsAsCsv() {
+            const rows = getFilteredAuditLogs();
+            if (!rows.length) {
+                showToast('No logs to export', 'warning');
+                return;
+            }
+            const headers = ['ID', 'Actor', 'Role', 'Action', 'Module', 'IP', 'Timestamp', 'Status'];
+            const csv = [
+                headers.join(','),
+                ...rows.map(r => [r.id, r.actor, r.role, r.action, r.module, r.ip, r.timestamp, r.status]
+                    .map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+            ].join('\n');
+            copyTextSafe(csv, `Exported ${rows.length} audit log rows (CSV copied)`);
+        }
+
+        function confirmClearAuditLogs() {
+            openConfirmModal({
+                title: 'Clear Activity Logs?',
+                message: 'Remove all activity log records from the current panel session?',
+                confirmText: 'Clear All Logs',
+                isDanger: true,
+                onConfirm: () => {
+                    recordUndoSnapshot();
+                    state.activityLogs = [];
+                    renderAuditLogsRows();
+                    showToast('Activity logs cleared', 'warning');
+                }
+            });
+        }
+
+        // =====================================================================
+        // 4. NOTIFICATIONS
+        // =====================================================================
+        function renderNotificationsSection() {
+            const n = state.notifications;
+            const channelMeta = [
+                { key: 'email', label: 'Email', note: 'Cutlists, quotes & VAT invoices' },
+                { key: 'push', label: 'Push', note: 'Browser & dispatch alerts' },
+                { key: 'sms', label: 'SMS', note: 'Urgent mill & security alerts' },
+                { key: 'slack', label: 'Slack', note: 'Workshop floor channel posts' }
+            ];
+            const eventRows = [
+                { key: 'cutlistSubmitted', label: 'New Cutlist / Door Schedule Submitted', sub: 'Triggered when a trade customer submits a cutting list' },
+                { key: 'edgebandLowStock', label: 'ABS Edgebanding / Board Stock Low', sub: 'Triggered when roll or sheet stock drops below threshold' },
+                { key: 'orderPaidGbp', label: 'Order Payment Received (GBP)', sub: 'Triggered when a card or gateway payment settles' },
+                { key: 'failedAdminLogin', label: 'Failed Admin Sign-In Attempt', sub: 'Triggered on invalid credentials or blocked IP' }
+            ];
+
+            return `
+                ${renderSectionHeading('Notifications', 'Configure Email, Push, SMS, and Slack alerts for workshop events.', `
+                    <button type="button" onclick="dispatchTestNotification()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Send Test Alert</button>
+                    <button type="button" onclick="saveNotificationsSection()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition">Save Notifications</button>
+                `)}
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-6 w-full">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 w-full">
+                        ${channelMeta.map(ch => `
+                            <div class="flex items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+                                <div class="min-w-0">
+                                    <div class="text-sm font-bold text-slate-900">${escapeHtml(ch.label)}</div>
+                                    <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(ch.note)}</div>
+                                </div>
+                                <input type="checkbox" id="notif-ch-${ch.key}" ${n.channels[ch.key] ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500 shrink-0">
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 w-full">
+                        <div class="lg:col-span-2">
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Slack Webhook URL</label>
+                            <input type="url" id="notif-slack-url" value="${escapeHtml(n.slackWebhookUrl)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Delivery Cadence</label>
+                            <select id="notif-mode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                                <option value="realtime" ${n.deliveryMode === 'realtime' ? 'selected' : ''}>Real-Time</option>
+                                <option value="hourly" ${n.deliveryMode === 'hourly' ? 'selected' : ''}>Hourly Batch</option>
+                                <option value="daily" ${n.deliveryMode === 'daily' ? 'selected' : ''}>Daily Summary</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto w-full pt-2">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3 pr-4">Workshop Event</th>
+                                    <th class="py-3 px-3 text-center">Email</th>
+                                    <th class="py-3 px-3 text-center">Push</th>
+                                    <th class="py-3 px-3 text-center">SMS</th>
+                                    <th class="py-3 px-3 text-center">Slack</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${eventRows.map(ev => {
+                                    const m = n.matrix[ev.key] || {};
+                                    return `
+                                        <tr>
+                                            <td class="py-3.5 pr-4">
+                                                <div class="text-sm font-semibold text-slate-900">${escapeHtml(ev.label)}</div>
+                                                <div class="text-xs text-slate-500">${escapeHtml(ev.sub)}</div>
+                                            </td>
+                                            ${['email', 'push', 'sms', 'slack'].map(ch => `
+                                                <td class="py-3.5 px-3 text-center">
+                                                    <input type="checkbox" id="notif-m-${ev.key}-${ch}" ${m[ch] ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500">
+                                                </td>
+                                            `).join('')}
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveNotificationsSection() {
+            recordUndoSnapshot();
+            const n = state.notifications;
+            ['email', 'push', 'sms', 'slack'].forEach(ch => {
+                const el = document.getElementById(`notif-ch-${ch}`);
+                if (el) n.channels[ch] = el.checked;
+            });
+            n.slackWebhookUrl = (document.getElementById('notif-slack-url')?.value || '').trim();
+            n.deliveryMode = document.getElementById('notif-mode')?.value || 'realtime';
+
+            Object.keys(n.matrix).forEach(evKey => {
+                ['email', 'push', 'sms', 'slack'].forEach(ch => {
+                    const cb = document.getElementById(`notif-m-${evKey}-${ch}`);
+                    if (cb) n.matrix[evKey][ch] = cb.checked;
+                });
+            });
+
+            addAuditLog('Updated notification channels & workshop routing rules', 'Notifications');
+            showToast('Notification settings saved', 'success');
+        }
+
+        function dispatchTestNotification() {
+            addAuditLog('Sent test workshop alert notification', 'Notifications');
+            showToast('Test notification dispatched to active channels', 'info');
+        }
+
+        // =====================================================================
+        // 5. EMAIL TEMPLATES
+        // =====================================================================
+        function renderEmailTemplatesSection() {
+            const et = state.emailTemplates;
+            const tpl = et.items[et.selectedKey] || et.items.order_confirmation;
+            const tags = ['{{workshop_name}}', '{{customer_name}}', '{{order_ref}}', '{{cutlist_ref}}', '{{total_gbp}}', '{{dispatch_date}}', '{{portal_url}}'];
+
+            return `
+                ${renderSectionHeading('Email Templates', 'Edit Order Confirmation, Quote / Cutlist Ready, Password Reset, and Invoice templates.', `
+                    <button type="button" onclick="previewActiveEmailTemplate()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Live Preview</button>
+                    <button type="button" onclick="saveActiveEmailTemplate()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition">Save Template</button>
+                `)}
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-5 w-full">
+                    <div class="flex flex-wrap gap-2">
+                        ${Object.entries(et.items).map(([key, item]) => {
+                            const active = et.selectedKey === key;
+                            return `
+                                <button
+                                    type="button"
+                                    onclick="switchEmailTemplateKey('${key}')"
+                                    class="px-4 py-2 rounded-xl text-sm font-semibold transition ${
+                                        active ? 'bg-amber-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                                    }"
+                                >
+                                    ${escapeHtml(item.title)}
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Subject Line</label>
+                        <input type="text" id="tpl-subject-input" value="${escapeHtml(tpl.subject)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                    </div>
+
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                            <label class="text-sm font-semibold text-slate-700">HTML Template Body</label>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-xs text-slate-400 mr-1">Insert variable:</span>
+                                ${tags.map(t => `
+                                    <button type="button" onclick="insertTemplateTag('${t}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 font-mono text-xs font-semibold transition">
+                                        ${escapeHtml(t)}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <textarea id="tpl-body-textarea" rows="8" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">${escapeHtml(tpl.body)}</textarea>
+                    </div>
+                </div>
+            `;
+        }
+
+        function switchEmailTemplateKey(key) {
+            if (!state.emailTemplates.items[key]) return;
+            state.emailTemplates.selectedKey = key;
+            renderActiveSection();
+        }
+
+        function insertTemplateTag(tag) {
+            const ta = document.getElementById('tpl-body-textarea');
+            if (!ta) return;
+            const start = ta.selectionStart ?? ta.value.length;
+            const end = ta.selectionEnd ?? ta.value.length;
+            ta.value = `${ta.value.slice(0, start)}${tag}${ta.value.slice(end)}`;
+            ta.focus();
+            const pos = start + tag.length;
+            ta.setSelectionRange(pos, pos);
+        }
+
+        function saveActiveEmailTemplate() {
+            const key = state.emailTemplates.selectedKey;
+            const tpl = state.emailTemplates.items[key];
+            if (!tpl) return;
+            recordUndoSnapshot();
+            tpl.subject = document.getElementById('tpl-subject-input')?.value || '';
+            tpl.body = document.getElementById('tpl-body-textarea')?.value || '';
+            addAuditLog(`Updated "${tpl.title}" email template`, 'Email Templates');
+            showToast(`Saved "${tpl.title}" template`, 'success');
+        }
+
+        function applySampleTokens(raw) {
+            const sampleData = {
+                '{{workshop_name}}': state.general.workshopName,
+                '{{customer_name}}': 'Oakwood Kitchens Ltd',
+                '{{order_ref}}': 'ORD-7924',
+                '{{cutlist_ref}}': 'CLIST-2026-1052',
+                '{{total_gbp}}': '£1,842.00',
+                '{{dispatch_date}}': '16 Dec 2026',
+                '{{portal_url}}': 'https://mill.midlandsboardcut.co.uk/portal/clist-2026-1052'
+            };
+            let output = String(raw || '');
+            Object.entries(sampleData).forEach(([k, v]) => {
+                output = output.split(k).join(escapeHtml(v));
+            });
+            return output;
+        }
+
+        function previewActiveEmailTemplate() {
+            const key = state.emailTemplates.selectedKey;
+            const tpl = state.emailTemplates.items[key];
+            const subj = document.getElementById('tpl-subject-input')?.value ?? tpl?.subject ?? '';
+            const body = document.getElementById('tpl-body-textarea')?.value ?? tpl?.body ?? '';
+
+            openPreviewModal(
+                `Email Preview — ${tpl ? tpl.title : 'Template'}`,
+                `
+                    <div class="space-y-4">
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                            <div><span class="font-bold text-slate-500">To:</span> Oakwood Kitchens Ltd &lt;orders@oakwoodkitchens.co.uk&gt;</div>
+                            <div><span class="font-bold text-slate-500">Subject:</span> <span class="font-semibold text-slate-900">${applySampleTokens(subj)}</span></div>
+                        </div>
+                        <div class="p-5 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 leading-relaxed space-y-3">
+                            ${applySampleTokens(body)}
+                        </div>
+                    </div>
+                `
+            );
+        }
+
+        // =====================================================================
+        // 6. GOOGLE LOGIN
+        // =====================================================================
+        function renderGoogleLoginSection() {
+            const gl = state.googleLogin;
+            return `
+                ${renderSectionHeading('Google Login (OAuth 2.0)', 'Enable Google Workspace sign-in for staff and trade accounts.', `
+                    <button type="button" onclick="verifyGoogleOAuth()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Test OAuth</button>
+                    <button type="button" onclick="saveGoogleLoginSection()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition">Save Google Login</button>
+                `)}
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-6 w-full">
+                    <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div>
+                            <div class="text-sm font-bold text-slate-900">Enable Google OAuth Sign-In</div>
+                            <p class="text-xs text-slate-500 mt-0.5">Allow staff and approved trade users to log in with Google.</p>
+                        </div>
+                        <input type="checkbox" id="gl-enabled" ${gl.enabled ? 'checked' : ''} class="w-5 h-5 rounded border-slate-300 text-amber-600 focus:ring-amber-500">
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 w-full">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Google Client ID</label>
+                            <input type="text" id="gl-client-id" value="${escapeHtml(gl.clientId)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Google Client Secret</label>
+                            <div class="flex gap-2">
+                                <input type="password" id="gl-client-secret" value="${escapeHtml(gl.clientSecret)}" class="flex-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                                <button type="button" onclick="toggleSecretField('gl-client-secret', this)" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 shrink-0">Show</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 w-full">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Authorized Redirect URI</label>
+                            <div class="flex gap-2">
+                                <input type="url" id="gl-redirect-uri" value="${escapeHtml(gl.redirectUri)}" class="flex-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                                <button type="button" onclick="copyGoogleRedirect()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 shrink-0">Copy URI</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Allowed Workspace Domain</label>
+                            <input type="text" id="gl-domain" value="${escapeHtml(gl.restrictDomain)}" placeholder="midlandsboardcut.co.uk" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                        <div>
+                            <div class="text-sm font-semibold text-slate-900">Auto-Provision Trade Accounts</div>
+                            <div class="text-xs text-slate-500">Automatically create a trade account on first Google login.</div>
+                        </div>
+                        <input type="checkbox" id="gl-auto-create" ${gl.autoCreateTradeAccount ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500">
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleSecretField(inputId, btn) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            const makeVisible = el.type === 'password';
+            el.type = makeVisible ? 'text' : 'password';
+            if (btn) btn.textContent = makeVisible ? 'Hide' : 'Show';
+        }
+
+        function copyGoogleRedirect() {
+            const uri = (document.getElementById('gl-redirect-uri')?.value || state.googleLogin.redirectUri).trim();
+            copyTextSafe(uri, 'Redirect URI copied');
+        }
+
+        function saveGoogleLoginSection() {
+            recordUndoSnapshot();
+            const gl = state.googleLogin;
+            gl.enabled = Boolean(document.getElementById('gl-enabled')?.checked);
+            gl.clientId = (document.getElementById('gl-client-id')?.value || '').trim();
+            gl.clientSecret = (document.getElementById('gl-client-secret')?.value || '').trim();
+            gl.redirectUri = (document.getElementById('gl-redirect-uri')?.value || '').trim();
+            gl.restrictDomain = (document.getElementById('gl-domain')?.value || '').trim();
+            gl.autoCreateTradeAccount = Boolean(document.getElementById('gl-auto-create')?.checked);
+
+            addAuditLog(`Saved Google Login OAuth configuration (${gl.enabled ? 'Enabled' : 'Disabled'})`, 'Google Login');
+            showToast('Google Login settings saved', 'success');
+        }
+
+        function verifyGoogleOAuth() {
+            const cid = (document.getElementById('gl-client-id')?.value || '').trim();
+            if (!cid) {
+                showToast('Enter a Google Client ID before testing', 'warning');
+                return;
+            }
+            addAuditLog('Tested Google OAuth 2.0 client configuration', 'Google Login');
+            showToast('Google OAuth 2.0 configuration verified', 'success');
+        }
+
+        // =====================================================================
+        // 7. PAYMENT GATEWAYS
+        // =====================================================================
+        function renderPaymentGatewaysSection() {
+            const pg = state.paymentGateways;
+            const prov = pg.activeProvider || 'stripe';
+            const cfg = pg[prov] || pg.stripe;
+
+            const cards = [
+                { id: 'stripe', name: 'Stripe', desc: 'GBP cards, Apple Pay, Google Pay & Bacs' },
+                { id: 'paypal', name: 'PayPal', desc: 'PayPal Checkout & Pay in 3' },
+                { id: 'razorpay', name: 'Razorpay', desc: 'International & multi-currency checkout' }
+            ];
+
+            const labels = prov === 'stripe'
+                ? { k1: 'Publishable Key', k2: 'Secret Key', k3: 'Webhook Secret' }
+                : prov === 'paypal'
+                    ? { k1: 'Client ID', k2: 'Client Secret', k3: 'Webhook ID' }
+                    : { k1: 'Key ID', k2: 'Key Secret', k3: 'Webhook Secret' };
+
+            return `
+                ${renderSectionHeading('Payment Gateways', 'Manage Stripe, PayPal, and Razorpay credentials and Live/Sandbox environments.', `
+                    <button type="button" onclick="savePaymentGatewaySection()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition">Save Gateway</button>
+                `)}
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+                    ${cards.map(c => {
+                        const item = pg[c.id];
+                        const isSelected = prov === c.id;
+                        return `
+                            <button
+                                type="button"
+                                onclick="selectPaymentProvider('${c.id}')"
+                                class="p-4 rounded-2xl border text-left transition ${
+                                    isSelected
+                                        ? 'bg-amber-50/80 border-amber-600 ring-2 ring-amber-600/20'
+                                        : 'bg-white border-slate-200 hover:border-slate-300'
+                                }"
+                            >
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="text-base font-bold text-slate-900">${escapeHtml(c.name)}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${item.enabled ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+                                        ${item.enabled ? 'Enabled' : 'Disabled'}
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">${escapeHtml(c.desc)}</p>
+                                <div class="mt-3 text-[11px] font-mono uppercase text-slate-500">Env: <span class="font-bold text-slate-800">${escapeHtml(item.environment)}</span></div>
+                            </button>
+                        `;
+                    }).join('')}
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-5 w-full">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">${escapeHtml(cards.find(x => x.id === prov)?.name || 'Gateway')} Settings</h2>
+                            <p class="text-xs text-slate-500">Switch between Live and Sandbox modes and update API keys.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-4">
+                            <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="pg-enabled" ${cfg.enabled ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-amber-600">
+                                <span>Enabled</span>
+                            </label>
+                            <select id="pg-env" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800">
+                                <option value="sandbox" ${cfg.environment === 'sandbox' ? 'selected' : ''}>Sandbox</option>
+                                <option value="live" ${cfg.environment === 'live' ? 'selected' : ''}>Live</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 w-full">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">${escapeHtml(labels.k1)}</label>
+                            <input type="text" id="pg-k1" value="${escapeHtml(cfg.keyPrimary)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">${escapeHtml(labels.k2)}</label>
+                            <div class="flex gap-2">
+                                <input type="password" id="pg-k2" value="${escapeHtml(cfg.keySecret)}" class="flex-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                                <button type="button" onclick="toggleSecretField('pg-k2', this)" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 shrink-0">Show</button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">${escapeHtml(labels.k3)}</label>
+                            <input type="text" id="pg-k3" value="${escapeHtml(cfg.webhookSecret)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectPaymentProvider(id) {
+            if (!state.paymentGateways[id]) return;
+            state.paymentGateways.activeProvider = id;
+            renderActiveSection();
+        }
+
+        function savePaymentGatewaySection() {
+            const prov = state.paymentGateways.activeProvider || 'stripe';
+            const cfg = state.paymentGateways[prov];
+            if (!cfg) return;
+            recordUndoSnapshot();
+            cfg.enabled = Boolean(document.getElementById('pg-enabled')?.checked);
+            cfg.environment = document.getElementById('pg-env')?.value || 'sandbox';
+            cfg.keyPrimary = (document.getElementById('pg-k1')?.value || '').trim();
+            cfg.keySecret = (document.getElementById('pg-k2')?.value || '').trim();
+            cfg.webhookSecret = (document.getElementById('pg-k3')?.value || '').trim();
+
+            addAuditLog(`Updated ${prov.toUpperCase()} gateway (${cfg.environment})`, 'Payment Gateways');
+            renderActiveSection();
+            showToast(`${prov.charAt(0).toUpperCase() + prov.slice(1)} gateway saved`, 'success');
+        }
+
+        // =====================================================================
+        // 8. SECURITY
+        // =====================================================================
+        function renderSecuritySection() {
+            const s = state.security;
+            return `
+                ${renderSectionHeading('Security', 'Enforce 2FA, session timeouts, password rules, IP allowlisting, and session resets.', `
+                    <button type="button" onclick="confirmForceLogoutSessions()" class="px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-semibold transition">Force Logout All</button>
+                    <button type="button" onclick="saveSecuritySection()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition">Save Security</button>
+                `)}
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-6 w-full">
+                    <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div>
+                            <div class="text-sm font-bold text-slate-900">Enforce Two-Factor Authentication (2FA)</div>
+                            <p class="text-xs text-slate-500 mt-0.5">Require 2FA verification for all mill administrators and estimators.</p>
+                        </div>
+                        <input type="checkbox" id="sec-2fa" ${s.enforce2FA ? 'checked' : ''} class="w-5 h-5 rounded border-slate-300 text-amber-600 focus:ring-amber-500">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 w-full">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Session Timeout (mins)</label>
+                            <input type="number" id="sec-timeout" min="5" max="1440" value="${escapeHtml(s.sessionTimeoutMins)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Min Password Length</label>
+                            <input type="number" id="sec-pass-len" min="8" max="64" value="${escapeHtml(s.minPasswordLength)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Max Failed Logins</label>
+                            <input type="number" id="sec-max-tries" min="3" max="20" value="${escapeHtml(s.maxLoginAttempts)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div class="flex items-end pb-1">
+                            <label class="inline-flex items-center gap-2.5 text-sm font-semibold text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="sec-special" ${s.requireSpecialChars ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-amber-600">
+                                <span>Require Special Character</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 w-full">
+                        <label class="block text-sm font-bold text-slate-900 mb-1">Admin IP Whitelist</label>
+                        <p class="text-xs text-slate-500 mb-3">Approved IP addresses for mill &amp; showroom offices.</p>
+                        <div class="flex flex-col sm:flex-row gap-2 mb-3 w-full">
+                            <input type="text" id="sec-new-ip" placeholder="e.g., 185.42.19.120" class="flex-1 w-full px-3.5 py-2 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                            <button type="button" onclick="addWhitelistEntry()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition shrink-0">Add IP</button>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${s.ipWhitelist.map(ip => `
+                                <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-mono text-xs font-semibold">
+                                    <span>${escapeHtml(ip)}</span>
+                                    <button type="button" onclick="removeWhitelistEntry('${escapeHtml(ip)}')" class="text-slate-400 hover:text-rose-600 font-bold" aria-label="Remove IP">✕</button>
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addWhitelistEntry() {
+            const ip = (document.getElementById('sec-new-ip')?.value || '').trim();
+            if (!ip) {
+                showToast('Enter an IP address first', 'warning');
+                return;
+            }
+            if (!state.security.ipWhitelist.includes(ip)) {
+                recordUndoSnapshot();
+                state.security.ipWhitelist.push(ip);
+                addAuditLog(`Added ${ip} to Admin IP Whitelist`, 'Security');
+                renderActiveSection();
+                showToast(`Added ${ip}`, 'success');
+            } else {
+                showToast(`${ip} is already in whitelist`, 'info');
+            }
+        }
+
+        function removeWhitelistEntry(ip) {
+            recordUndoSnapshot();
+            state.security.ipWhitelist = state.security.ipWhitelist.filter(item => item !== ip);
+            addAuditLog(`Removed ${ip} from Admin IP Whitelist`, 'Security');
+            renderActiveSection();
+            showToast(`Removed ${ip}`, 'info');
+        }
+
+        function saveSecuritySection() {
+            recordUndoSnapshot();
+            const s = state.security;
+            s.enforce2FA = Boolean(document.getElementById('sec-2fa')?.checked);
+            s.sessionTimeoutMins = Math.max(5, parseInt(document.getElementById('sec-timeout')?.value, 10) || 25);
+            s.minPasswordLength = Math.max(8, parseInt(document.getElementById('sec-pass-len')?.value, 10) || 12);
+            s.maxLoginAttempts = Math.max(3, parseInt(document.getElementById('sec-max-tries')?.value, 10) || 5);
+            s.requireSpecialChars = Boolean(document.getElementById('sec-special')?.checked);
+
+            addAuditLog('Updated Security policies & 2FA settings', 'Security');
+            showToast('Security settings saved', 'success');
+        }
+
+        function confirmForceLogoutSessions() {
+            openConfirmModal({
+                title: 'Force Logout All Active Sessions?',
+                message: 'All other signed-in workshop and admin sessions will be logged out immediately.',
+                confirmText: 'Force Logout',
+                isDanger: true,
+                onConfirm: () => {
+                    addAuditLog('Forced logout across all active sessions', 'Security', 'Warning');
+                    showToast('All other active sessions terminated', 'warning');
+                }
+            });
+        }
+
+        // =====================================================================
+        // 9. DATABASE UPDATE
+        // =====================================================================
+        function renderDatabaseUpdateSection() {
+            const db = state.databaseUpdate;
+            return `
+                ${renderSectionHeading('Database Update', 'Compare schema versions, check for updates, and run pending migrations.', `
+                    <button type="button" onclick="checkSchemaUpdates()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Check Updates</button>
+                    <button type="button" id="db-run-btn" onclick="executeSchemaMigrations()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition">Run Migrations</button>
+                `)}
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="text-xs font-semibold text-slate-500">Installed Version</div>
+                        <div class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">${escapeHtml(db.installedVersion)}</div>
+                        <div class="text-xs text-slate-400 mt-1">Checked: ${escapeHtml(db.lastChecked)}</div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="text-xs font-semibold text-slate-500">Latest Version</div>
+                        <div class="text-2xl font-extrabold text-amber-700 mt-1 font-mono">${escapeHtml(db.availableVersion)}</div>
+                        <div class="text-xs text-slate-500 mt-1">${db.updateAvailable ? 'Migration ready' : 'Up to date'}</div>
+                    </div>
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="text-xs font-semibold text-slate-500">Pending Migrations</div>
+                        <div class="text-2xl font-extrabold text-slate-900 mt-1">${db.pendingScripts.length}</div>
+                        <div class="text-xs text-slate-500 mt-1">Queued SQL scripts</div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-5 w-full">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 mb-2">Pending Migration Scripts</h2>
+                        <div class="space-y-2">
+                            ${db.pendingScripts.length
+                                ? db.pendingScripts.map(sc => `<div class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs text-slate-700">${escapeHtml(sc)}</div>`).join('')
+                                : `<div class="px-3.5 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">All database migrations are applied.</div>`
+                            }
+                        </div>
+                    </div>
+
+                    <div id="db-prog-box" class="hidden space-y-2">
+                        <div class="flex justify-between text-xs font-semibold text-slate-700">
+                            <span id="db-prog-label">Running migration...</span>
+                            <span id="db-prog-pct">0%</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                            <div id="db-prog-bar" class="h-full bg-amber-600 transition-all duration-300" style="width:0%"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Terminal Log Output</h3>
+                        <pre class="w-full p-4 rounded-xl bg-slate-950 text-emerald-400 font-mono text-xs overflow-x-auto leading-relaxed">${escapeHtml(db.consoleLines.join('\n'))}</pre>
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkSchemaUpdates() {
+            const db = state.databaseUpdate;
+            const nowStr = new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            db.lastChecked = nowStr;
+            db.consoleLines.push(`[INFO] Checked updates at ${nowStr} (${db.pendingScripts.length} pending)`);
+            addAuditLog('Checked database schema updates', 'Database Update');
+            renderActiveSection();
+            showToast(db.pendingScripts.length ? `${db.pendingScripts.length} pending migration(s) ready` : 'Database is up to date', 'info');
+        }
+
+        function executeSchemaMigrations() {
+            const db = state.databaseUpdate;
+            if (!db.pendingScripts.length) {
+                showToast('No pending migrations to run', 'info');
+                return;
+            }
+            if (runningIntervalId) {
+                clearInterval(runningIntervalId);
+                runningIntervalId = null;
+            }
+
+            recordUndoSnapshot();
+            const btn = document.getElementById('db-run-btn');
+            const box = document.getElementById('db-prog-box');
+            const label = document.getElementById('db-prog-label');
+            const pctEl = document.getElementById('db-prog-pct');
+            const bar = document.getElementById('db-prog-bar');
+            if (btn) btn.disabled = true;
+            if (box) box.classList.remove('hidden');
+
+            const list = [...db.pendingScripts];
+            let idx = 0;
+
+            runningIntervalId = setInterval(() => {
+                if (idx >= list.length) {
+                    clearInterval(runningIntervalId);
+                    runningIntervalId = null;
+                    db.pendingScripts = [];
+                    db.installedVersion = db.availableVersion;
+                    db.updateAvailable = false;
+                    db.consoleLines.push(`[SUCCESS] Schema migrated to ${db.installedVersion}`);
+                    addAuditLog(`Migrated database to ${db.installedVersion}`, 'Database Update');
+                    renderSidebarNav();
+                    renderActiveSection();
+                    showToast(`Database migrated to ${db.installedVersion}`, 'success');
+                    return;
+                }
+                const script = list[idx];
+                const pct = Math.round(((idx + 1) / list.length) * 100);
+                if (label) label.textContent = `Applying ${script}...`;
+                if (pctEl) pctEl.textContent = `${pct}%`;
+                if (bar) bar.style.width = `${pct}%`;
+                db.consoleLines.push(`[APPLIED] ${script}`);
+                idx += 1;
+            }, 420);
+        }
+
+        // =====================================================================
+        // 10. REMOVE DEMO DATA
+        // =====================================================================
+        function renderRemoveDemoDataSection() {
+            const dd = state.demoData;
+            return `
+                ${renderSectionHeading('Remove Demo Data', 'Purge sample cutting lists, demo orders, or test board decors with typed DELETE confirmation.')}
+
+                <div class="bg-white rounded-2xl border border-rose-200 shadow-xs p-6 space-y-6 w-full">
+                    <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900">
+                        <span class="font-bold">Caution:</span> Purging selected demo modules removes sample records from the workspace. Type <span class="font-mono font-bold">DELETE</span> to unlock purge.
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 w-full">
+                        ${Object.entries(dd.datasets).map(([k, item]) => `
+                            <label class="flex items-start justify-between gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:border-slate-300">
+                                <div>
+                                    <div class="text-sm font-bold text-slate-900">${escapeHtml(item.label)}</div>
+                                    <div class="text-xs text-slate-500 mt-1">${item.records} items · ${escapeHtml(item.footprint)}</div>
+                                </div>
+                                <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleDemoDataset('${k}', this.checked)" class="mt-1 w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500">
+                            </label>
+                        `).join('')}
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center gap-3 w-full">
+                        <input type="text" id="demo-delete-word" oninput="syncDemoPurgeButton()" placeholder="Type DELETE to confirm" class="w-full sm:max-w-xs px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm uppercase focus:outline-none focus:ring-2 focus:ring-rose-500/25 focus:border-rose-600">
+                        <button type="button" id="demo-purge-btn" disabled onclick="purgeSelectedDemoData()" class="px-5 py-2.5 rounded-xl bg-rose-600 disabled:bg-slate-300 disabled:cursor-not-allowed hover:bg-rose-700 text-white text-sm font-semibold transition shrink-0">Purge Selected Data</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleDemoDataset(key, checked) {
+            if (state.demoData.datasets[key]) {
+                state.demoData.datasets[key].checked = Boolean(checked);
+            }
+        }
+
+        function syncDemoPurgeButton() {
+            const word = (document.getElementById('demo-delete-word')?.value || '').trim().toUpperCase();
+            const btn = document.getElementById('demo-purge-btn');
+            if (btn) btn.disabled = word !== 'DELETE';
+        }
+
+        function purgeSelectedDemoData() {
+            const word = (document.getElementById('demo-delete-word')?.value || '').trim().toUpperCase();
+            if (word !== 'DELETE') {
+                showToast('Type DELETE to confirm', 'warning');
+                return;
+            }
+            const purged = [];
+            recordUndoSnapshot();
+            Object.values(state.demoData.datasets).forEach(ds => {
+                if (ds.checked) {
+                    purged.push(ds.label);
+                    ds.records = 0;
+                    ds.footprint = '0 KB';
+                    ds.checked = false;
+                }
+            });
+            if (!purged.length) {
+                showToast('Select at least one demo dataset', 'warning');
+                return;
+            }
+            addAuditLog(`Purged demo data: ${purged.join(', ')}`, 'Remove Demo Data', 'Warning');
+            renderActiveSection();
+            showToast(`Purged ${purged.length} demo dataset(s)`, 'success');
+        }
+
+        // =====================================================================
+        // 11. MAINTENANCE
+        // =====================================================================
+        function renderMaintenanceSection() {
+            const m = state.maintenance;
+            return `
+                ${renderSectionHeading('Maintenance', 'Toggle maintenance mode, customise the downtime message, and preview the public notice.', `
+                    <button type="button" onclick="previewMaintenancePage()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Preview Screen</button>
+                    <button type="button" onclick="saveMaintenanceSection()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition">Save Maintenance</button>
+                `)}
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-6 w-full">
+                    <div class="flex items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                        <div>
+                            <div class="text-sm font-bold text-slate-900">Enable Maintenance Mode</div>
+                            <p class="text-xs text-slate-500 mt-0.5">Updates the top header badge and shows a downtime notice to non-admin visitors.</p>
+                        </div>
+                        <input type="checkbox" id="mnt-enabled" ${m.enabled ? 'checked' : ''} class="w-5 h-5 rounded border-slate-300 text-amber-600 focus:ring-amber-500">
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 w-full">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Downtime Headline</label>
+                            <input type="text" id="mnt-headline" value="${escapeHtml(m.headline)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Estimated Return Time</label>
+                            <input type="datetime-local" id="mnt-return" value="${escapeHtml(m.estimatedReturn)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Downtime Message</label>
+                        <textarea id="mnt-message" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/25 focus:border-amber-600">${escapeHtml(m.message)}</textarea>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+                        <div>
+                            <div class="text-sm font-semibold text-slate-900">Allow Admin Bypass</div>
+                            <div class="text-xs text-slate-500">Keep admin panel accessible for signed-in staff during maintenance.</div>
+                        </div>
+                        <input type="checkbox" id="mnt-bypass" ${m.allowAdminBypass ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-amber-600">
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveMaintenanceSection() {
+            recordUndoSnapshot();
+            const m = state.maintenance;
+            m.enabled = Boolean(document.getElementById('mnt-enabled')?.checked);
+            m.headline = (document.getElementById('mnt-headline')?.value || '').trim() || 'Scheduled Maintenance';
+            m.estimatedReturn = document.getElementById('mnt-return')?.value || m.estimatedReturn;
+            m.message = (document.getElementById('mnt-message')?.value || '').trim();
+            m.allowAdminBypass = Boolean(document.getElementById('mnt-bypass')?.checked);
+
+            addAuditLog(`Set Maintenance Mode to ${m.enabled ? 'ON' : 'OFF'}`, 'Maintenance', m.enabled ? 'Warning' : 'Success');
+            syncShellChrome();
+            renderSidebarNav();
+            showToast(`Maintenance mode ${m.enabled ? 'enabled' : 'disabled'}`, m.enabled ? 'warning' : 'success');
+        }
+
+        function previewMaintenancePage() {
+            const headline = document.getElementById('mnt-headline')?.value ?? state.maintenance.headline;
+            const message = document.getElementById('mnt-message')?.value ?? state.maintenance.message;
+            const eta = document.getElementById('mnt-return')?.value ?? state.maintenance.estimatedReturn;
+
+            openPreviewModal(
+                'Public Maintenance Screen Preview',
+                `
+                    <div class="p-8 rounded-2xl bg-slate-900 text-white text-center space-y-4">
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-semibold">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span> Maintenance Mode
+                        </span>
+                        <h3 class="text-2xl font-bold">${escapeHtml(headline)}</h3>
+                        <p class="text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">${escapeHtml(message)}</p>
+                        <div class="text-xs font-mono text-slate-400 pt-1">Estimated Return: ${escapeHtml(eta.replace('T', ' '))}</div>
+                    </div>
+                `
+            );
+        }
+
+        // =====================================================================
+        // 12. BACKUP
+        // =====================================================================
+        function renderBackupSection() {
+            const b = state.backup;
+            return `
+                ${renderSectionHeading('Backup', 'Schedule automated backups, generate manual snapshots, and download, restore, or delete archives.', `
+                    <button type="button" onclick="saveBackupScheduleSection()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Save Schedule</button>
+                    <button type="button" id="bkp-create-btn" onclick="triggerManualSnapshot()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition">Create Backup</button>
+                `)}
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-5 w-full">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 w-full">
+                        <div class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-slate-50/70">
+                            <span class="text-sm font-semibold text-slate-800">Auto Backups</span>
+                            <input type="checkbox" id="bkp-auto" ${b.autoEnabled ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-amber-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Schedule</label>
+                            <select id="bkp-sched" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                                <option value="hourly" ${b.schedule === 'hourly' ? 'selected' : ''}>Hourly</option>
+                                <option value="daily" ${b.schedule === 'daily' ? 'selected' : ''}>Daily</option>
+                                <option value="weekly" ${b.schedule === 'weekly' ? 'selected' : ''}>Weekly</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Retention (Days)</label>
+                            <input type="number" id="bkp-ret" min="1" max="365" value="${escapeHtml(b.retentionDays)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Vault Destination</label>
+                            <input type="text" id="bkp-dest" value="${escapeHtml(b.destination)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                    </div>
+
+                    <div id="bkp-prog-box" class="hidden space-y-2">
+                        <div class="flex justify-between text-xs font-semibold text-slate-700">
+                            <span id="bkp-prog-label">Creating encrypted snapshot...</span>
+                            <span id="bkp-prog-pct">0%</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                            <div id="bkp-prog-bar" class="h-full bg-amber-600 transition-all duration-300" style="width:0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto w-full pt-2">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="px-4 py-3 whitespace-nowrap">Archive</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Type</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Size</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Created</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Status</th>
+                                    <th class="px-4 py-3 text-right whitespace-nowrap">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                                ${b.snapshots.length
+                                    ? b.snapshots.map(sn => `
+                                        <tr class="hover:bg-slate-50/90 transition">
+                                            <td class="px-4 py-3 font-mono text-xs font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(sn.fileName)}</td>
+                                            <td class="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">${escapeHtml(sn.category)}</td>
+                                            <td class="px-4 py-3 text-xs font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(sn.size)}</td>
+                                            <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">${escapeHtml(sn.created)}</td>
+                                            <td class="px-4 py-3 whitespace-nowrap">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(sn.state)}</span>
+                                            </td>
+                                            <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
+                                                <button type="button" onclick="downloadSnapshot('${escapeHtml(sn.id)}')" class="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-700">Download</button>
+                                                <button type="button" onclick="confirmRestoreSnapshot('${escapeHtml(sn.id)}')" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-900">Restore</button>
+                                                <button type="button" onclick="confirmDeleteSnapshot('${escapeHtml(sn.id)}')" class="px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700">Delete</button>
+                                            </td>
+                                        </tr>
+                                    `).join('')
+                                    : `<tr><td colspan="6" class="px-6 py-8 text-center text-sm text-slate-500">No backup archives stored.</td></tr>`
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveBackupScheduleSection() {
+            recordUndoSnapshot();
+            const b = state.backup;
+            b.autoEnabled = Boolean(document.getElementById('bkp-auto')?.checked);
+            b.schedule = document.getElementById('bkp-sched')?.value || 'daily';
+            b.retentionDays = Math.max(1, parseInt(document.getElementById('bkp-ret')?.value, 10) || 30);
+            b.destination = (document.getElementById('bkp-dest')?.value || b.destination).trim();
+
+            addAuditLog(`Saved backup schedule (${b.schedule}, ${b.retentionDays}d)`, 'Backup');
+            showToast('Backup schedule saved', 'success');
+        }
+
+        function triggerManualSnapshot() {
+            if (runningIntervalId) {
+                clearInterval(runningIntervalId);
+                runningIntervalId = null;
+            }
+            recordUndoSnapshot();
+            const btn = document.getElementById('bkp-create-btn');
+            const box = document.getElementById('bkp-prog-box');
+            const label = document.getElementById('bkp-prog-label');
+            const pctEl = document.getElementById('bkp-prog-pct');
+            const bar = document.getElementById('bkp-prog-bar');
+            if (btn) btn.disabled = true;
+            if (box) box.classList.remove('hidden');
+
+            let p = 0;
+            runningIntervalId = setInterval(() => {
+                p += 25;
+                if (label) label.textContent = p < 100 ? 'Packaging cutlist DB & assets...' : 'Snapshot verified!';
+                if (pctEl) pctEl.textContent = `${Math.min(p, 100)}%`;
+                if (bar) bar.style.width = `${Math.min(p, 100)}%`;
+
+                if (p >= 100) {
+                    clearInterval(runningIntervalId);
+                    runningIntervalId = null;
+                    const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+                    const num = Math.floor(10 + Math.random() * 89);
+                    const file = `midlands_cut_manual_${stamp}_${num}.tar.gz.enc`;
+                    state.backup.snapshots.unshift({
+                        id: `SNP-${stamp}-${num}`,
+                        fileName: file,
+                        category: 'Manual Snapshot',
+                        size: '321 MB',
+                        created: 'Just now',
+                        state: 'Verified'
+                    });
+                    addAuditLog(`Created manual backup ${file}`, 'Backup');
+                    renderActiveSection();
+                    showToast(`Created backup ${file}`, 'success');
+                }
+            }, 300);
+        }
+
+        function downloadSnapshot(id) {
+            const snap = state.backup.snapshots.find(s => s.id === id);
+            if (!snap) return;
+            addAuditLog(`Downloaded snapshot ${snap.fileName}`, 'Backup');
+            showToast(`Downloading ${snap.fileName}`, 'info');
+        }
+
+        function confirmRestoreSnapshot(id) {
+            const snap = state.backup.snapshots.find(s => s.id === id);
+            if (!snap) return;
+            openConfirmModal({
+                title: 'Restore Backup Snapshot?',
+                message: `Restore system state from "${snap.fileName}" (${snap.created})?`,
+                confirmText: 'Restore Backup',
+                isDanger: true,
+                onConfirm: () => {
+                    recordUndoSnapshot();
+                    addAuditLog(`Restored backup ${snap.fileName}`, 'Backup', 'Warning');
+                    showToast(`Restored from ${snap.fileName}`, 'success');
+                }
+            });
+        }
+
+        function confirmDeleteSnapshot(id) {
+            const snap = state.backup.snapshots.find(s => s.id === id);
+            if (!snap) return;
+            openConfirmModal({
+                title: 'Delete Backup Archive?',
+                message: `Permanently remove "${snap.fileName}"?`,
+                confirmText: 'Delete Archive',
+                isDanger: true,
+                onConfirm: () => {
+                    recordUndoSnapshot();
+                    state.backup.snapshots = state.backup.snapshots.filter(s => s.id !== id);
+                    addAuditLog(`Deleted snapshot ${snap.fileName}`, 'Backup', 'Warning');
+                    renderActiveSection();
+                    showToast(`Deleted ${snap.fileName}`, 'warning');
+                }
+            });
+        }
+
+        // =====================================================================
+        // 13. OPTIMIZATION
+        // =====================================================================
+        function renderOptimizationSection() {
+            const o = state.optimization;
+            const controls = [
+                { key: 'pageCache', label: 'Full-Page Cache', desc: 'Cache rendered trade & quote pages' },
+                { key: 'minifyAssets', label: 'Minify CSS & JS', desc: 'Compress stylesheet & script bundles' },
+                { key: 'deferScripts', label: 'Defer Non-Critical JS', desc: 'Delay secondary scripts until after paint' },
+                { key: 'optimizeImages', label: 'Image & Decor Lazy Load', desc: 'Lazy-load board swatches & door photos' },
+                { key: 'cdnEdge', label: 'CDN Edge Caching', desc: 'Serve static assets from nearest UK/EU edge' },
+                { key: 'compression', label: 'Brotli / Gzip Encoding', desc: 'Reduce response transfer size' },
+                { key: 'queryCache', label: 'DB Query Cache', desc: 'Cache repeated pricing & board queries' }
+            ];
+
+            return `
+                ${renderSectionHeading('Optimization', 'Monitor Core Web Vitals, run single cache/DB actions, and trigger a full Speed Boost.', `
+                    <button type="button" onclick="flushOptimizationCaches()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Flush Caches</button>
+                    <button type="button" onclick="cleanExpiredTransients()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition">Clean Transients</button>
+                    <button type="button" onclick="runFullSpeedBoostSequence()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold shadow-xs transition">Run Full Speed Boost</button>
+                `)}
+
+                <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 w-full">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="text-xs font-semibold text-slate-500">Performance Score</div>
+                        <div class="text-2xl font-extrabold text-emerald-600 mt-1">${escapeHtml(o.score)}/100</div>
+                        <div class="text-[11px] text-slate-400 mt-0.5">Last boost: ${escapeHtml(o.lastRun)}</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="text-xs font-semibold text-slate-500">LCP</div>
+                        <div class="text-2xl font-bold text-slate-900 mt-1">${escapeHtml(o.lcp)}</div>
+                        <div class="text-[11px] text-emerald-600 mt-0.5">Largest Contentful Paint</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="text-xs font-semibold text-slate-500">INP</div>
+                        <div class="text-2xl font-bold text-slate-900 mt-1">${escapeHtml(o.inp)}</div>
+                        <div class="text-[11px] text-emerald-600 mt-0.5">Interaction to Next Paint</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="text-xs font-semibold text-slate-500">CLS</div>
+                        <div class="text-2xl font-bold text-slate-900 mt-1">${escapeHtml(o.cls)}</div>
+                        <div class="text-[11px] text-emerald-600 mt-0.5">Cumulative Layout Shift</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs col-span-2 lg:col-span-1">
+                        <div class="text-xs font-semibold text-slate-500">TTFB</div>
+                        <div class="text-2xl font-bold text-slate-900 mt-1">${escapeHtml(o.ttfb)}</div>
+                        <div class="text-[11px] text-emerald-600 mt-0.5">Time to First Byte</div>
+                    </div>
+                </div>
+
+                <div id="opt-boost-box" class="hidden bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-2 w-full">
+                    <div class="flex justify-between text-xs font-semibold text-slate-700">
+                        <span id="opt-boost-label">Running speed boost...</span>
+                        <span id="opt-boost-pct">0%</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div id="opt-boost-bar" class="h-full bg-amber-600 transition-all duration-300" style="width:0%"></div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-6 space-y-5 w-full">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Cache, Asset &amp; Delivery Controls</h2>
+                            <p class="text-xs text-slate-500">Autoload options: <span class="font-semibold text-slate-700">${escapeHtml(o.autoloadKb)} KB</span> · Expired transients: <span class="font-semibold text-slate-700">${escapeHtml(o.expiredTransients)}</span></p>
+                        </div>
+                        <button type="button" onclick="saveOptimizationControls()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition self-start sm:self-auto">Save Controls</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 w-full">
+                        ${controls.map(item => `
+                            <div class="flex items-center justify-between gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+                                <div class="min-w-0">
+                                    <div class="text-sm font-bold text-slate-900">${escapeHtml(item.label)}</div>
+                                    <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.desc)}</div>
+                                </div>
+                                <input type="checkbox" id="opt-c-${item.key}" ${o[item.key] ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500 shrink-0">
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveOptimizationControls() {
+            recordUndoSnapshot();
+            const o = state.optimization;
+            ['pageCache', 'minifyAssets', 'deferScripts', 'optimizeImages', 'cdnEdge', 'compression', 'queryCache'].forEach(k => {
+                const el = document.getElementById(`opt-c-${k}`);
+                if (el) o[k] = el.checked;
+            });
+            addAuditLog('Saved Optimization cache & asset controls', 'Optimization');
+            showToast('Optimization controls saved', 'success');
+        }
+
+        function flushOptimizationCaches() {
+            recordUndoSnapshot();
+            state.optimization.ttfb = '106ms';
+            addAuditLog('Flushed page, query & CDN edge caches', 'Optimization');
+            syncShellChrome();
+            renderActiveSection();
+            showToast('Caches flushed successfully', 'success');
+        }
+
+        function cleanExpiredTransients() {
+            recordUndoSnapshot();
+            state.optimization.expiredTransients = 0;
+            state.optimization.autoloadKb = Math.max(88, state.optimization.autoloadKb - 14);
+            addAuditLog('Cleaned expired database transients', 'Optimization');
+            renderActiveSection();
+            showToast('Expired transients removed', 'success');
+        }
+
+        function runFullSpeedBoostSequence() {
+            if (runningIntervalId) {
+                clearInterval(runningIntervalId);
+                runningIntervalId = null;
+            }
+            recordUndoSnapshot();
+
+            const box = document.getElementById('opt-boost-box');
+            const label = document.getElementById('opt-boost-label');
+            const pctEl = document.getElementById('opt-boost-pct');
+            const bar = document.getElementById('opt-boost-bar');
+            if (box) box.classList.remove('hidden');
+
+            const stages = [
+                { pct: 30, text: 'Minifying bundles & preloading board swatch assets...' },
+                { pct: 65, text: 'Priming page & query cache across UK edge nodes...' },
+                { pct: 100, text: 'Full speed boost complete!' }
+            ];
+            let i = 0;
+
+            runningIntervalId = setInterval(() => {
+                const st = stages[i];
+                if (!st) {
+                    clearInterval(runningIntervalId);
+                    runningIntervalId = null;
+                    return;
+                }
+                if (label) label.textContent = st.text;
+                if (pctEl) pctEl.textContent = `${st.pct}%`;
+                if (bar) bar.style.width = `${st.pct}%`;
+
+                i += 1;
+                if (i >= stages.length) {
+                    clearInterval(runningIntervalId);
+                    runningIntervalId = null;
+                    const o = state.optimization;
+                    o.score = 99;
+                    o.lcp = '0.8s';
+                    o.inp = '31ms';
+                    o.cls = '0.00';
+                    o.ttfb = '89ms';
+                    o.autoloadKb = 92;
+                    o.expiredTransients = 0;
+                    o.lastRun = 'Just now';
+
+                    addAuditLog('Executed Full Speed Boost (Score: 99/100)', 'Optimization');
+                    syncShellChrome();
+                    renderSidebarNav();
+                    renderActiveSection();
+                    showToast('Full Speed Boost complete! Score: 99/100', 'success');
+                }
+            }, 340);
+        }
+
+        // =====================================================================
+        // MAIN DISPATCHER WITH ERROR GUARD & INITIALISATION
+        // =====================================================================
+        function renderActiveSection() {
+            const mainEl = document.getElementById('workspace-main');
+            if (!mainEl) return;
+
+            try {
+                let markup = '';
+                switch (activeSection) {
+                    case 'general':
+                        markup = renderGeneralSection();
+                        break;
+                    case 'company_info':
+                        markup = renderCompanyInfoSection();
+                        break;
+                    case 'activity_logs':
+                        markup = renderActivityLogsSection();
+                        break;
+                    case 'notifications':
+                        markup = renderNotificationsSection();
+                        break;
+                    case 'email_templates':
+                        markup = renderEmailTemplatesSection();
+                        break;
+                    case 'google_login':
+                        markup = renderGoogleLoginSection();
+                        break;
+                    case 'payment_gateways':
+                        markup = renderPaymentGatewaysSection();
+                        break;
+                    case 'security':
+                        markup = renderSecuritySection();
+                        break;
+                    case 'database_update':
+                        markup = renderDatabaseUpdateSection();
+                        break;
+                    case 'remove_demo_data':
+                        markup = renderRemoveDemoDataSection();
+                        break;
+                    case 'maintenance':
+                        markup = renderMaintenanceSection();
+                        break;
+                    case 'backup':
+                        markup = renderBackupSection();
+                        break;
+                    case 'optimization':
+                        markup = renderOptimizationSection();
+                        break;
+                    default:
+                        markup = renderGeneralSection();
+                }
+
+                mainEl.innerHTML = markup;
+
+                if (activeSection === 'activity_logs') {
+                    renderAuditLogsRows();
+                } else if (activeSection === 'remove_demo_data') {
+                    syncDemoPurgeButton();
+                }
+            } catch (err) {
+                console.error('Section render error:', activeSection, err);
+                mainEl.innerHTML = `
+                    <div class="p-6 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 space-y-2 w-full">
+                        <div class="text-sm font-bold">Section Render Guard Triggered</div>
+                        <p class="text-xs font-mono">${escapeHtml(err && err.message ? err.message : String(err))}</p>
+                        <button type="button" onclick="selectSection('general')" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Back to General Settings</button>
+                    </div>
+                `;
+            }
+        }
+
+        document.addEventListener('keydown', evt => {
+            if (evt.key === 'Escape') {
+                closeConfirmModal();
+                closePreviewModal();
+                closeMobileDrawer();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1024) {
+                const backdrop = document.getElementById('mobile-drawer-backdrop');
+                const drawer = document.getElementById('sidebar-drawer');
+                if (backdrop) backdrop.classList.add('hidden');
+                if (drawer) drawer.classList.remove('-translate-x-full');
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateUndoButton();
+            syncShellChrome();
+            renderSidebarNav();
+            renderActiveSection();
+        });
+    </script>
+</body>
+</html>

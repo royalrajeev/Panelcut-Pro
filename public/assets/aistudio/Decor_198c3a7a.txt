@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Egger Decorative Collection 26+ V1-1-3</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F4F7FB;
+      color: #0F172A;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .shadow-card {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+    }
+    .shadow-elevated {
+      box-shadow: 0 20px 35px -8px rgba(15, 23, 42, 0.14), 0 8px 14px -6px rgba(15, 23, 42, 0.06);
+    }
+    .swatch-wood {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.06) 0px,
+        rgba(255, 255, 255, 0.06) 2px,
+        rgba(0, 0, 0, 0.07) 2px,
+        rgba(0, 0, 0, 0.07) 5px
+      );
+    }
+    .swatch-stone {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 0),
+        radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 0);
+      background-size: 10px 10px;
+      background-position: 0 0, 5px 5px;
+    }
+    .swatch-gloss {
+      background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 55%);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-600 selection:text-white overflow-x-hidden">
+
+  <!-- TOP HEADER BAR (FULL WIDTH) -->
+  <header class="w-full px-3 sm:px-5 pt-3 sm:pt-4">
+    <div class="w-full bg-white border border-[#E2E8F0] rounded-[16px] shadow-card px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+      <div class="min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <h1 id="mainCatalogTitle" class="text-[15.5px] sm:text-[17px] font-bold text-[#0F172A] tracking-[-0.015em] truncate">
+            Egger Decorative Collection 26+ V1-1-3
+          </h1>
+          <!-- Compact Mobile Undo / Redo -->
+          <div class="flex sm:hidden items-center gap-1 shrink-0">
+            <button
+              id="undoBtnMobile"
+              type="button"
+              disabled
+              title="Undo (Ctrl+Z)"
+              class="p-2 rounded-full border border-[#CBD5E1] bg-white text-[#0F172A] disabled:opacity-40 cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+              </svg>
+            </button>
+            <button
+              id="redoBtnMobile"
+              type="button"
+              disabled
+              title="Redo (Ctrl+Y)"
+              class="p-2 rounded-full border border-[#CBD5E1] bg-white text-[#0F172A] disabled:opacity-40 cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l6-6m0 0l-6-6m6 6H9a6 6 0 000 12h3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <p class="text-[11px] sm:text-[12px] text-[#64748B] mt-0.5 leading-relaxed">
+          Complete dataset loaded (<span id="loadedRecordCount" class="font-semibold text-[#334155]">375</span> records) with
+          <span class="font-bold text-[#0F172A]">EDGE THICKNESS</span> (0.8mm, 1mm, 2mm). Symbols:
+          <span class="font-mono text-[#0F172A]">●</span> Standard/Stock,
+          <span class="font-mono text-[#0F172A]">○</span> Special/Lead-time.
+        </p>
+      </div>
+
+      <!-- Right Action Controls -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
+        <!-- Desktop Undo / Redo Pill Pair -->
+        <div class="hidden sm:inline-flex items-center rounded-full border border-[#CBD5E1] bg-white overflow-hidden shadow-2xs">
+          <button
+            id="undoBtn"
+            type="button"
+            disabled
+            title="Undo last change (Ctrl+Z)"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+            </svg>
+            <span>Undo (<span id="undoCount">0</span>)</span>
+          </button>
+          <span class="w-[1px] h-4 bg-[#E2E8F0]"></span>
+          <button
+            id="redoBtn"
+            type="button"
+            disabled
+            title="Redo change (Ctrl+Y)"
+            class="inline-flex items-center gap-1 px-3 py-2 text-[12px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l6-6m0 0l-6-6m6 6H9a6 6 0 000 12h3" />
+            </svg>
+            <span id="redoCount">0</span>
+          </button>
+        </div>
+
+        <button
+          id="openImportBtn"
+          type="button"
+          class="flex-1 sm:flex-none justify-center inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-[11.5px] sm:text-[12px] font-semibold bg-[#1D4ED8] hover:bg-[#1E40AF] text-white shadow-2xs transition cursor-pointer"
+        >
+          <span>+ Import from Excel / Google Sheet</span>
+        </button>
+
+        <button
+          id="exportFilteredBtn"
+          type="button"
+          class="flex-1 sm:flex-none justify-center inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-[11.5px] sm:text-[12px] font-semibold bg-[#0B1120] hover:bg-[#1E293B] text-white shadow-2xs transition cursor-pointer"
+        >
+          <span>Export Filtered CSV (<span id="exportCountBadge">375</span>)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE (FULL WIDTH) -->
+  <main class="w-full px-3 sm:px-5 py-3.5 flex flex-col lg:flex-row items-start gap-3.5">
+
+    <!-- RESPONSIVE MANUFACTURER SIDEBAR -->
+    <aside class="w-full lg:w-[220px] xl:w-[235px] shrink-0 bg-white border border-[#E2E8F0] rounded-[16px] shadow-card p-3">
+      <div class="relative mb-2.5 hidden lg:block">
+        <svg class="w-3.5 h-3.5 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+        </svg>
+        <input
+          id="sidebarSearchInput"
+          type="text"
+          placeholder="Find a section..."
+          class="w-full h-[34px] pl-8 pr-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] text-[12px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:bg-white focus:border-[#2563EB] transition"
+        />
+      </div>
+
+      <nav id="sidebarNavList" aria-label="Manufacturer Collections" class="flex lg:flex-col gap-1.5 lg:gap-1 overflow-x-auto no-scrollbar">
+        <!-- Rendered dynamically -->
+      </nav>
+    </aside>
+
+    <!-- RIGHT WORKSPACE COLUMN -->
+    <div class="flex-1 min-w-0 w-full space-y-3.5">
+
+      <!-- FILTER TOOLBAR CARD -->
+      <section class="w-full bg-white border border-[#E2E8F0] rounded-[16px] shadow-card px-3.5 sm:px-5 py-3.5 flex flex-col xl:flex-row xl:items-end justify-between gap-3.5">
+        <div class="w-full xl:w-[320px] 2xl:w-[380px] shrink-0">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="globalSearchInput" class="block text-[11px] font-bold text-[#334155]">
+              Search Code or Decor Name
+            </label>
+            <button
+              id="toggleMobileFiltersBtn"
+              type="button"
+              class="md:hidden inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#1D4ED8] bg-[#EFF6FF] px-2.5 py-0.5 rounded-full border border-[#DBEAFE] cursor-pointer"
+            >
+              <span>Filters</span>
+              <span id="activeFilterCountBadge" class="hidden px-1.5 py-0.2 rounded-full bg-[#2563EB] text-white text-[10px]">0</span>
+            </button>
+          </div>
+          <div class="relative">
+            <input
+              id="globalSearchInput"
+              type="text"
+              placeholder="e.g. H1180, Halifax, U999, Marble..."
+              class="w-full h-[36px] px-3 pr-8 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] text-[12.5px] sm:text-[12px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:bg-white focus:border-[#2563EB] transition"
+            />
+            <button
+              id="clearSearchBtn"
+              type="button"
+              title="Clear search"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#0F172A] text-xs font-bold p-1 cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Pill Groups -->
+        <div id="filterPillsContainer" class="hidden md:flex flex-wrap items-center gap-x-4 gap-y-2.5 pt-2 md:pt-0 border-t md:border-t-0 border-[#F1F5F9]">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#64748B] mr-0.5">EDGE:</span>
+            <button type="button" data-edge="0.8mm" class="edge-filter-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#EFF6FF] text-[#1D4ED8] border border-[#DBEAFE] hover:bg-[#DBEAFE]/70 transition cursor-pointer">0.8mm</button>
+            <button type="button" data-edge="1mm" class="edge-filter-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#EFF6FF] text-[#1D4ED8] border border-[#DBEAFE] hover:bg-[#DBEAFE]/70 transition cursor-pointer">1mm</button>
+            <button type="button" data-edge="2mm" class="edge-filter-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#EFF6FF] text-[#1D4ED8] border border-[#DBEAFE] hover:bg-[#DBEAFE]/70 transition cursor-pointer">2mm</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-semibold text-[#64748B] mr-0.5">Category:</span>
+            <button type="button" data-cat="ALL" class="cat-filter-pill px-3 py-1 rounded-full text-[11.5px] font-semibold bg-[#0F172A] text-white transition cursor-pointer">ALL</button>
+            <button type="button" data-cat="Woodgrain" class="cat-filter-pill px-3 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer">Woodgrain</button>
+            <button type="button" data-cat="Solid Uni" class="cat-filter-pill px-3 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer">Solid Uni</button>
+            <button type="button" data-cat="PerfectSense" class="cat-filter-pill px-3 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer">PerfectSense</button>
+            <button type="button" data-cat="Material" class="cat-filter-pill px-3 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer">Material</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-semibold text-[#64748B] mr-0.5">Board:</span>
+            <button type="button" data-board="ALL" class="board-filter-pill px-3 py-1 rounded-full text-[11.5px] font-semibold bg-[#2563EB] text-white transition cursor-pointer">ALL</button>
+            <button type="button" data-board="8mm" class="board-filter-pill px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer">8mm</button>
+            <button type="button" data-board="18mm" class="board-filter-pill px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer">18mm</button>
+            <button type="button" data-board="25mm" class="board-filter-pill px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer">25mm</button>
+            <button type="button" data-board="36mm" class="board-filter-pill px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer">36mm</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- BULK SELECTION ACTION BAR -->
+      <div id="bulkActionBar" class="hidden bg-[#0F172A] text-white rounded-[14px] px-3.5 sm:px-4 py-2.5 flex-wrap items-center justify-between gap-2.5 shadow-card">
+        <div class="flex items-center gap-2.5 text-[12.5px]">
+          <span class="px-2 py-0.5 rounded-full bg-[#2563EB] font-mono text-[11px] font-bold" id="selectedCountText">0 selected</span>
+          <span class="text-slate-300 hidden sm:inline">Bulk actions:</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button type="button" data-bulk-edge="0.8mm" class="bulk-edge-btn px-2.5 py-1 rounded-[7px] bg-white/10 hover:bg-white/20 text-[11px] font-semibold transition cursor-pointer">Toggle 0.8mm</button>
+          <button type="button" data-bulk-edge="1mm" class="bulk-edge-btn px-2.5 py-1 rounded-[7px] bg-white/10 hover:bg-white/20 text-[11px] font-semibold transition cursor-pointer">Toggle 1mm</button>
+          <button type="button" data-bulk-edge="2mm" class="bulk-edge-btn px-2.5 py-1 rounded-[7px] bg-white/10 hover:bg-white/20 text-[11px] font-semibold transition cursor-pointer">Toggle 2mm</button>
+          <button id="exportSelectedBtn" type="button" class="px-3 py-1 rounded-[7px] bg-[#2563EB] hover:bg-[#1D4ED8] text-[11px] font-semibold transition cursor-pointer">Export CSV</button>
+          <button id="clearSelectionBtn" type="button" class="px-2.5 py-1 rounded-[7px] text-slate-300 hover:text-white text-[11px] font-medium cursor-pointer">Clear</button>
+        </div>
+      </div>
+
+      <!-- CATALOG GROUP CARDS CONTAINER -->
+      <div id="catalogGroupsContainer" class="space-y-3.5">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- EMPTY FILTER STATE -->
+      <div id="emptyStateCard" class="hidden bg-white border border-[#E2E8F0] rounded-[16px] shadow-card p-8 sm:p-10 text-center">
+        <div class="w-11 h-11 rounded-full bg-[#F1F5F9] text-[#64748B] mx-auto flex items-center justify-center mb-3">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+        </div>
+        <h3 class="text-[14px] font-bold text-[#0F172A]">No matching decors found</h3>
+        <p class="text-[12px] text-[#64748B] mt-1">Try adjusting your search query, edge thickness filter, or board thickness selection.</p>
+        <button id="resetFiltersBtn" type="button" class="mt-4 px-4 py-2 rounded-full bg-[#0F172A] text-white text-[12px] font-semibold hover:bg-[#1E293B] transition cursor-pointer">
+          Reset All Filters
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- EDIT BOARD MATERIAL & SWATCH MODAL -->
+  <div id="editModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/45 backdrop-blur-[2px] p-0 sm:p-4 overflow-y-auto">
+    <div class="bg-white border border-[#E2E8F0] rounded-t-[20px] sm:rounded-[18px] shadow-elevated w-full max-w-[600px] overflow-hidden my-0 sm:my-auto">
+      <div class="px-4 sm:px-6 pt-4 sm:pt-5 pb-3.5 sm:pb-4 border-b border-[#E2E8F0] flex items-start justify-between gap-4 bg-white">
+        <div class="min-w-0">
+          <div class="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.07em] text-[#1D4ED8]">
+            EDIT BOARD MATERIAL &amp; SWATCH
+          </div>
+          <h2 id="editModalHeading" class="text-[18px] sm:text-[20px] font-bold text-[#0F172A] tracking-[-0.015em] mt-0.5 truncate">
+            Edit U104 ST9
+          </h2>
+        </div>
+        <button
+          id="closeEditModalBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[12.5px] font-semibold text-[#0F172A] transition cursor-pointer shrink-0"
+        >
+          <span>Close</span>
+          <svg class="w-3.5 h-3.5 text-[#475569]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="editDecorForm" class="p-4 sm:p-6 space-y-4 max-h-[84vh] overflow-y-auto">
+        <input type="hidden" id="editDecorId" />
+
+        <!-- Decor Swatch Image Card -->
+        <div id="swatchDropzone" class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[14px] p-3.5 sm:p-4 transition">
+          <div class="flex items-center justify-between mb-2.5 sm:mb-3 gap-2">
+            <label class="text-[12.5px] sm:text-[13px] font-bold text-[#0F172A]">
+              Decor Swatch Image (Upload or Image URL)
+            </label>
+            <button
+              id="removeSwatchImageBtn"
+              type="button"
+              class="hidden text-[11.5px] font-semibold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer shrink-0"
+            >
+              Remove Image
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-start gap-3.5">
+            <div
+              id="editModalSwatchThumb"
+              class="w-[68px] h-[68px] sm:w-[72px] sm:h-[72px] shrink-0 rounded-[12px] border border-[#CBD5E1] bg-white shadow-2xs flex items-center justify-center font-mono text-[11px] font-bold text-[#0F172A] overflow-hidden select-none"
+            >
+              U104
+            </div>
+
+            <div class="w-full flex-1 min-w-0 space-y-2.5">
+              <input
+                id="editSwatchImageUrl"
+                type="text"
+                placeholder="https://example.com/egger-swatch.jpg"
+                class="w-full h-[38px] px-3.5 bg-white border border-[#CBD5E1] rounded-[10px] text-[13px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10 transition"
+              />
+
+              <div class="flex flex-wrap items-center gap-2">
+                <input
+                  id="editSwatchFileInput"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  class="hidden"
+                />
+                <button
+                  id="triggerSwatchUploadBtn"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[9px] bg-[#1E293B] hover:bg-[#0F172A] text-white text-[12.5px] font-semibold shadow-2xs transition cursor-pointer"
+                >
+                  Upload Image File
+                </button>
+
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[9px] bg-white border border-[#E2E8F0]">
+                  <input
+                    id="editSwatchColor"
+                    type="color"
+                    title="Base swatch tone"
+                    class="w-5 h-5 p-0 border-0 bg-transparent cursor-pointer"
+                  />
+                  <span id="editSwatchHexLabel" class="font-mono text-[11px] font-medium text-[#475569]">#F3EFE6</span>
+                </div>
+
+                <button
+                  id="toggleFullSheetBtn"
+                  type="button"
+                  class="sm:ml-auto text-[11.5px] font-semibold text-[#1D4ED8] hover:underline cursor-pointer"
+                >
+                  + Full Sheet Image
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="fullSheetUploadPanel" class="hidden mt-3 pt-3 border-t border-[#E2E8F0] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11.5px] font-semibold text-[#334155]">Full-Size Decor Board / Roomset Image</span>
+              <button
+                id="removeFullImageBtn"
+                type="button"
+                class="hidden text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
+              >
+                Remove Full Sheet
+              </button>
+            </div>
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+              <div
+                id="editModalFullThumb"
+                class="w-[64px] h-[44px] shrink-0 rounded-[8px] border border-[#CBD5E1] bg-white flex items-center justify-center text-[10px] font-mono text-[#94A3B8] overflow-hidden"
+              >
+                2800×2070
+              </div>
+              <input
+                id="editFullImageUrl"
+                type="text"
+                placeholder="Paste full board image URL or upload..."
+                class="flex-1 min-w-[140px] h-[34px] px-3 bg-white border border-[#CBD5E1] rounded-[9px] text-[12px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#2563EB]"
+              />
+              <input
+                id="editFullFileInput"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                class="hidden"
+              />
+              <button
+                id="triggerFullUploadBtn"
+                type="button"
+                class="px-3 py-1.5 rounded-[8px] border border-[#CBD5E1] bg-white hover:bg-[#F1F5F9] text-[11.5px] font-semibold text-[#0F172A] shrink-0 cursor-pointer"
+              >
+                Browse
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Decor Code & Texture -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="editDecorCode" class="block text-[12.5px] font-bold text-[#0F172A] mb-1.5">Decor Code</label>
+            <input id="editDecorCode" type="text" required class="w-full h-[38px] px-3.5 bg-white border border-[#CBD5E1] rounded-[10px] font-mono text-[13px] font-semibold text-[#0F172A] focus:outline-none focus:border-[#2563EB]" />
+          </div>
+          <div>
+            <label for="editDecorTexture" class="block text-[12.5px] font-bold text-[#0F172A] mb-1.5">Texture</label>
+            <input id="editDecorTexture" type="text" placeholder="e.g. ST9, ST37, PM" class="w-full h-[38px] px-3.5 bg-white border border-[#CBD5E1] rounded-[10px] font-mono text-[13px] font-semibold text-[#0F172A] focus:outline-none focus:border-[#2563EB]" />
+          </div>
+        </div>
+
+        <!-- Decor Name -->
+        <div>
+          <label for="editDecorName" class="block text-[12.5px] font-bold text-[#0F172A] mb-1.5">Decor Name</label>
+          <input id="editDecorName" type="text" required class="w-full h-[38px] px-3.5 bg-white border border-[#CBD5E1] rounded-[10px] text-[13px] font-semibold text-[#0F172A] focus:outline-none focus:border-[#2563EB]" />
+        </div>
+
+        <!-- Category -->
+        <div>
+          <label for="editCategory" class="block text-[12.5px] font-bold text-[#0F172A] mb-1.5">Category</label>
+          <select id="editCategory" class="w-full h-[38px] px-3.5 bg-white border border-[#CBD5E1] rounded-[10px] text-[13px] font-medium text-[#0F172A] focus:outline-none focus:border-[#2563EB]">
+            <option value="Solid Uni">Uni colours &amp; White tones</option>
+            <option value="Woodgrain">Woodgrains</option>
+            <option value="Material">Material &amp; Stone</option>
+            <option value="PerfectSense">PerfectSense Lacquered Boards</option>
+          </select>
+        </div>
+
+        <!-- Length & Width -->
+        <div class="grid grid-cols-2 gap-3.5">
+          <div>
+            <label for="editFormatLength" class="block text-[12.5px] font-bold text-[#0F172A] mb-1.5">Length (mm)</label>
+            <input id="editFormatLength" type="number" min="100" max="6000" required class="w-full h-[38px] px-3.5 bg-white border border-[#CBD5E1] rounded-[10px] font-mono text-[13px] text-[#0F172A] focus:outline-none focus:border-[#2563EB]" />
+          </div>
+          <div>
+            <label for="editFormatWidth" class="block text-[12.5px] font-bold text-[#0F172A] mb-1.5">Width (mm)</label>
+            <input id="editFormatWidth" type="number" min="100" max="6000" required class="w-full h-[38px] px-3.5 bg-white border border-[#CBD5E1] rounded-[10px] font-mono text-[13px] text-[#0F172A] focus:outline-none focus:border-[#2563EB]" />
+          </div>
+        </div>
+
+        <!-- 5-Column Availability Row -->
+        <div class="grid grid-cols-5 gap-2 sm:gap-2.5">
+          <div>
+            <label for="editSymMFC" class="block text-[11.5px] sm:text-[12px] font-bold text-[#0F172A] mb-1">MFC</label>
+            <select id="editSymMFC" class="w-full h-[38px] px-2 sm:px-2.5 bg-white border border-[#CBD5E1] rounded-[10px] font-mono text-[13.5px] font-bold text-[#0F172A] focus:outline-none focus:border-[#2563EB]">
+              <option value="●">●</option>
+              <option value="○">○</option>
+              <option value="-">-</option>
+            </select>
+          </div>
+          <div>
+            <label for="editSymMDF" class="block text-[11.5px] sm:text-[12px] font-bold text-[#0F172A] mb-1">MDF</label>
+            <select id="editSymMDF" class="w-full h-[38px] px-2 sm:px-2.5 bg-white border border-[#CBD5E1] rounded-[10px] font-mono text-[13.5px] font-bold text-[#0F172A] focus:outline-none focus:border-[#2563EB]">
+              <option value="●">●</option>
+              <option value="○">○</option>
+              <option value="-">-</option>
+            </select>
+          </div>
+          <div>
+            <label for="editSymLAM" class="block text-[11.5px] sm:text-[12px] font-bold text-[#0F172A] mb-1">Lam.</label>
+            <select id="editSymLAM" class="w-full h-[38px] px-2 sm:px-2.5 bg-white border border-[#CBD5E1] rounded-[10px] font-mono text-[13.5px] font-bold text-[#0F172A] focus:outline-none focus:border-[#2563EB]">
+              <option value="●">●</option>
+              <option value="○">○</option>
+              <option value="-">-</option>
+            </select>
+          </div>
+          <div>
+            <label for="editSymEDGE" class="block text-[11.5px] sm:text-[12px] font-bold text-[#0F172A] mb-1">Edge</label>
+            <select id="editSymEDGE" class="w-full h-[38px] px-2 sm:px-2.5 bg-white border border-[#CBD5E1] rounded-[10px] font-mono text-[13.5px] font-bold text-[#0F172A] focus:outline-none focus:border-[#2563EB]">
+              <option value="●">●</option>
+              <option value="○">○</option>
+              <option value="-">-</option>
+            </select>
+          </div>
+          <div>
+            <label for="editSymWT" class="block text-[11.5px] sm:text-[12px] font-bold text-[#0F172A] mb-1">Worktop</label>
+            <select id="editSymWT" class="w-full h-[38px] px-2 sm:px-2.5 bg-white border border-[#CBD5E1] rounded-[10px] font-mono text-[13.5px] font-bold text-[#0F172A] focus:outline-none focus:border-[#2563EB]">
+              <option value="●">●</option>
+              <option value="○">○</option>
+              <option value="-">-</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- EDGE THICKNESS Options -->
+        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] p-3.5">
+          <div class="text-[12.5px] font-bold text-[#0F172A] mb-2">EDGE THICKNESS Options</div>
+          <div class="flex flex-wrap items-center gap-5">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-[13px] font-mono font-bold text-[#0F172A]">
+              <input type="checkbox" name="editEdge" value="0.8mm" class="w-4 h-4 rounded border-[#CBD5E1] accent-[#2563EB]" />
+              <span>0.8mm</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-[13px] font-mono font-bold text-[#0F172A]">
+              <input type="checkbox" name="editEdge" value="1mm" class="w-4 h-4 rounded border-[#CBD5E1] accent-[#2563EB]" />
+              <span>1mm</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-[13px] font-mono font-bold text-[#0F172A]">
+              <input type="checkbox" name="editEdge" value="2mm" class="w-4 h-4 rounded border-[#CBD5E1] accent-[#2563EB]" />
+              <span>2mm</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Board Thicknesses -->
+        <div>
+          <label for="editBoardThicknessesText" class="block text-[12.5px] font-bold text-[#0F172A] mb-1.5">
+            Board Thicknesses (comma-separated mm, e.g. 8, 18, 36)
+          </label>
+          <input id="editBoardThicknessesText" type="text" placeholder="8, 18, 36" class="w-full h-[38px] px-3.5 bg-white border border-[#CBD5E1] rounded-[10px] font-mono text-[13px] text-[#0F172A] focus:outline-none focus:border-[#2563EB]" />
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="pt-4 border-t border-[#E2E8F0] flex items-center justify-between gap-2.5">
+          <button
+            id="modalUndoBtn"
+            type="button"
+            class="hidden items-center gap-1.5 px-3.5 py-2 rounded-[10px] text-[12.5px] font-semibold border border-[#CBD5E1] bg-[#F8FAFC] text-[#0F172A] hover:bg-[#F1F5F9] transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+            </svg>
+            <span>Undo</span>
+          </button>
+          <div class="flex items-center gap-2.5 ml-auto">
+            <button
+              id="cancelEditModalBtn"
+              type="button"
+              class="px-4 py-2 rounded-[10px] text-[13px] font-semibold border border-[#CBD5E1] bg-white text-[#0F172A] hover:bg-[#F8FAFC] transition cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-5 py-2 rounded-[10px] text-[13px] font-semibold bg-[#1D4ED8] hover:bg-[#1E40AF] text-white shadow-sm transition cursor-pointer"
+            >
+              Save Changes
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SWATCH & BOARD SHEET LIGHTBOX PREVIEW MODAL -->
+  <div id="previewModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-[3px] p-0 sm:p-5 overflow-y-auto">
+    <div class="bg-white border border-[#E2E8F0] rounded-t-[20px] sm:rounded-[18px] shadow-elevated w-full max-w-[780px] overflow-hidden my-0 sm:my-auto">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between gap-2 bg-[#F8FAFC]">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="previewBadge" class="px-2.5 py-0.5 rounded-full text-[10.5px] sm:text-[11px] font-bold bg-[#EFF6FF] text-[#1D4ED8] border border-[#DBEAFE] shrink-0">
+            EGGER 26+
+          </span>
+          <h3 id="previewTitle" class="text-[13.5px] sm:text-[15px] font-bold text-[#0F172A] truncate">
+            U104 ST9 — Alabaster White
+          </h3>
+        </div>
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <button
+            id="previewPrevBtn"
+            type="button"
+            title="Previous decor"
+            class="px-2.5 py-1.5 rounded-[8px] border border-[#CBD5E1] bg-white hover:bg-[#F1F5F9] text-[12px] font-semibold text-[#0F172A] transition cursor-pointer"
+          >
+            ← <span class="hidden sm:inline">Prev</span>
+          </button>
+          <button
+            id="previewNextBtn"
+            type="button"
+            title="Next decor"
+            class="px-2.5 py-1.5 rounded-[8px] border border-[#CBD5E1] bg-white hover:bg-[#F1F5F9] text-[12px] font-semibold text-[#0F172A] transition cursor-pointer"
+          >
+            <span class="hidden sm:inline">Next</span> →
+          </button>
+          <button
+            id="closePreviewModalBtn"
+            type="button"
+            class="ml-0.5 p-1.5 rounded-[8px] text-[#64748B] hover:text-[#0F172A] hover:bg-[#E2E8F0]/60 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 max-h-[85vh] overflow-y-auto">
+        <div class="md:col-span-7 bg-[#F1F5F9] p-4 sm:p-5 flex flex-col items-center justify-center relative">
+          <div
+            id="previewMainCanvas"
+            class="w-full h-[210px] sm:h-[290px] rounded-[14px] border border-black/15 shadow-md overflow-hidden relative flex items-center justify-center"
+          ></div>
+          <div class="mt-3 w-full flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div
+                id="previewSwatchInset"
+                class="w-10 h-10 sm:w-11 sm:h-11 shrink-0 rounded-[9px] border border-black/15 shadow-xs flex items-center justify-center font-mono text-[10px] font-bold overflow-hidden"
+              ></div>
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold text-[#0F172A]">Swatch Close-Up</div>
+                <div id="previewImageStatus" class="text-[11px] text-[#64748B] truncate">Generated surface swatch</div>
+              </div>
+            </div>
+            <span id="previewCounterTag" class="font-mono text-[11px] font-semibold text-[#64748B] bg-white px-2.5 py-1 rounded-full border border-[#E2E8F0] shrink-0">
+              1 / 42
+            </span>
+          </div>
+        </div>
+
+        <div class="md:col-span-5 p-4 sm:p-5 flex flex-col justify-between space-y-4 bg-white">
+          <div class="space-y-3">
+            <div>
+              <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#64748B]">Decor Code &amp; Texture</div>
+              <div id="previewCodeTex" class="font-mono text-[16px] font-bold text-[#0F172A] mt-0.5">U104 ST9</div>
+              <div id="previewDecorName" class="text-[14px] font-semibold text-[#334155]">Alabaster White</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-[#F1F5F9]">
+              <div>
+                <div class="text-[10px] font-bold uppercase text-[#64748B]">Category</div>
+                <div id="previewCategory" class="text-[12.5px] font-semibold text-[#0F172A]">Solid Uni</div>
+              </div>
+              <div>
+                <div class="text-[10px] font-bold uppercase text-[#64748B]">Format (mm)</div>
+                <div id="previewFormat" class="font-mono text-[12.5px] font-semibold text-[#0F172A]">2800×2070</div>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-[#F1F5F9]">
+              <div class="text-[10px] font-bold uppercase text-[#64748B] mb-1">Availability (MFC / MDF / Lam. / Edge / WT)</div>
+              <div id="previewAvailability" class="font-mono text-[13px] font-bold text-[#0F172A] bg-[#F8FAFC] px-3 py-1.5 rounded-[8px] border border-[#E2E8F0]">
+                ● / ○ / ● / ● / -
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-[#F1F5F9]">
+              <div class="text-[10px] font-bold uppercase text-[#64748B] mb-1.5">Edge Banding Thicknesses</div>
+              <div id="previewEdges" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div class="pt-2 border-t border-[#F1F5F9]">
+              <div class="text-[10px] font-bold uppercase text-[#64748B] mb-1">Board Thicknesses</div>
+              <div id="previewThicknesses" class="font-mono text-[12.5px] font-semibold text-[#0F172A]">8mm, 18mm, 36mm</div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[#E2E8F0]">
+            <button
+              id="previewEditActionBtn"
+              type="button"
+              class="w-full py-2.5 px-4 rounded-[10px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-[12.5px] font-semibold shadow-sm transition cursor-pointer"
+            >
+              Edit Decor &amp; Upload Images
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPORT FROM EXCEL / GOOGLE SHEET MODAL -->
+  <div id="importModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/45 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="bg-white border border-[#E2E8F0] rounded-t-[20px] sm:rounded-[16px] shadow-elevated w-full max-w-[560px] overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
+        <div>
+          <h2 class="text-[15px] font-bold text-[#0F172A]">Import Decors from Excel / Google Sheet</h2>
+          <p class="text-[11.5px] text-[#64748B] mt-0.5">Paste CSV/TSV rows or upload a spreadsheet file to append to the active collection.</p>
+        </div>
+        <button id="closeImportModalBtn" type="button" class="text-[#64748B] hover:text-[#0F172A] p-1 rounded-lg cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[12px] p-3">
+          <div class="text-[12px] text-[#334155]">
+            Upload a <span class="font-mono font-semibold">.csv</span> or <span class="font-mono font-semibold">.txt</span> sheet:
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="fillSampleImportBtn" type="button" class="px-3 py-1.5 rounded-[8px] border border-[#CBD5E1] bg-white hover:bg-[#F1F5F9] text-[11.5px] font-semibold text-[#0F172A] cursor-pointer">
+              Insert Sample Rows
+            </button>
+            <label class="px-3 py-1.5 rounded-[8px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-[11.5px] font-semibold cursor-pointer">
+              Choose CSV File
+              <input id="csvFileInput" type="file" accept=".csv,.tsv,.txt" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label for="importTextarea" class="block text-[11.5px] font-bold text-[#334155] mb-1">
+            Paste Rows (Format: Code, Decor Name, Category, Format, Edges, Thicknesses, HexColor)
+          </label>
+          <textarea
+            id="importTextarea"
+            rows="6"
+            placeholder="U705 ST9, Angora Grey, Solid Uni, 2800x2070, 0.8mm|1mm|2mm, 8mm|18mm|36mm, #C5BEB5&#10;H3349 ST19, Kaisersberg Oak, Woodgrain, 2800x2070, 0.8mm|1mm|2mm, 18mm|25mm|36mm, #9C7A58"
+            class="w-full p-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] font-mono text-[11.5px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:bg-white focus:border-[#2563EB]"
+          ></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-[#E2E8F0] flex items-center justify-end gap-2">
+          <button id="cancelImportModalBtn" type="button" class="px-4 py-2 rounded-full text-[12px] font-semibold border border-[#E2E8F0] text-[#475569] hover:bg-[#F8FAFC] cursor-pointer">
+            Cancel
+          </button>
+          <button id="processImportBtn" type="button" class="px-4 py-2 rounded-full text-[12px] font-semibold bg-[#1D4ED8] hover:bg-[#1E40AF] text-white shadow-2xs cursor-pointer">
+            Import Records
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION BANNER WITH UNDO -->
+  <div id="toastBanner" class="fixed bottom-4 left-3 right-3 sm:left-auto sm:right-5 sm:bottom-5 z-50 hidden items-center justify-between sm:justify-start gap-3 bg-[#0F172A] text-white px-4 py-2.5 rounded-full shadow-elevated text-[12.5px] font-medium">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="w-2 h-2 rounded-full bg-[#38BDF8] shrink-0"></span>
+      <span id="toastMessage" class="truncate">Action completed</span>
+    </div>
+    <button
+      id="toastUndoBtn"
+      type="button"
+      class="hidden ml-1 px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[#38BDF8] font-semibold text-[11.5px] transition cursor-pointer shrink-0"
+    >
+      Undo
+    </button>
+  </div>
+
+  <!-- MODULAR APPLICATION ENGINE -->
+  <script>
+    (function () {
+      'use strict';
+
+      const BRAND_METADATA = {
+        Egger: { title: 'Egger Decorative Collection 26+ V1-1-3', badge: 'EGGER 26+', totalDisplay: 375 },
+        Kronospan: { title: 'Kronospan Global Collection 2026', badge: 'KRONOSPAN', totalDisplay: 248 },
+        Cleaf: { title: 'Cleaf S.p.A. Textured Surfaces 26+', badge: 'CLEAF', totalDisplay: 142 },
+        Xylo: { title: 'XyloCleaf Architectural Panels', badge: 'XYLO', totalDisplay: 96 },
+        Saviola: { title: 'Gruppo Saviola Ecological Panel 26+', badge: 'SAVIOLA', totalDisplay: 164 }
+      };
+
+      const INITIAL_EGGER_RECORDS = [
+        { id: 'eg-u104', brand: 'Egger', category: 'Solid Uni', code: 'U104 ST9', swatchLabel: 'U104', name: 'Alabaster White', color: '#F3EFE6', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['8mm', '18mm', '36mm'] },
+        { id: 'eg-u115', brand: 'Egger', category: 'Solid Uni', code: 'U115 ST9', swatchLabel: 'U115', name: 'Carat Beige', color: '#D9C3AC', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '36mm'] },
+        { id: 'eg-u129', brand: 'Egger', category: 'Solid Uni', code: 'U129 ST9', swatchLabel: 'U129', name: 'Sand Yellow', color: '#E2C59B', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '36mm'] },
+        { id: 'eg-u156', brand: 'Egger', category: 'Solid Uni', code: 'U156 ST9', swatchLabel: 'U156', name: 'Sand Beige', color: '#D8C7B4', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '36mm'] },
+        { id: 'eg-u201', brand: 'Egger', category: 'Solid Uni', code: 'U201 ST9', swatchLabel: 'U201', name: 'Pebble Grey', color: '#A5A8AA', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['8mm', '18mm', '36mm'] },
+        { id: 'eg-u211', brand: 'Egger', category: 'Solid Uni', code: 'U211 ST9', swatchLabel: 'U211', name: 'Almond Beige', color: '#D4BFA8', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '36mm'] },
+        { id: 'eg-u216', brand: 'Egger', category: 'Solid Uni', code: 'U216 ST9', swatchLabel: 'U216', name: 'Camé Beige', color: '#DEC9B6', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '36mm'] },
+        { id: 'eg-u220', brand: 'Egger', category: 'Solid Uni', code: 'U220 ST9', swatchLabel: 'U220', name: 'Soft Beige', color: '#DFD2C3', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '36mm'] },
+        { id: 'eg-u222', brand: 'Egger', category: 'Solid Uni', code: 'U222 ST9', swatchLabel: 'U222', name: 'Crema Beige', color: '#E8DAC8', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['8mm', '18mm', '36mm'] },
+        { id: 'eg-u250', brand: 'Egger', category: 'Solid Uni', code: 'U250 ST9', swatchLabel: 'U250', name: 'Caramel Beige', color: '#C5A787', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '36mm'] },
+        { id: 'eg-u325', brand: 'Egger', category: 'Solid Uni', code: 'U325 ST9', swatchLabel: 'U325', name: 'Antique Rose', color: '#A3484C', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '36mm'] },
+        { id: 'eg-u335', brand: 'Egger', category: 'Solid Uni', code: 'U335 ST9', swatchLabel: 'U335', name: 'Rusty Red', color: '#9E3336', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '36mm'] },
+        { id: 'eg-u399', brand: 'Egger', category: 'Solid Uni', code: 'U399 ST9', swatchLabel: 'U399', name: 'Garnet Red', color: '#78242B', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '36mm'] },
+        { id: 'eg-u444', brand: 'Egger', category: 'Solid Uni', code: 'U444 ST9', swatchLabel: 'U444', name: 'Cassis', color: '#6E4C5E', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm'] },
+        { id: 'eg-u502', brand: 'Egger', category: 'Solid Uni', code: 'U502 ST9', swatchLabel: 'U502', name: 'Misty Blue', color: '#5A7688', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '36mm'] },
+        { id: 'eg-u504', brand: 'Egger', category: 'Solid Uni', code: 'U504 ST9', swatchLabel: 'U504', name: 'Tyrolean Blue', color: '#426B82', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '36mm'] },
+        { id: 'eg-u540', brand: 'Egger', category: 'Solid Uni', code: 'U540 ST9', swatchLabel: 'U540', name: 'Denim Blue', color: '#4B6782', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '36mm'] },
+        { id: 'eg-u565', brand: 'Egger', category: 'Solid Uni', code: 'U565 ST9', swatchLabel: 'U565', name: 'Ocean Blue', color: '#2F556C', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '36mm'] },
+        { id: 'eg-u599', brand: 'Egger', category: 'Solid Uni', code: 'U599 ST9', swatchLabel: 'U599', name: 'Indigo Blue', color: '#24364C', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['8mm', '18mm', '36mm'] },
+        { id: 'eg-u604', brand: 'Egger', category: 'Solid Uni', code: 'U604 ST9', swatchLabel: 'U604', name: 'Reed Green', color: '#7D8776', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '25mm'] },
+        { id: 'eg-u702', brand: 'Egger', category: 'Solid Uni', code: 'U702 ST9', swatchLabel: 'U702', name: 'Cashmere Grey', color: '#C8C1B8', format: '2800×2070', sym: ['●', '●', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['8mm', '18mm', '25mm', '36mm'] },
+        { id: 'eg-u708', brand: 'Egger', category: 'Solid Uni', code: 'U708 ST9', swatchLabel: 'U708', name: 'Light Grey', color: '#C6C8CA', format: '2800×2070', sym: ['●', '●', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['8mm', '18mm', '25mm', '36mm'] },
+        { id: 'eg-u732', brand: 'Egger', category: 'Solid Uni', code: 'U732 ST9', swatchLabel: 'U732', name: 'Dust Grey', color: '#7E8183', format: '2800×2070', sym: ['●', '●', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['8mm', '18mm', '25mm', '36mm'] },
+        { id: 'eg-u961', brand: 'Egger', category: 'Solid Uni', code: 'U961 ST7', swatchLabel: 'U961', name: 'Graphite Grey', color: '#454749', format: '2800×2070', sym: ['●', '●', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['8mm', '18mm', '25mm', '36mm'] },
+        { id: 'eg-u999', brand: 'Egger', category: 'Solid Uni', code: 'U999 ST7', swatchLabel: 'U999', name: 'Black', color: '#1E2022', format: '2800×2070', sym: ['●', '●', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['8mm', '18mm', '25mm', '36mm'] },
+        { id: 'eg-w1000', brand: 'Egger', category: 'Solid Uni', code: 'W1000 ST9', swatchLabel: 'W1000', name: 'Premium White', color: '#F9FAFB', format: '2800×2070', sym: ['●', '●', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['8mm', '18mm', '25mm', '36mm'] },
+
+        { id: 'eg-h1180', brand: 'Egger', category: 'Woodgrain', code: 'H1180 ST37', swatchLabel: 'H1180', name: 'Natural Halifax Oak', color: '#B48858', format: '2800×2070', sym: ['●', '●', '●', '●'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['8mm', '18mm', '25mm', '36mm'] },
+        { id: 'eg-h1181', brand: 'Egger', category: 'Woodgrain', code: 'H1181 ST37', swatchLabel: 'H1181', name: 'Tobacco Halifax Oak', color: '#7D5636', format: '2800×2070', sym: ['●', '○', '●', '●'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '25mm', '36mm'] },
+        { id: 'eg-h3303', brand: 'Egger', category: 'Woodgrain', code: 'H3303 ST10', swatchLabel: 'H3303', name: 'Natural Hamilton Oak', color: '#B98C5A', format: '2800×2070', sym: ['●', '●', '●', '●'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['8mm', '18mm', '25mm', '36mm'] },
+        { id: 'eg-h3331', brand: 'Egger', category: 'Woodgrain', code: 'H3331 ST10', swatchLabel: 'H3331', name: 'Natural Nebraska Oak', color: '#9E7854', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '36mm'] },
+        { id: 'eg-h3730', brand: 'Egger', category: 'Woodgrain', code: 'H3730 ST10', swatchLabel: 'H3730', name: 'Natural Hickory', color: '#A3774E', format: '2800×2070', sym: ['●', '○', '●', '●'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '25mm', '36mm'] },
+        { id: 'eg-h1318', brand: 'Egger', category: 'Woodgrain', code: 'H1318 ST10', swatchLabel: 'H1318', name: 'Natural Wild Oak', color: '#C29A6B', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['8mm', '18mm', '36mm'] },
+        { id: 'eg-h3700', brand: 'Egger', category: 'Woodgrain', code: 'H3700 ST10', swatchLabel: 'H3700', name: 'Natural Pacific Walnut', color: '#7A5438', format: '2800×2070', sym: ['●', '○', '●', '●'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '36mm'] },
+        { id: 'eg-h1714', brand: 'Egger', category: 'Woodgrain', code: 'H1714 ST19', swatchLabel: 'H1714', name: 'Lincoln Walnut', color: '#614330', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['1mm', '2mm'], thicknesses: ['18mm', '25mm'] },
+
+        { id: 'eg-f186', brand: 'Egger', category: 'Material', code: 'F186 ST9', swatchLabel: 'F186', name: 'Light Grey Chicago Concrete', color: '#B4B5B0', format: '2800×2070', sym: ['●', '○', '●', '●'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['8mm', '18mm', '36mm'] },
+        { id: 'eg-f187', brand: 'Egger', category: 'Material', code: 'F187 ST9', swatchLabel: 'F187', name: 'Dark Grey Chicago Concrete', color: '#696B6A', format: '2800×2070', sym: ['●', '○', '●', '●'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '36mm'] },
+        { id: 'eg-f204', brand: 'Egger', category: 'Material', code: 'F204 ST75', swatchLabel: 'F204', name: 'White Carrara Marble', color: '#ECECEB', format: '2800×2070', sym: ['●', '○', '●', '●'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['8mm', '18mm', '36mm'] },
+        { id: 'eg-f206', brand: 'Egger', category: 'Material', code: 'F206 ST9', swatchLabel: 'F206', name: 'Black Pietra Grigia Marble', color: '#38393B', format: '2800×2070', sym: ['●', '○', '●', '●'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '25mm', '36mm'] },
+        { id: 'eg-f638', brand: 'Egger', category: 'Material', code: 'F638 ST10', swatchLabel: 'F638', name: 'Chromix Silver', color: '#9C9D99', format: '2800×2070', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '36mm'] },
+
+        { id: 'eg-u999pm', brand: 'Egger', category: 'PerfectSense', code: 'U999 PM', swatchLabel: 'U999', name: 'PerfectSense Matt Black', color: '#18191B', format: '2800×2070', sym: ['○', '●', '●', '-'], symEdge: '●', edges: ['1mm', '2mm'], thicknesses: ['18mm'] },
+        { id: 'eg-w1100pm', brand: 'Egger', category: 'PerfectSense', code: 'W1100 PM', swatchLabel: 'W1100', name: 'PerfectSense Matt Alpine White', color: '#F7F8FA', format: '2800×2070', sym: ['○', '●', '●', '-'], symEdge: '●', edges: ['1mm', '2mm'], thicknesses: ['18mm'] },
+        { id: 'eg-u702pm', brand: 'Egger', category: 'PerfectSense', code: 'U702 PM', swatchLabel: 'U702', name: 'PerfectSense Matt Cashmere Grey', color: '#C5BEB4', format: '2800×2070', sym: ['○', '●', '●', '-'], symEdge: '●', edges: ['1mm', '2mm'], thicknesses: ['18mm'] },
+        { id: 'eg-u599pg', brand: 'Egger', category: 'PerfectSense', code: 'U599 PG', swatchLabel: 'U599', name: 'PerfectSense Gloss Indigo Blue', color: '#213347', format: '2800×2070', sym: ['○', '●', '●', '-'], symEdge: '●', edges: ['1mm', '2mm'], thicknesses: ['18mm'] }
+      ];
+
+      const OTHER_BRAND_RECORDS = [
+        { id: 'kr-8685', brand: 'Kronospan', category: 'Solid Uni', code: '8685 BS', swatchLabel: '8685', name: 'Snow White', color: '#F8FAFC', format: '2800×2070', sym: ['●', '●', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['8mm', '18mm', '25mm', '36mm'] },
+        { id: 'kr-k003', brand: 'Kronospan', category: 'Woodgrain', code: 'K003 PW', swatchLabel: 'K003', name: 'Gold Craft Oak', color: '#B3824E', format: '2800×2070', sym: ['●', '○', '●', '●'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '25mm', '36mm'] },
+        { id: 'cl-s163', brand: 'Cleaf', category: 'Woodgrain', code: 'S163 Sherwood', swatchLabel: 'S163', name: 'Sherwood Natural Oak', color: '#9D7753', format: '2800×2070', sym: ['●', '●', '○', '-'], symEdge: '●', edges: ['1mm', '2mm'], thicknesses: ['18mm'] },
+        { id: 'cl-fa44', brand: 'Cleaf', category: 'Material', code: 'FA44 Pembroke', swatchLabel: 'FA44', name: 'Pembroke Stone Grey', color: '#8C8E8B', format: '2800×2070', sym: ['●', '●', '○', '-'], symEdge: '●', edges: ['1mm', '2mm'], thicknesses: ['18mm'] },
+        { id: 'xy-lr22', brand: 'Xylo', category: 'Woodgrain', code: 'LR22 Ares', swatchLabel: 'LR22', name: 'Ares Concrete Timber', color: '#8F8A82', format: '2800×2070', sym: ['●', '○', '○', '-'], symEdge: '●', edges: ['1mm'], thicknesses: ['18mm'] },
+        { id: 'sv-b10', brand: 'Saviola', category: 'Solid Uni', code: 'B10 Opaco', swatchLabel: 'B10', name: 'Bianco Ghiaccio', color: '#F2F4F7', format: '2800×2120', sym: ['●', '○', '●', '-'], symEdge: '●', edges: ['0.8mm', '1mm', '2mm'], thicknesses: ['18mm', '25mm'] }
+      ];
+
+      const CATEGORY_GROUPS = [
+        { key: 'Solid Uni', title: 'Uni colours & White tones' },
+        { key: 'Woodgrain', title: 'Woodgrains' },
+        { key: 'Material', title: 'Material & Stone' },
+        { key: 'PerfectSense', title: 'PerfectSense Lacquered Boards' }
+      ];
+
+      const state = {
+        records: [...INITIAL_EGGER_RECORDS, ...OTHER_BRAND_RECORDS],
+        activeBrand: 'Egger',
+        sidebarFilter: '',
+        searchQuery: '',
+        edgeFilters: [],
+        categoryFilter: 'ALL',
+        boardFilter: 'ALL',
+        selectedIds: new Set(),
+        collapsedGroups: {},
+        undoStack: [],
+        redoStack: [],
+        activePreviewId: null,
+        mobileFiltersOpen: false
+      };
+
+      const modalDraftImages = {
+        swatchImage: null,
+        fullImage: null
+      };
+
+      let toastTimer = null;
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getContrastTextColor(hex) {
+        if (!hex || hex.length < 7) return '#0F172A';
+        const r = parseInt(hex.slice(1, 3), 16);
+        const g = parseInt(hex.slice(3, 5), 16);
+        const b = parseInt(hex.slice(5, 7), 16);
+        const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+        return yiq >= 145 ? '#0F172A' : '#FFFFFF';
+      }
+
+      // =======================================================================
+      // UNDO & REDO HISTORY ENGINE
+      // =======================================================================
+      function pushUndoSnapshot() {
+        state.undoStack.push(JSON.parse(JSON.stringify(state.records)));
+        if (state.undoStack.length > 35) state.undoStack.shift();
+        state.redoStack = [];
+        updateUndoRedoUI();
+      }
+
+      function updateUndoRedoUI() {
+        const hasUndo = state.undoStack.length > 0;
+        const hasRedo = state.redoStack.length > 0;
+
+        ['undoBtn', 'undoBtnMobile'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.disabled = !hasUndo;
+        });
+        ['redoBtn', 'redoBtnMobile'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.disabled = !hasRedo;
+        });
+
+        const uCount = document.getElementById('undoCount');
+        if (uCount) uCount.textContent = String(state.undoStack.length);
+        const rCount = document.getElementById('redoCount');
+        if (rCount) rCount.textContent = String(state.redoStack.length);
+
+        const modalUndoBtn = document.getElementById('modalUndoBtn');
+        if (modalUndoBtn) {
+          if (hasUndo) {
+            modalUndoBtn.classList.remove('hidden');
+            modalUndoBtn.classList.add('inline-flex');
+          } else {
+            modalUndoBtn.classList.add('hidden');
+            modalUndoBtn.classList.remove('inline-flex');
+          }
+        }
+      }
+
+      function undoLastChange() {
+        if (state.undoStack.length === 0) return;
+        state.redoStack.push(JSON.parse(JSON.stringify(state.records)));
+        state.records = state.undoStack.pop();
+        updateUndoRedoUI();
+        renderApp();
+        if (state.activePreviewId) {
+          const rec = state.records.find(r => r.id === state.activePreviewId);
+          if (rec) renderPreviewModalContent(rec);
+          else closePreviewModal();
+        }
+        showToast('Reverted last change', false);
+      }
+
+      function redoLastChange() {
+        if (state.redoStack.length === 0) return;
+        state.undoStack.push(JSON.parse(JSON.stringify(state.records)));
+        state.records = state.redoStack.pop();
+        updateUndoRedoUI();
+        renderApp();
+        if (state.activePreviewId) {
+          const rec = state.records.find(r => r.id === state.activePreviewId);
+          if (rec) renderPreviewModalContent(rec);
+        }
+        showToast('Restored undone change', true);
+      }
+
+      function undoFromModal() {
+        const id = document.getElementById('editDecorId').value;
+        undoLastChange();
+        if (id) {
+          const updatedRec = state.records.find(r => r.id === id);
+          if (updatedRec) openEditModal(id);
+        }
+      }
+
+      function showToast(msg, allowUndo) {
+        const banner = document.getElementById('toastBanner');
+        const msgEl = document.getElementById('toastMessage');
+        const toastUndoBtn = document.getElementById('toastUndoBtn');
+        if (!banner || !msgEl || !toastUndoBtn) return;
+
+        msgEl.textContent = msg;
+        if (allowUndo && state.undoStack.length > 0) {
+          toastUndoBtn.classList.remove('hidden');
+        } else {
+          toastUndoBtn.classList.add('hidden');
+        }
+
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          banner.classList.add('hidden');
+          banner.classList.remove('flex');
+        }, 4200);
+      }
+
+      // =======================================================================
+      // FILTERING & RENDERING
+      // =======================================================================
+      function getFilteredRecords() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return state.records.filter(rec => {
+          if (rec.brand !== state.activeBrand) return false;
+          if (state.categoryFilter !== 'ALL' && rec.category !== state.categoryFilter) return false;
+          if (state.boardFilter !== 'ALL' && !rec.thicknesses.includes(state.boardFilter)) return false;
+          if (state.edgeFilters.length > 0) {
+            const matchesAllEdges = state.edgeFilters.every(ef => rec.edges.includes(ef));
+            if (!matchesAllEdges) return false;
+          }
+          if (q) {
+            const hay = `${rec.code} ${rec.name} ${rec.category} ${rec.format}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderSidebar() {
+        const container = document.getElementById('sidebarNavList');
+        if (!container) return;
+        const brands = Object.keys(BRAND_METADATA);
+        const q = state.sidebarFilter.trim().toLowerCase();
+        const filteredBrands = brands.filter(b => b.toLowerCase().includes(q));
+
+        if (filteredBrands.length === 0) {
+          container.innerHTML = '<div class="px-3 py-4 text-[12px] text-[#94A3B8] text-center">No matching brand</div>';
+          return;
+        }
+
+        container.innerHTML = filteredBrands
+          .map(brand => {
+            const isActive = state.activeBrand === brand;
+            const activeClasses = isActive
+              ? 'bg-[#0B1120] text-white font-semibold shadow-2xs'
+              : 'text-[#334155] bg-[#F8FAFC] lg:bg-transparent hover:bg-[#F1F5F9] hover:text-[#0F172A] font-medium';
+            return `
+              <button
+                type="button"
+                data-brand="${escapeHtml(brand)}"
+                class="sidebar-brand-btn shrink-0 lg:w-full text-left px-3.5 py-2 lg:py-2.5 rounded-full lg:rounded-[11px] text-[12.5px] lg:text-[13px] transition flex items-center justify-between gap-2 cursor-pointer ${activeClasses}"
+              >
+                <span>${escapeHtml(brand)}</span>
+                ${isActive ? '<span class="w-1.5 h-1.5 rounded-full bg-[#38BDF8]"></span>' : ''}
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      function updateToolbarPillStyles() {
+        document.querySelectorAll('.edge-filter-pill').forEach(btn => {
+          const active = state.edgeFilters.includes(btn.dataset.edge);
+          btn.className = active
+            ? 'edge-filter-pill px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#2563EB] text-white border border-[#2563EB] shadow-2xs transition cursor-pointer'
+            : 'edge-filter-pill px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#EFF6FF] text-[#1D4ED8] border border-[#DBEAFE] hover:bg-[#DBEAFE]/70 transition cursor-pointer';
+        });
+
+        document.querySelectorAll('.cat-filter-pill').forEach(btn => {
+          const active = state.categoryFilter === btn.dataset.cat;
+          btn.className = active
+            ? 'cat-filter-pill px-3 py-1 rounded-full text-[11.5px] font-semibold bg-[#0F172A] text-white transition cursor-pointer'
+            : 'cat-filter-pill px-3 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer';
+        });
+
+        document.querySelectorAll('.board-filter-pill').forEach(btn => {
+          const active = state.boardFilter === btn.dataset.board;
+          btn.className = active
+            ? 'board-filter-pill px-2.5 py-1 rounded-full text-[11.5px] font-semibold bg-[#2563EB] text-white transition cursor-pointer'
+            : 'board-filter-pill px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer';
+        });
+
+        const activeCount =
+          state.edgeFilters.length +
+          (state.categoryFilter !== 'ALL' ? 1 : 0) +
+          (state.boardFilter !== 'ALL' ? 1 : 0);
+        const badge = document.getElementById('activeFilterCountBadge');
+        if (badge) {
+          if (activeCount > 0) {
+            badge.textContent = String(activeCount);
+            badge.classList.remove('hidden');
+          } else {
+            badge.classList.add('hidden');
+          }
+        }
+      }
+
+      function renderCatalogAndHeader() {
+        const meta = BRAND_METADATA[state.activeBrand] || BRAND_METADATA.Egger;
+        const brandAllRecords = state.records.filter(r => r.brand === state.activeBrand);
+        const filteredRecords = getFilteredRecords();
+
+        const hasActiveFilter =
+          state.searchQuery.trim() !== '' ||
+          state.edgeFilters.length > 0 ||
+          state.categoryFilter !== 'ALL' ||
+          state.boardFilter !== 'ALL';
+
+        const displayTotal =
+          state.activeBrand === 'Egger' && !hasActiveFilter
+            ? Math.max(meta.totalDisplay, brandAllRecords.length)
+            : filteredRecords.length;
+
+        const titleEl = document.getElementById('mainCatalogTitle');
+        if (titleEl) titleEl.textContent = meta.title;
+        const loadedEl = document.getElementById('loadedRecordCount');
+        if (loadedEl) loadedEl.textContent = String(displayTotal);
+        const exportEl = document.getElementById('exportCountBadge');
+        if (exportEl) exportEl.textContent = String(displayTotal);
+
+        const bulkBar = document.getElementById('bulkActionBar');
+        const selCountEl = document.getElementById('selectedCountText');
+        if (bulkBar && selCountEl) {
+          if (state.selectedIds.size > 0) {
+            bulkBar.classList.remove('hidden');
+            bulkBar.classList.add('flex');
+            selCountEl.textContent = `${state.selectedIds.size} decor${state.selectedIds.size > 1 ? 's' : ''} selected`;
+          } else {
+            bulkBar.classList.add('hidden');
+            bulkBar.classList.remove('flex');
+          }
+        }
+
+        const container = document.getElementById('catalogGroupsContainer');
+        const emptyState = document.getElementById('emptyStateCard');
+        if (!container || !emptyState) return;
+
+        if (filteredRecords.length === 0) {
+          container.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+        emptyState.classList.add('hidden');
+
+        const htmlParts = [];
+        CATEGORY_GROUPS.forEach(group => {
+          const items = filteredRecords.filter(r => r.category === group.key);
+          if (items.length === 0) return;
+
+          const isCollapsed = !!state.collapsedGroups[group.key];
+          const badgeCount =
+            state.activeBrand === 'Egger' && group.key === 'Solid Uni' && !hasActiveFilter
+              ? Math.max(56, items.length)
+              : items.length;
+          const topRightLabel =
+            state.activeBrand === 'Egger' && group.key === 'Solid Uni' && !hasActiveFilter
+              ? `Top ${items.length} of ${badgeCount}`
+              : `Showing ${items.length} of ${badgeCount}`;
+
+          const allGroupSelected = items.every(r => state.selectedIds.has(r.id));
+
+          // Desktop Table Rows
+          const desktopRowsHtml = items
+            .map(rec => {
+              const isSelected = state.selectedIds.has(rec.id);
+              const textColor = getContrastTextColor(rec.color);
+              const textureClass =
+                rec.category === 'Woodgrain'
+                  ? 'swatch-wood'
+                  : rec.category === 'Material'
+                  ? 'swatch-stone'
+                  : rec.category === 'PerfectSense'
+                  ? 'swatch-gloss'
+                  : '';
+
+              const edgeSym = rec.symEdge || (rec.edges.length > 0 ? '●' : '-');
+              const symString = `${rec.sym[0]} / ${rec.sym[1]} / ${rec.sym[2]} / ${edgeSym} / ${rec.sym[3]}`;
+
+              const edgePillsHtml = ['0.8mm', '1mm', '2mm']
+                .map(edgeSize => {
+                  const active = rec.edges.includes(edgeSize);
+                  return active
+                    ? `<button type="button" data-action="toggle-row-edge" data-id="${escapeHtml(rec.id)}" data-edge="${edgeSize}" class="px-2 py-0.5 rounded-[5px] text-[10px] font-mono font-semibold bg-[#2563EB] text-white hover:bg-[#1D4ED8] transition cursor-pointer" title="Toggle ${edgeSize} edge">${edgeSize}</button>`
+                    : `<button type="button" data-action="toggle-row-edge" data-id="${escapeHtml(rec.id)}" data-edge="${edgeSize}" class="px-2 py-0.5 rounded-[5px] text-[10px] font-mono font-medium bg-[#F1F5F9] text-[#94A3B8] hover:bg-[#E2E8F0] hover:text-[#475569] transition cursor-pointer" title="Enable ${edgeSize} edge">${edgeSize}</button>`;
+                })
+                .join('');
+
+              return `
+                <tr class="border-b border-[#F1F5F9] last:border-b-0 transition ${isSelected ? 'bg-[#EFF6FF]/65' : 'hover:bg-[#F8FAFC]'}">
+                  <td class="pl-4 pr-2 py-1.5 w-[40px]">
+                    <input type="checkbox" data-action="select-row" data-id="${escapeHtml(rec.id)}" ${isSelected ? 'checked' : ''} aria-label="Select ${escapeHtml(rec.code)}" class="w-3.5 h-3.5 rounded border-[#CBD5E1] accent-[#2563EB] cursor-pointer align-middle" />
+                  </td>
+                  <td class="px-2 py-1.5 w-[64px]">
+                    <button
+                      type="button"
+                      data-action="preview-decor"
+                      data-id="${escapeHtml(rec.id)}"
+                      style="background-color: ${escapeHtml(rec.color)}; color: ${textColor};"
+                      class="group relative w-[36px] h-[26px] rounded-[6px] border border-black/15 shadow-2xs flex items-center justify-center font-mono text-[8.5px] font-bold tracking-tight overflow-hidden cursor-pointer hover:ring-2 hover:ring-[#2563EB] hover:scale-105 transition ${rec.swatchImage ? '' : textureClass}"
+                      title="Click to preview ${escapeHtml(rec.code)} — ${escapeHtml(rec.name)}"
+                    >
+                      ${rec.swatchImage ? `<img src="${escapeHtml(rec.swatchImage)}" alt="${escapeHtml(rec.code)}" class="w-full h-full object-cover" />` : `<span>${escapeHtml(rec.swatchLabel)}</span>`}
+                    </button>
+                  </td>
+                  <td class="px-3 py-1.5 whitespace-nowrap">
+                    <button type="button" data-action="preview-decor" data-id="${escapeHtml(rec.id)}" class="font-mono text-[12px] font-bold text-[#0F172A] hover:text-[#1D4ED8] hover:underline transition cursor-pointer text-left">
+                      ${escapeHtml(rec.code)}
+                    </button>
+                  </td>
+                  <td class="px-3 py-1.5 text-[12.5px] font-medium text-[#1E293B]">${escapeHtml(rec.name)}</td>
+                  <td class="px-3 py-1.5 font-mono text-[11.5px] text-[#64748B] whitespace-nowrap">${escapeHtml(rec.format)}</td>
+                  <td class="px-3 py-1.5 font-mono text-[11.5px] text-[#334155] tracking-wider whitespace-nowrap">${escapeHtml(symString)}</td>
+                  <td class="px-3 py-1.5 whitespace-nowrap"><div class="inline-flex items-center gap-1">${edgePillsHtml}</div></td>
+                  <td class="px-3 py-1.5 font-mono text-[11.5px] text-[#475569] whitespace-nowrap">${escapeHtml(rec.thicknesses.join(', '))}</td>
+                  <td class="pl-3 pr-4 py-1.5 text-right whitespace-nowrap">
+                    <button type="button" data-action="edit-decor" data-id="${escapeHtml(rec.id)}" class="px-3 py-1 rounded-[7px] bg-[#0F172A] hover:bg-[#1E293B] text-white text-[11px] font-semibold shadow-2xs transition cursor-pointer">Edit</button>
+                  </td>
+                </tr>
+              `;
+            })
+            .join('');
+
+          // Mobile Card List (<md)
+          const mobileCardsHtml = items
+            .map(rec => {
+              const isSelected = state.selectedIds.has(rec.id);
+              const textColor = getContrastTextColor(rec.color);
+              const textureClass =
+                rec.category === 'Woodgrain'
+                  ? 'swatch-wood'
+                  : rec.category === 'Material'
+                  ? 'swatch-stone'
+                  : rec.category === 'PerfectSense'
+                  ? 'swatch-gloss'
+                  : '';
+              const edgeSym = rec.symEdge || (rec.edges.length > 0 ? '●' : '-');
+              const symString = `${rec.sym[0]}/${rec.sym[1]}/${rec.sym[2]}/${edgeSym}/${rec.sym[3]}`;
+
+              const edgePillsHtml = ['0.8mm', '1mm', '2mm']
+                .map(edgeSize => {
+                  const active = rec.edges.includes(edgeSize);
+                  return active
+                    ? `<button type="button" data-action="toggle-row-edge" data-id="${escapeHtml(rec.id)}" data-edge="${edgeSize}" class="px-2 py-0.5 rounded-[5px] text-[10.5px] font-mono font-semibold bg-[#2563EB] text-white cursor-pointer">${edgeSize}</button>`
+                    : `<button type="button" data-action="toggle-row-edge" data-id="${escapeHtml(rec.id)}" data-edge="${edgeSize}" class="px-2 py-0.5 rounded-[5px] text-[10.5px] font-mono font-medium bg-[#F1F5F9] text-[#94A3B8] cursor-pointer">${edgeSize}</button>`;
+                })
+                .join('');
+
+              return `
+                <div class="p-3.5 border-b border-[#F1F5F9] last:border-b-0 ${isSelected ? 'bg-[#EFF6FF]/60' : 'bg-white'}">
+                  <div class="flex items-start justify-between gap-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <input type="checkbox" data-action="select-row" data-id="${escapeHtml(rec.id)}" ${isSelected ? 'checked' : ''} class="w-4 h-4 rounded border-[#CBD5E1] accent-[#2563EB] shrink-0" />
+                      <button
+                        type="button"
+                        data-action="preview-decor"
+                        data-id="${escapeHtml(rec.id)}"
+                        style="background-color: ${escapeHtml(rec.color)}; color: ${textColor};"
+                        class="w-11 h-9 shrink-0 rounded-[8px] border border-black/15 shadow-2xs flex items-center justify-center font-mono text-[9.5px] font-bold overflow-hidden ${rec.swatchImage ? '' : textureClass}"
+                      >
+                        ${rec.swatchImage ? `<img src="${escapeHtml(rec.swatchImage)}" alt="${escapeHtml(rec.code)}" class="w-full h-full object-cover" />` : `<span>${escapeHtml(rec.swatchLabel)}</span>`}
+                      </button>
+                      <div class="min-w-0">
+                        <button type="button" data-action="preview-decor" data-id="${escapeHtml(rec.id)}" class="font-mono text-[12.5px] font-bold text-[#0F172A] hover:text-[#1D4ED8] block text-left truncate">
+                          ${escapeHtml(rec.code)}
+                        </button>
+                        <div class="text-[13px] font-semibold text-[#1E293B] truncate">${escapeHtml(rec.name)}</div>
+                      </div>
+                    </div>
+                    <button type="button" data-action="edit-decor" data-id="${escapeHtml(rec.id)}" class="px-3 py-1.5 rounded-[8px] bg-[#0F172A] text-white text-[11.5px] font-semibold shrink-0 cursor-pointer">
+                      Edit
+                    </button>
+                  </div>
+
+                  <div class="mt-2.5 pt-2 border-t border-[#F8FAFC] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B] font-mono">
+                    <span>${escapeHtml(rec.format)} · ${escapeHtml(symString)}</span>
+                    <span>${escapeHtml(rec.thicknesses.join(', '))}</span>
+                  </div>
+
+                  <div class="mt-2 flex items-center gap-1.5">
+                    <span class="text-[10.5px] font-semibold text-[#64748B] mr-1">Edge:</span>
+                    ${edgePillsHtml}
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+
+          htmlParts.push(`
+            <section class="bg-white border border-[#E2E8F0] rounded-[16px] shadow-card overflow-hidden">
+              <div class="px-3.5 sm:px-4 py-2.5 bg-white border-b border-[#F1F5F9] flex items-center justify-between gap-3">
+                <button type="button" data-action="toggle-group" data-group="${escapeHtml(group.key)}" class="flex items-center gap-2.5 text-left group cursor-pointer min-w-0">
+                  <span class="w-4 h-4 shrink-0 rounded-[4px] bg-[#0F172A] text-white flex items-center justify-center text-[11px] font-bold leading-none">
+                    ${isCollapsed ? '+' : '−'}
+                  </span>
+                  <span class="text-[13px] sm:text-[13.5px] font-bold text-[#0F172A] group-hover:text-[#1D4ED8] transition truncate">
+                    ${escapeHtml(group.title)}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#EFF6FF] text-[#1D4ED8] shrink-0">
+                    ${badgeCount}
+                  </span>
+                </button>
+                <span class="text-[11px] font-medium text-[#64748B] shrink-0">${escapeHtml(topRightLabel)}</span>
+              </div>
+
+              <div class="${isCollapsed ? 'hidden' : ''}">
+                <div class="md:hidden">${mobileCardsHtml}</div>
+                <div class="hidden md:block overflow-x-auto">
+                  <table class="w-full border-collapse text-left">
+                    <thead>
+                      <tr class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[10px] font-bold uppercase tracking-[0.06em] text-[#64748B]">
+                        <th class="pl-4 pr-2 py-2.5 w-[40px]">
+                          <input type="checkbox" data-action="select-group" data-group="${escapeHtml(group.key)}" ${allGroupSelected ? 'checked' : ''} class="w-3.5 h-3.5 rounded border-[#CBD5E1] accent-[#2563EB] cursor-pointer align-middle" />
+                        </th>
+                        <th class="px-2 py-2.5 w-[64px]">SWATCH</th>
+                        <th class="px-3 py-2.5">CODE / TEX</th>
+                        <th class="px-3 py-2.5">DECOR NAME</th>
+                        <th class="px-3 py-2.5">FORMAT</th>
+                        <th class="px-3 py-2.5">MFC/MDF/LAM/WT</th>
+                        <th class="px-3 py-2.5">EDGE THICKNESS</th>
+                        <th class="px-3 py-2.5">THICKNESSES</th>
+                        <th class="pl-3 pr-4 py-2.5 text-right">ACTIONS</th>
+                      </tr>
+                    </thead>
+                    <tbody>${desktopRowsHtml}</tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          `);
+        });
+
+        container.innerHTML = htmlParts.join('');
+      }
+
+      function renderApp() {
+        renderSidebar();
+        updateToolbarPillStyles();
+        renderCatalogAndHeader();
+      }
+
+      // =======================================================================
+      // EDIT MODAL LOGIC
+      // =======================================================================
+      function splitCodeAndTexture(fullCode) {
+        const parts = (fullCode || '').trim().split(/\s+/);
+        return { decorCode: parts[0] || '', texture: parts.slice(1).join(' ') || '' };
+      }
+
+      function openEditModal(id) {
+        const rec = state.records.find(r => r.id === id);
+        if (!rec) return;
+
+        const { decorCode, texture } = splitCodeAndTexture(rec.code);
+        const dims = (rec.format || '2800×2070').split(/[×xX*]/);
+
+        document.getElementById('editDecorId').value = rec.id;
+        document.getElementById('editModalHeading').textContent = `Edit ${rec.code}`;
+        document.getElementById('editDecorCode').value = decorCode;
+        document.getElementById('editDecorTexture').value = texture;
+        document.getElementById('editDecorName').value = rec.name;
+        document.getElementById('editCategory').value = rec.category;
+        document.getElementById('editFormatLength').value = (dims[0] || '2800').trim();
+        document.getElementById('editFormatWidth').value = (dims[1] || '2070').trim();
+
+        document.getElementById('editSwatchColor').value = rec.color || '#F3EFE6';
+        document.getElementById('editSwatchHexLabel').textContent = (rec.color || '#F3EFE6').toUpperCase();
+
+        modalDraftImages.swatchImage = rec.swatchImage || null;
+        modalDraftImages.fullImage = rec.fullImage || null;
+
+        document.getElementById('editSwatchImageUrl').value =
+          rec.swatchImage && !rec.swatchImage.startsWith('data:') ? rec.swatchImage : '';
+        document.getElementById('editFullImageUrl').value =
+          rec.fullImage && !rec.fullImage.startsWith('data:') ? rec.fullImage : '';
+
+        const fullPanel = document.getElementById('fullSheetUploadPanel');
+        if (rec.fullImage) fullPanel.classList.remove('hidden');
+        else fullPanel.classList.add('hidden');
+
+        document.getElementById('editSymMFC').value = rec.sym[0] || '●';
+        document.getElementById('editSymMDF').value = rec.sym[1] || '○';
+        document.getElementById('editSymLAM').value = rec.sym[2] || '●';
+        document.getElementById('editSymEDGE').value = rec.symEdge || (rec.edges && rec.edges.length > 0 ? '●' : '-');
+        document.getElementById('editSymWT').value = rec.sym[3] || '-';
+
+        document.querySelectorAll('input[name="editEdge"]').forEach(cb => {
+          cb.checked = rec.edges.includes(cb.value);
+        });
+
+        document.getElementById('editBoardThicknessesText').value = rec.thicknesses
+          .map(t => t.replace(/mm/i, '').trim())
+          .join(', ');
+
+        updateEditModalSwatchPreview();
+        updateUndoRedoUI();
+
+        const modal = document.getElementById('editModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeEditModal() {
+        const modal = document.getElementById('editModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function syncEditModalTitleAndSwatch() {
+        const code = document.getElementById('editDecorCode').value.trim();
+        const tex = document.getElementById('editDecorTexture').value.trim();
+        const combined = [code, tex].filter(Boolean).join(' ');
+        document.getElementById('editModalHeading').textContent = `Edit ${combined || 'Decor'}`;
+        updateEditModalSwatchPreview();
+      }
+
+      function updateEditModalSwatchPreview() {
+        const color = document.getElementById('editSwatchColor').value;
+        const code = document.getElementById('editDecorCode').value.trim() || 'DEC';
+        const thumb = document.getElementById('editModalSwatchThumb');
+        const removeSwatchBtn = document.getElementById('removeSwatchImageBtn');
+
+        document.getElementById('editSwatchHexLabel').textContent = color.toUpperCase();
+
+        if (modalDraftImages.swatchImage) {
+          thumb.style.backgroundColor = '#FFFFFF';
+          thumb.innerHTML = `<img src="${escapeHtml(modalDraftImages.swatchImage)}" alt="${escapeHtml(code)}" class="w-full h-full object-cover" />`;
+          removeSwatchBtn.classList.remove('hidden');
+        } else {
+          thumb.style.backgroundColor = color;
+          thumb.style.color = getContrastTextColor(color);
+          thumb.textContent = code;
+          removeSwatchBtn.classList.add('hidden');
+        }
+
+        const fullThumb = document.getElementById('editModalFullThumb');
+        const removeFullBtn = document.getElementById('removeFullImageBtn');
+        if (modalDraftImages.fullImage) {
+          fullThumb.innerHTML = `<img src="${escapeHtml(modalDraftImages.fullImage)}" alt="Full sheet" class="w-full h-full object-cover" />`;
+          removeFullBtn.classList.remove('hidden');
+        } else {
+          fullThumb.textContent = '2800×2070';
+          removeFullBtn.classList.add('hidden');
+        }
+      }
+
+      function readImageFileToDraft(file, targetType) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          if (targetType === 'swatch') {
+            modalDraftImages.swatchImage = e.target.result;
+            document.getElementById('editSwatchImageUrl').value = '';
+          } else {
+            modalDraftImages.fullImage = e.target.result;
+            document.getElementById('editFullImageUrl').value = '';
+            document.getElementById('fullSheetUploadPanel').classList.remove('hidden');
+          }
+          updateEditModalSwatchPreview();
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function saveDecorEdit(e) {
+        e.preventDefault();
+        const id = document.getElementById('editDecorId').value;
+        const rec = state.records.find(r => r.id === id);
+        if (!rec) return;
+
+        pushUndoSnapshot();
+
+        const decorCode = document.getElementById('editDecorCode').value.trim();
+        const decorTex = document.getElementById('editDecorTexture').value.trim();
+        const combinedCode = [decorCode, decorTex].filter(Boolean).join(' ');
+
+        const len = document.getElementById('editFormatLength').value.trim() || '2800';
+        const wid = document.getElementById('editFormatWidth').value.trim() || '2070';
+
+        rec.code = combinedCode;
+        rec.swatchLabel = decorCode || rec.swatchLabel;
+        rec.format = `${len}×${wid}`;
+        rec.name = document.getElementById('editDecorName').value.trim();
+        rec.color = document.getElementById('editSwatchColor').value;
+        rec.category = document.getElementById('editCategory').value;
+        rec.swatchImage = modalDraftImages.swatchImage;
+        rec.fullImage = modalDraftImages.fullImage;
+
+        rec.sym = [
+          document.getElementById('editSymMFC').value,
+          document.getElementById('editSymMDF').value,
+          document.getElementById('editSymLAM').value,
+          document.getElementById('editSymWT').value
+        ];
+        rec.symEdge = document.getElementById('editSymEDGE').value;
+
+        const selectedEdges = [];
+        document.querySelectorAll('input[name="editEdge"]:checked').forEach(cb => selectedEdges.push(cb.value));
+        rec.edges = selectedEdges;
+
+        const parsedBoards = document
+          .getElementById('editBoardThicknessesText')
+          .value.split(',')
+          .map(s => s.trim())
+          .filter(Boolean)
+          .map(s => (s.toLowerCase().endsWith('mm') ? s : `${s}mm`));
+        rec.thicknesses = parsedBoards.length > 0 ? parsedBoards : ['18mm'];
+
+        closeEditModal();
+        renderApp();
+        if (state.activePreviewId === rec.id) renderPreviewModalContent(rec);
+        showToast(`Saved changes to ${rec.code} ${rec.name}`, true);
+      }
+
+      // =======================================================================
+      // INTERACTIVE LIGHTBOX PREVIEW MODAL
+      // =======================================================================
+      function openPreviewModal(id) {
+        const rec = state.records.find(r => r.id === id);
+        if (!rec) return;
+        state.activePreviewId = id;
+        renderPreviewModalContent(rec);
+
+        const modal = document.getElementById('previewModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closePreviewModal() {
+        state.activePreviewId = null;
+        const modal = document.getElementById('previewModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function navigatePreview(step) {
+        if (!state.activePreviewId) return;
+        const list = getFilteredRecords();
+        if (list.length === 0) return;
+        const currentIndex = list.findIndex(r => r.id === state.activePreviewId);
+        const nextIndex = currentIndex === -1 ? 0 : (currentIndex + step + list.length) % list.length;
+        const nextRec = list[nextIndex];
+        state.activePreviewId = nextRec.id;
+        renderPreviewModalContent(nextRec);
+      }
+
+      function renderPreviewModalContent(rec) {
+        const list = getFilteredRecords();
+        const idx = list.findIndex(r => r.id === rec.id);
+        const meta = BRAND_METADATA[rec.brand] || { badge: rec.brand.toUpperCase() };
+        const textColor = getContrastTextColor(rec.color);
+
+        const textureClass =
+          rec.category === 'Woodgrain'
+            ? 'swatch-wood'
+            : rec.category === 'Material'
+            ? 'swatch-stone'
+            : rec.category === 'PerfectSense'
+            ? 'swatch-gloss'
+            : '';
+
+        document.getElementById('previewBadge').textContent = meta.badge;
+        document.getElementById('previewTitle').textContent = `${rec.code} — ${rec.name}`;
+        document.getElementById('previewCounterTag').textContent =
+          idx > -1 ? `${idx + 1} / ${list.length}` : `1 / ${list.length}`;
+
+        const mainCanvas = document.getElementById('previewMainCanvas');
+        const heroImage = rec.fullImage || rec.swatchImage;
+        if (heroImage) {
+          mainCanvas.style.backgroundColor = '#FFFFFF';
+          mainCanvas.className = 'w-full h-[210px] sm:h-[290px] rounded-[14px] border border-black/15 shadow-md overflow-hidden relative flex items-center justify-center';
+          mainCanvas.innerHTML = `<img src="${escapeHtml(heroImage)}" alt="${escapeHtml(rec.code)}" class="w-full h-full object-cover" />`;
+        } else {
+          mainCanvas.style.backgroundColor = rec.color;
+          mainCanvas.style.color = textColor;
+          mainCanvas.className = `w-full h-[210px] sm:h-[290px] rounded-[14px] border border-black/15 shadow-md overflow-hidden relative flex flex-col items-center justify-center p-6 text-center ${textureClass}`;
+          mainCanvas.innerHTML = `
+            <div class="font-mono text-[22px] sm:text-[26px] font-bold tracking-tight">${escapeHtml(rec.code)}</div>
+            <div class="text-[13px] sm:text-[14px] font-medium opacity-85 mt-1">${escapeHtml(rec.name)}</div>
+            <div class="font-mono text-[11px] opacity-70 mt-2">${escapeHtml(rec.format)} mm</div>
+          `;
+        }
+
+        const inset = document.getElementById('previewSwatchInset');
+        if (rec.swatchImage) {
+          inset.style.backgroundColor = '#FFFFFF';
+          inset.innerHTML = `<img src="${escapeHtml(rec.swatchImage)}" alt="${escapeHtml(rec.code)}" class="w-full h-full object-cover" />`;
+        } else {
+          inset.style.backgroundColor = rec.color;
+          inset.style.color = textColor;
+          inset.textContent = rec.swatchLabel;
+        }
+
+        document.getElementById('previewImageStatus').textContent = rec.fullImage
+          ? 'Uploaded full-size decor sheet'
+          : rec.swatchImage
+          ? 'Uploaded swatch close-up'
+          : `Generated swatch (${rec.color.toUpperCase()})`;
+
+        document.getElementById('previewCodeTex').textContent = rec.code;
+        document.getElementById('previewDecorName').textContent = rec.name;
+        document.getElementById('previewCategory').textContent = rec.category;
+        document.getElementById('previewFormat').textContent = rec.format;
+
+        const edgeSym = rec.symEdge || (rec.edges.length > 0 ? '●' : '-');
+        document.getElementById('previewAvailability').textContent = `${rec.sym[0]} / ${rec.sym[1]} / ${rec.sym[2]} / ${edgeSym} / ${rec.sym[3]}`;
+
+        document.getElementById('previewEdges').innerHTML =
+          rec.edges.length > 0
+            ? rec.edges
+                .map(e => `<span class="px-2.5 py-0.5 rounded-[6px] text-[11px] font-mono font-semibold bg-[#2563EB] text-white">${escapeHtml(e)}</span>`)
+                .join('')
+            : '<span class="text-[12px] text-[#94A3B8]">None configured</span>';
+
+        document.getElementById('previewThicknesses').textContent = rec.thicknesses.join(', ');
+      }
+
+      // =======================================================================
+      // CSV IMPORT & EXPORT LOGIC
+      // =======================================================================
+      function openImportModal() {
+        const modal = document.getElementById('importModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeImportModal() {
+        const modal = document.getElementById('importModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function processImportData() {
+        const textarea = document.getElementById('importTextarea');
+        const raw = textarea.value.trim();
+        if (!raw) {
+          showToast('Please paste rows or upload a CSV file first', false);
+          return;
+        }
+
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const newItems = [];
+
+        lines.forEach((line, idx) => {
+          const sep = line.includes('\t') ? '\t' : ',';
+          const cols = line.split(sep).map(c => c.trim());
+          if (cols.length < 2) return;
+          if (idx === 0 && /code/i.test(cols[0]) && /name/i.test(cols[1])) return;
+
+          const code = cols[0];
+          const name = cols[1];
+          const rawCat = (cols[2] || 'Solid Uni').toLowerCase();
+          const category = rawCat.includes('wood')
+            ? 'Woodgrain'
+            : rawCat.includes('mat') || rawCat.includes('stone')
+            ? 'Material'
+            : rawCat.includes('perf')
+            ? 'PerfectSense'
+            : 'Solid Uni';
+
+          const format = (cols[3] || '2800×2070').replace(/x/i, '×');
+          const edges = (cols[4] || '0.8mm|1mm|2mm').split(/[|;]/).map(s => s.trim()).filter(Boolean);
+          const thicknesses = (cols[5] || '18mm, 36mm').split(/[|;]/).map(s => s.trim()).filter(Boolean);
+          const color = cols[6] && cols[6].startsWith('#') ? cols[6] : '#CBD5E1';
+          const swatchLabel = code.split(/\s+/)[0] || code.slice(0, 5);
+
+          newItems.push({
+            id: `imp-${Date.now()}-${idx}`,
+            brand: state.activeBrand,
+            category,
+            code,
+            swatchLabel,
+            name,
+            color,
+            format,
+            sym: ['●', '○', '●', '-'],
+            symEdge: edges.length > 0 ? '●' : '-',
+            edges: edges.length > 0 ? edges : ['0.8mm', '1mm', '2mm'],
+            thicknesses: thicknesses.length > 0 ? thicknesses : ['18mm', '36mm']
+          });
+        });
+
+        if (newItems.length === 0) {
+          showToast('No valid decor rows detected', false);
+          return;
+        }
+
+        pushUndoSnapshot();
+        state.records = [...newItems, ...state.records];
+        textarea.value = '';
+        closeImportModal();
+        renderApp();
+        showToast(`Imported ${newItems.length} decor record(s) into ${state.activeBrand}`, true);
+      }
+
+      function downloadCSVRows(rows, filename) {
+        const headers = ['Brand', 'Category', 'Code / Tex', 'Decor Name', 'Format', 'MFC/MDF/Lam/Edge/WT', 'Edge Thickness', 'Board Thicknesses'];
+        const csvLines = [headers.join(',')];
+        rows.forEach(r => {
+          const edgeSym = r.symEdge || (r.edges.length > 0 ? '●' : '-');
+          const sym = `${r.sym[0]}/${r.sym[1]}/${r.sym[2]}/${edgeSym}/${r.sym[3]}`;
+          const values = [
+            r.brand,
+            r.category,
+            r.code,
+            `"${(r.name || '').replace(/"/g, '""')}"`,
+            r.format,
+            sym,
+            `"${r.edges.join(', ')}"`,
+            `"${r.thicknesses.join(', ')}"`
+          ];
+          csvLines.push(values.join(','));
+        });
+
+        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // =======================================================================
+      // CENTRALIZED EVENT BINDINGS
+      // =======================================================================
+      function bindAllEvents() {
+        document.getElementById('undoBtn').addEventListener('click', undoLastChange);
+        document.getElementById('redoBtn').addEventListener('click', redoLastChange);
+        document.getElementById('undoBtnMobile').addEventListener('click', undoLastChange);
+        document.getElementById('redoBtnMobile').addEventListener('click', redoLastChange);
+        document.getElementById('toastUndoBtn').addEventListener('click', undoLastChange);
+
+        document.getElementById('openImportBtn').addEventListener('click', openImportModal);
+        document.getElementById('exportFilteredBtn').addEventListener('click', function () {
+          const filtered = getFilteredRecords();
+          downloadCSVRows(filtered, `${state.activeBrand.toLowerCase()}-decor-catalog-filtered.csv`);
+          showToast(`Exported ${filtered.length} filtered records to CSV`, false);
+        });
+
+        document.getElementById('toggleMobileFiltersBtn').addEventListener('click', function () {
+          state.mobileFiltersOpen = !state.mobileFiltersOpen;
+          const panel = document.getElementById('filterPillsContainer');
+          if (state.mobileFiltersOpen) {
+            panel.classList.remove('hidden');
+            panel.classList.add('flex');
+          } else {
+            panel.classList.add('hidden');
+            panel.classList.remove('flex');
+          }
+        });
+
+        document.getElementById('sidebarSearchInput').addEventListener('input', function (e) {
+          state.sidebarFilter = e.target.value;
+          renderSidebar();
+        });
+        document.getElementById('sidebarNavList').addEventListener('click', function (e) {
+          const btn = e.target.closest('.sidebar-brand-btn');
+          if (!btn) return;
+          state.activeBrand = btn.dataset.brand;
+          state.selectedIds.clear();
+          renderApp();
+        });
+
+        document.getElementById('globalSearchInput').addEventListener('input', function (e) {
+          state.searchQuery = e.target.value;
+          const clearBtn = document.getElementById('clearSearchBtn');
+          if (state.searchQuery.trim().length > 0) clearBtn.classList.remove('hidden');
+          else clearBtn.classList.add('hidden');
+          renderCatalogAndHeader();
+        });
+        document.getElementById('clearSearchBtn').addEventListener('click', function () {
+          state.searchQuery = '';
+          document.getElementById('globalSearchInput').value = '';
+          document.getElementById('clearSearchBtn').classList.add('hidden');
+          renderCatalogAndHeader();
+        });
+
+        document.querySelectorAll('.edge-filter-pill').forEach(btn => {
+          btn.addEventListener('click', function () {
+            const val = btn.dataset.edge;
+            const idx = state.edgeFilters.indexOf(val);
+            if (idx > -1) state.edgeFilters.splice(idx, 1);
+            else state.edgeFilters.push(val);
+            updateToolbarPillStyles();
+            renderCatalogAndHeader();
+          });
+        });
+
+        document.querySelectorAll('.cat-filter-pill').forEach(btn => {
+          btn.addEventListener('click', function () {
+            state.categoryFilter = btn.dataset.cat;
+            updateToolbarPillStyles();
+            renderCatalogAndHeader();
+          });
+        });
+
+        document.querySelectorAll('.board-filter-pill').forEach(btn => {
+          btn.addEventListener('click', function () {
+            state.boardFilter = btn.dataset.board;
+            updateToolbarPillStyles();
+            renderCatalogAndHeader();
+          });
+        });
+
+        document.getElementById('resetFiltersBtn').addEventListener('click', function () {
+          state.searchQuery = '';
+          state.edgeFilters = [];
+          state.categoryFilter = 'ALL';
+          state.boardFilter = 'ALL';
+          document.getElementById('globalSearchInput').value = '';
+          document.getElementById('clearSearchBtn').classList.add('hidden');
+          updateToolbarPillStyles();
+          renderCatalogAndHeader();
+        });
+
+        document.querySelectorAll('.bulk-edge-btn').forEach(btn => {
+          btn.addEventListener('click', function () {
+            const edgeVal = btn.dataset.bulkEdge;
+            if (state.selectedIds.size === 0) return;
+            pushUndoSnapshot();
+            const selectedList = state.records.filter(r => state.selectedIds.has(r.id));
+            const allHaveIt = selectedList.every(r => r.edges.includes(edgeVal));
+            selectedList.forEach(r => {
+              if (allHaveIt) r.edges = r.edges.filter(e => e !== edgeVal);
+              else if (!r.edges.includes(edgeVal)) r.edges.push(edgeVal);
+            });
+            renderCatalogAndHeader();
+            showToast(`${allHaveIt ? 'Removed' : 'Added'} ${edgeVal} edge on ${selectedList.length} decor(s)`, true);
+          });
+        });
+
+        document.getElementById('exportSelectedBtn').addEventListener('click', function () {
+          const selected = state.records.filter(r => state.selectedIds.has(r.id));
+          if (selected.length === 0) return;
+          downloadCSVRows(selected, `${state.activeBrand.toLowerCase()}-decor-selected.csv`);
+          showToast(`Exported ${selected.length} selected records to CSV`, false);
+        });
+
+        document.getElementById('clearSelectionBtn').addEventListener('click', function () {
+          state.selectedIds.clear();
+          renderCatalogAndHeader();
+        });
+
+        const catalogContainer = document.getElementById('catalogGroupsContainer');
+        catalogContainer.addEventListener('click', function (e) {
+          const actionEl = e.target.closest('[data-action]');
+          if (!actionEl) return;
+          const action = actionEl.dataset.action;
+          const id = actionEl.dataset.id;
+
+          if (action === 'toggle-group') {
+            const groupKey = actionEl.dataset.group;
+            state.collapsedGroups[groupKey] = !state.collapsedGroups[groupKey];
+            renderCatalogAndHeader();
+          } else if (action === 'preview-decor') {
+            openPreviewModal(id);
+          } else if (action === 'edit-decor') {
+            openEditModal(id);
+          } else if (action === 'toggle-row-edge') {
+            const edgeVal = actionEl.dataset.edge;
+            const rec = state.records.find(r => r.id === id);
+            if (!rec) return;
+            pushUndoSnapshot();
+            if (rec.edges.includes(edgeVal)) rec.edges = rec.edges.filter(x => x !== edgeVal);
+            else rec.edges.push(edgeVal);
+            renderCatalogAndHeader();
+            showToast(`Updated ${rec.code} edge options`, true);
+          }
+        });
+
+        catalogContainer.addEventListener('change', function (e) {
+          const actionEl = e.target.closest('[data-action]');
+          if (!actionEl) return;
+          const action = actionEl.dataset.action;
+
+          if (action === 'select-row') {
+            const id = actionEl.dataset.id;
+            if (actionEl.checked) state.selectedIds.add(id);
+            else state.selectedIds.delete(id);
+            renderCatalogAndHeader();
+          } else if (action === 'select-group') {
+            const groupKey = actionEl.dataset.group;
+            const filtered = getFilteredRecords().filter(r => r.category === groupKey);
+            filtered.forEach(r => {
+              if (actionEl.checked) state.selectedIds.add(r.id);
+              else state.selectedIds.delete(r.id);
+            });
+            renderCatalogAndHeader();
+          }
+        });
+
+        document.getElementById('closeEditModalBtn').addEventListener('click', closeEditModal);
+        document.getElementById('cancelEditModalBtn').addEventListener('click', closeEditModal);
+        document.getElementById('modalUndoBtn').addEventListener('click', undoFromModal);
+        document.getElementById('editDecorForm').addEventListener('submit', saveDecorEdit);
+        document.getElementById('editDecorCode').addEventListener('input', syncEditModalTitleAndSwatch);
+        document.getElementById('editDecorTexture').addEventListener('input', syncEditModalTitleAndSwatch);
+        document.getElementById('editSwatchColor').addEventListener('input', updateEditModalSwatchPreview);
+
+        document.getElementById('editSwatchImageUrl').addEventListener('input', function (e) {
+          const val = e.target.value.trim();
+          modalDraftImages.swatchImage = val.length > 0 ? val : null;
+          updateEditModalSwatchPreview();
+        });
+
+        document.getElementById('editFullImageUrl').addEventListener('input', function (e) {
+          const val = e.target.value.trim();
+          modalDraftImages.fullImage = val.length > 0 ? val : null;
+          updateEditModalSwatchPreview();
+        });
+
+        document.getElementById('triggerSwatchUploadBtn').addEventListener('click', function () {
+          document.getElementById('editSwatchFileInput').click();
+        });
+
+        document.getElementById('editSwatchFileInput').addEventListener('change', function (e) {
+          const file = e.target.files[0];
+          if (file) readImageFileToDraft(file, 'swatch');
+          e.target.value = '';
+        });
+
+        document.getElementById('triggerFullUploadBtn').addEventListener('click', function () {
+          document.getElementById('editFullFileInput').click();
+        });
+
+        document.getElementById('editFullFileInput').addEventListener('change', function (e) {
+          const file = e.target.files[0];
+          if (file) readImageFileToDraft(file, 'full');
+          e.target.value = '';
+        });
+
+        document.getElementById('removeSwatchImageBtn').addEventListener('click', function () {
+          modalDraftImages.swatchImage = null;
+          document.getElementById('editSwatchImageUrl').value = '';
+          updateEditModalSwatchPreview();
+        });
+
+        document.getElementById('removeFullImageBtn').addEventListener('click', function () {
+          modalDraftImages.fullImage = null;
+          document.getElementById('editFullImageUrl').value = '';
+          updateEditModalSwatchPreview();
+        });
+
+        document.getElementById('toggleFullSheetBtn').addEventListener('click', function () {
+          document.getElementById('fullSheetUploadPanel').classList.toggle('hidden');
+        });
+
+        [
+          { zoneId: 'swatchDropzone', type: 'swatch' },
+          { zoneId: 'fullSheetUploadPanel', type: 'full' }
+        ].forEach(cfg => {
+          const zone = document.getElementById(cfg.zoneId);
+          zone.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            zone.classList.add('border-[#2563EB]', 'bg-[#EFF6FF]/60');
+          });
+          zone.addEventListener('dragleave', function (e) {
+            e.preventDefault();
+            zone.classList.remove('border-[#2563EB]', 'bg-[#EFF6FF]/60');
+          });
+          zone.addEventListener('drop', function (e) {
+            e.preventDefault();
+            zone.classList.remove('border-[#2563EB]', 'bg-[#EFF6FF]/60');
+            const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+              readImageFileToDraft(file, cfg.type);
+            }
+          });
+        });
+
+        document.getElementById('closePreviewModalBtn').addEventListener('click', closePreviewModal);
+        document.getElementById('previewPrevBtn').addEventListener('click', function () {
+          navigatePreview(-1);
+        });
+        document.getElementById('previewNextBtn').addEventListener('click', function () {
+          navigatePreview(1);
+        });
+        document.getElementById('previewEditActionBtn').addEventListener('click', function () {
+          const currentId = state.activePreviewId;
+          closePreviewModal();
+          if (currentId) openEditModal(currentId);
+        });
+
+        document.getElementById('closeImportModalBtn').addEventListener('click', closeImportModal);
+        document.getElementById('cancelImportModalBtn').addEventListener('click', closeImportModal);
+        document.getElementById('processImportBtn').addEventListener('click', processImportData);
+        document.getElementById('fillSampleImportBtn').addEventListener('click', function () {
+          document.getElementById('importTextarea').value = [
+            'U705 ST9, Angora Grey, Solid Uni, 2800x2070, 0.8mm|1mm|2mm, 8mm|18mm|36mm, #C5BEB5',
+            'H3349 ST19, Kaisersberg Oak, Woodgrain, 2800x2070, 0.8mm|1mm|2mm, 18mm|25mm|36mm, #9C7A58',
+            'F222 ST76, Ceramic Tessina Terra, Material, 2800x2070, 1mm|2mm, 18mm|36mm, #8E7F73'
+          ].join('\n');
+        });
+        document.getElementById('csvFileInput').addEventListener('change', function (e) {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            document.getElementById('importTextarea').value = ev.target.result;
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.addEventListener('keydown', function (e) {
+          const activeTag = document.activeElement ? document.activeElement.tagName : '';
+          const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag);
+
+          if ((e.ctrlKey || e.metaKey) && !isTyping) {
+            const key = e.key.toLowerCase();
+            if (key === 'z' && !e.shiftKey) {
+              e.preventDefault();
+              undoLastChange();
+              return;
+            }
+            if (key === 'y' || (key === 'z' && e.shiftKey)) {
+              e.preventDefault();
+              redoLastChange();
+              return;
+            }
+          }
+
+          if (e.key === 'Escape') {
+            closeEditModal();
+            closeImportModal();
+            closePreviewModal();
+          } else if (state.activePreviewId) {
+            if (e.key === 'ArrowLeft') navigatePreview(-1);
+            if (e.key === 'ArrowRight') navigatePreview(1);
+          }
+        });
+      }
+
+      function init() {
+        bindAllEvents();
+        renderApp();
+        updateUndoRedoUI();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

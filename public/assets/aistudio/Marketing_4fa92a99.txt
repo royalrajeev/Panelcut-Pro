@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Media Manager — PanelCraft Workshop</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            card: '0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03)',
+            drawer: '-12px 0 32px rgba(15, 23, 42, 0.14)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #F4F6F9;
+      color: #0F172A;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #FFFFFF !important;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="w-full min-h-screen bg-[#F4F6F9] text-[#0F172A]">
+  <!-- Top Header Bar -->
+  <header class="w-full bg-white border-b border-[#E5E9F0] sticky top-0 z-30 no-print">
+    <div class="w-full px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <!-- Left Title & Breadcrumb -->
+      <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+        <div class="w-11 h-11 rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] flex items-center justify-center shrink-0 text-[#334155] shadow-xs">
+          <!-- Social & Workshop Media Icon -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+            <polygon points="10 9 15 12 10 15 10 9"></polygon>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A] leading-tight">
+            Social Media Manager
+          </h1>
+          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-[#64748B] mt-0.5">
+            <span>Home</span>
+            <span>&rsaquo;</span>
+            <span>Marketing &amp; Comms</span>
+            <span>&rsaquo;</span>
+            <span class="font-semibold text-[#2563EB]">Social Media Manager</span>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Right Status Pills + Quick Actions -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] text-xs tabular-nums">
+          <span class="text-[#64748B] font-medium whitespace-nowrap">Connected:</span>
+          <span id="headerConnectedCount" class="font-mono font-bold text-emerald-700 whitespace-nowrap">3 / 3</span>
+          <span class="text-[11px] text-[#64748B] hidden sm:inline whitespace-nowrap">(FB · IG · WA)</span>
+        </div>
+
+        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] text-xs tabular-nums">
+          <span class="text-[#64748B] font-medium whitespace-nowrap">Posts &amp; Reels:</span>
+          <span id="headerPostsTotal" class="font-mono font-bold text-[#0F172A] whitespace-nowrap">0</span>
+          <span id="headerScheduledMeta" class="text-[11px] text-[#64748B] hidden md:inline whitespace-nowrap">(0 scheduled)</span>
+        </div>
+
+        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] text-xs tabular-nums">
+          <span class="text-[#64748B] font-medium whitespace-nowrap">Unread Inbox:</span>
+          <span id="headerUnreadCount" class="font-mono font-bold text-[#2563EB] whitespace-nowrap">0</span>
+        </div>
+
+        <button
+          id="btnHeaderOpenComposer"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold transition cursor-pointer"
+        >
+          <span>+ Create Reel / Post</span>
+        </button>
+
+        <button
+          id="btnTogglePrintSchedule"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold transition cursor-pointer"
+        >
+          <span id="printSchedBtnLabel">Print Schedule</span>
+        </button>
+
+        <button
+          id="btnUndoSocialAction"
+          type="button"
+          disabled
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed text-[#0F172A] text-xs font-semibold transition cursor-pointer"
+        >
+          <span>Undo</span>
+          <span id="undoSocialBadge" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">0</span>
+        </button>
+
+        <button
+          id="btnResetSocialDemo"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer"
+        >
+          <span>Reset Demo Data</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Inline Feedback Banner (Zero alert() / confirm()) -->
+  <div id="socialBannerContainer" class="w-full px-4 sm:px-6 lg:px-8 pt-3 no-print hidden">
+    <div id="socialBanner" class="w-full rounded-xl border px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm font-medium bg-white border-[#E5E9F0] text-[#0F172A] shadow-xs">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="socialBannerDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+        <span id="socialBannerText" class="truncate">Ready</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="socialBannerUndoBtn"
+          type="button"
+          class="hidden px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition cursor-pointer"
+        >
+          Undo Last
+        </button>
+        <button
+          id="socialBannerCloseBtn"
+          type="button"
+          aria-label="Dismiss notification"
+          class="px-2 py-0.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 text-xs font-semibold transition cursor-pointer"
+        >
+          &times;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Full-Width Two-Column Workshop Layout -->
+  <main class="w-full px-4 sm:px-6 lg:px-8 py-5">
+    <div class="w-full flex flex-col lg:flex-row items-start gap-5">
+      <!-- Left Side Menu Card (~270px–300px on desktop) -->
+      <aside class="w-full lg:w-[275px] xl:w-[295px] shrink-0 bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-3.5 space-y-4 no-print">
+        <!-- Menu Search -->
+        <div class="relative">
+          <svg class="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="socialNavSearch"
+            type="text"
+            placeholder="Find a channel or section..."
+            aria-label="Find a channel or section"
+            class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition"
+          />
+        </div>
+
+        <!-- Grouped Left Navigation -->
+        <nav id="socialSidebarNav" aria-label="Social media manager sections" class="space-y-4"></nav>
+
+        <!-- Compact Workshop Summary Box -->
+        <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-3 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-[#475569]">Workshop Hub</span>
+            <span class="font-semibold text-[#0F172A]">Stoke-on-Trent, UK</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-[#475569]">Rate / VAT</span>
+            <span class="font-mono text-[11px] font-semibold text-[#334155]">GBP &pound; · 20% VAT</span>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-[#E5E9F0]">
+            <span class="text-[#64748B]">Storage Key</span>
+            <span class="font-mono text-[11px] text-[#475569]">panelcraft_social_manager_v1</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Fluid Main Content Area -->
+      <section id="socialDynamicWorkspace" class="w-full flex-1 min-w-0 space-y-5"></section>
+    </div>
+  </main>
+
+  <!-- Slide-over Post / Reel Inspector & Rescheduler Drawer -->
+  <div id="socialDrawerBackdrop" class="fixed inset-0 bg-slate-900/40 z-40 hidden no-print" aria-hidden="true"></div>
+  <aside
+    id="socialItemDrawer"
+    aria-label="Social Post or Reel Inspector"
+    class="fixed top-0 right-0 h-full w-full max-w-xl bg-white border-l border-[#E5E9F0] shadow-drawer z-50 transform translate-x-full transition-transform duration-200 flex flex-col no-print"
+  >
+    <div class="px-5 py-4 border-b border-[#E5E9F0] flex items-center justify-between gap-3 bg-[#FAFBFD]">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 mb-1">
+          <span id="drawerPostCode" class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-xs font-bold">POST-01</span>
+          <span id="drawerPostFormatBadge" class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold">Reel</span>
+          <span id="drawerPostStatusBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">Published</span>
+        </div>
+        <h2 id="drawerPostTitle" class="text-base font-bold text-[#0F172A] truncate">Campaign Details</h2>
+      </div>
+      <button
+        id="btnCloseSocialDrawer"
+        type="button"
+        aria-label="Close drawer"
+        class="w-8 h-8 rounded-lg border border-[#E5E9F0] bg-white hover:bg-slate-100 text-slate-600 flex items-center justify-center text-base font-bold cursor-pointer shrink-0"
+      >
+        &times;
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-5 space-y-4">
+      <input type="hidden" id="drawerEditItemId" />
+
+      <div>
+        <label for="drawerEditTitle" class="block text-xs font-semibold text-[#334155] mb-1">Campaign / Post Title</label>
+        <input id="drawerEditTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm font-semibold text-[#0F172A]" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="drawerEditFormat" class="block text-xs font-semibold text-[#334155] mb-1">Format</label>
+          <select id="drawerEditFormat" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm font-medium text-[#0F172A]">
+            <option value="Reel">Reel / Short Video</option>
+            <option value="Feed Post">Feed Post / Carousel</option>
+            <option value="WhatsApp Broadcast">WhatsApp Broadcast</option>
+          </select>
+        </div>
+        <div>
+          <label for="drawerEditStatus" class="block text-xs font-semibold text-[#334155] mb-1">Status</label>
+          <select id="drawerEditStatus" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm font-medium text-[#0F172A]">
+            <option value="Published">Published</option>
+            <option value="Scheduled">Scheduled</option>
+            <option value="Draft">Draft</option>
+          </select>
+        </div>
+        <div>
+          <label for="drawerEditSchedule" class="block text-xs font-semibold text-[#334155] mb-1">Schedule / Publish Time</label>
+          <input id="drawerEditSchedule" type="text" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs text-[#0F172A]" />
+        </div>
+        <div>
+          <label for="drawerEditJobRef" class="block text-xs font-semibold text-[#334155] mb-1">Linked Cutlist / Job Ref</label>
+          <input id="drawerEditJobRef" type="text" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs text-[#0F172A]" />
+        </div>
+      </div>
+
+      <div>
+        <label for="drawerEditCaption" class="block text-xs font-semibold text-[#334155] mb-1">Main Caption &amp; Workshop Copy</label>
+        <textarea id="drawerEditCaption" rows="4" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]"></textarea>
+      </div>
+
+      <div id="drawerMetricsSummary" class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-3.5 text-xs space-y-1"></div>
+    </div>
+
+    <div class="px-5 py-3.5 border-t border-[#E5E9F0] bg-[#FAFBFD] flex items-center justify-between gap-2">
+      <button
+        id="btnDeleteDrawerPost"
+        type="button"
+        class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer"
+      >
+        Delete
+      </button>
+      <div class="flex items-center gap-2">
+        <button
+          id="btnDuplicateDrawerPost"
+          type="button"
+          class="px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-100 text-xs font-semibold text-[#0F172A] transition cursor-pointer"
+        >
+          Duplicate
+        </button>
+        <button
+          id="btnSaveDrawerPost"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold transition cursor-pointer"
+        >
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'panelcraft_social_manager_v1';
+      const CORE_PLATFORMS = ['Facebook', 'Instagram', 'WhatsApp'];
+      const ALL_CHANNELS = ['Facebook', 'Instagram', 'WhatsApp', 'YouTube', 'TikTok', 'Email'];
+
+      const SHOOT_PRESETS = [
+        {
+          id: 'PR_NESTING_REEL',
+          label: 'Egger H3303 Hamilton Oak 18mm CNC Nesting Reel',
+          format: 'Reel',
+          title: 'Egger H3303 Hamilton Oak 18mm CNC Nesting Reel',
+          jobRef: 'CLIST-2612-014',
+          decorTag: 'Egger H3303 · 18mm · 22×1mm ABS',
+          aspectRatio: '9:16 Vertical Reel',
+          ctaLabel: 'Upload Your Cutlist (CLIST)',
+          visualPalette: 'from-amber-900 via-stone-800 to-slate-900',
+          visualCaption: '9:16 REEL · 18mm Egger H3303 Hamilton Oak Sheet Nesting & 3mm Kerf Pass',
+          baseCaption:
+            'Fresh 2800×2070×18mm Egger H3303 Natural Hamilton Oak sheets hitting the CNC & beam saw in Stoke-on-Trent today! Locked grain direction along the length for seamless cabinet runs.',
+          fbCopy:
+            'Trade & bespoke joinery update from PanelCraft (Stoke-on-Trent): Watch 18mm Egger H3303 Hamilton Oak nesting for cutlist CLIST-2612-014. Precision sawing, matched 22×1mm ABS edgebanding, and reliable UK dispatch (prices Ex. 20% VAT).',
+          igCopy:
+            'Clean grain flow on 18mm Egger H3303 Hamilton Oak 🪵⚡ Precision panel nesting & 22×1mm ABS edging at our Stoke-on-Trent workshop.',
+          igHashtags: '#PanelCraftUK #EggerUK #HamiltonOak #PanelCutting #Edgebanding #BespokeJoinery #KitchenFitters #StokeOnTrent',
+          waCopy:
+            'Hi trade team 👋 We have fresh 18mm Egger H3303 Hamilton Oak & matched 22×1mm ABS in stock at PanelCraft Stoke-on-Trent (CLIST-2612-014 batch open). Reply CUTLIST for today’s saw slot!',
+        },
+        {
+          id: 'PR_WARDROBE_REVEAL',
+          label: 'Cleaf & Saviola Fitted Wardrobe Reveal',
+          format: 'Feed Post',
+          title: 'Cleaf & Saviola Fitted Wardrobe Reveal',
+          jobRef: 'PC26-0418-1211',
+          decorTag: 'Cleaf S079 Navona & Saviola Ash · 18mm',
+          aspectRatio: '4:5 Portrait Carousel',
+          ctaLabel: 'Request Decor Sample Box',
+          visualPalette: 'from-slate-800 via-zinc-700 to-amber-950',
+          visualCaption: '4:5 CAROUSEL · Cleaf S079 Synchronized Pore + Saviola 100% Recycled Ash',
+          baseCaption:
+            'Fitted wardrobe door & gable finish pairing Cleaf S079 synchronized relief with Saviola ecological ash on PC26-0418-1211. Crisp edge trim and zero-tear grain alignment.',
+          fbCopy:
+            'Finished fitted wardrobe & bespoke cabinet run (PC26-0418-1211) crafted with Cleaf synchronized texture and Saviola 18mm panels. Cut to size, edgebanded, and ready for installation across the UK.',
+          igCopy:
+            'Synchronized Cleaf texture meets Saviola 18mm panels ✨ Zero-fuss panel cutting & edgebanding for fitted bedrooms and wardrobes.',
+          igHashtags: '#FittedWardrobes #Cleaf #Saviola #BespokeKitchens #JoineryUK #MadeToMeasure #InteriorJoinery',
+          waCopy:
+            'New wardrobe decor showcase (PC26-0418-1211): Cleaf & Saviola 18mm panels cut & edged to your exact sizes. Need a quote in £ (Ex. 20% VAT)? Send your dimensions here!',
+        },
+        {
+          id: 'PR_PUR_EDGE_CLOSEUP',
+          label: 'PUR Edgebanding Precision Close-Up',
+          format: 'Reel',
+          title: 'PUR Edgebanding Precision Close-Up',
+          jobRef: 'CLIST-2612-014',
+          decorTag: 'Kronospan 8685 & Xylo Rovere · 22×2mm ABS',
+          aspectRatio: '9:16 Vertical Reel',
+          ctaLabel: 'Book Edgebanding Run',
+          visualPalette: 'from-slate-900 via-blue-950 to-slate-800',
+          visualCaption: '9:16 REEL · 22×2mm ABS Edgebanding & Flush Scraped Joint',
+          baseCaption:
+            'Tight glue lines and clean micro-bevel trim on 22×2mm ABS edgebanding. Built for high-traffic kitchen doors, tall pantries, and commercial joinery.',
+          fbCopy:
+            'Tighter glue lines = longer-lasting doors. See our 22×2mm ABS edgebanding finish on Kronospan & Xylo boards in Stoke-on-Trent. Fast turnaround for trade joiners and kitchen makers.',
+          igCopy:
+            'Razor-clean 22×2mm ABS edgebanding joints 📐 Built for daily workshop wear & tear.',
+          igHashtags: '#Edgebanding #ABSEdging #Kronospan #Xylo #CabinetMaking #JoineryWorkshop #UKTrade',
+          waCopy:
+            'Edgebanding machine running today at PanelCraft! Send your panel list & ABS thickness (1mm or 2mm) to reserve a slot.',
+        },
+        {
+          id: 'PR_TRADE_TURNAROUND',
+          label: 'Trade Cutlist Turnaround Promo',
+          format: 'Feed Post',
+          title: 'Trade Cutlist Turnaround Promo',
+          jobRef: 'PC26-0418-1211',
+          decorTag: 'Egger · Kronospan · Cleaf · Xylo · Saviola',
+          aspectRatio: '1:1 Square / 4:5 Feed',
+          ctaLabel: 'Start Cutlist Quote',
+          visualPalette: 'from-blue-950 via-slate-900 to-emerald-950',
+          visualCaption: 'FEED PROMO · Fast UK Cutlist Turnaround · Stoke-on-Trent Workshop',
+          baseCaption:
+            'Need panels cut & edged without tying up your own saw? Send your cutlist to PanelCraft in Stoke-on-Trent—supporting Egger, Kronospan, Cleaf, Xylo, and Saviola decors.',
+          fbCopy:
+            'Trade joiners, kitchen fitters & DIY renovators: streamline your build with PanelCraft cut & edge services in Stoke-on-Trent. All quotes in GBP £ (Ex. 20% VAT) with clear lead times.',
+          igCopy:
+            'More time fitting, less time at the saw 🪚 Upload your cutlist for Egger, Kronospan, Cleaf, Xylo & Saviola boards.',
+          igHashtags: '#CutToSize #PanelCuttingUK #KitchenFitters #Shopfitting #Egger #Kronospan #Cleaf #Saviola',
+          waCopy:
+            'Trade Cutlist Slot Open (PC26-0418-1211) at PanelCraft Stoke-on-Trent. Stocks include Egger, Kronospan, Cleaf, Xylo & Saviola. Reply with your cutlist for a fast £ quote!',
+        },
+      ];
+
+      const CAPTION_SNIPPETS = [
+        { label: 'Stoke-on-Trent & UK Delivery', text: 'Collected from our Stoke-on-Trent workshop or delivered across the UK (GBP £, Ex. 20% VAT).' },
+        { label: '3mm Kerf & Grain Lock', text: '3mm saw blade kerf accounted for with grain-lock verification on directional woodgrains.' },
+        { label: 'Cutlist Ref Tag', text: 'Quoted under cutlist reference CLIST-2612-014 / PC26-0418-1211.' },
+      ];
+
+      const CANNED_REPLIES = [
+        {
+          title: 'Cutlist Lead Time & Kerf',
+          text: 'Thanks for reaching out to PanelCraft! Standard cut & edge turnaround from our Stoke-on-Trent workshop is 48–72 hours once cutlist dimensions and 3mm kerf / ABS edge allowances are confirmed.',
+        },
+        {
+          title: 'Decor Stock & Edge Match',
+          text: 'We carry Egger, Kronospan, Cleaf, Xylo, and Saviola panels with matching 22×1mm and 22×2mm ABS edgeband rolls. Share your decor code and panel sizes for a GBP £ quote (Ex. 20% VAT).',
+        },
+        {
+          title: 'Stoke Pickup & UK Delivery',
+          text: 'You can collect directly from our Stoke-on-Trent cutting bay or book van/pallet delivery across the UK. Let us know your postcode and preferred delivery window.',
+        },
+      ];
+
+      function cloneObj(v) {
+        return JSON.parse(JSON.stringify(v));
+      }
+
+      function createDefaultState() {
+        return {
+          activeSection: 'POSTING_STUDIO',
+          navSearch: '',
+          inboxChannelFilter: 'ALL', // ALL | Facebook | Instagram | WhatsApp
+          queueFormatFilter: 'ALL', // ALL | Reel | Feed Post | WhatsApp Broadcast
+          queueStatusFilter: 'ALL', // ALL | Published | Scheduled | Draft
+          queueSearch: '',
+          selectedMessageId: 'MSG-301',
+          selectedPostId: 'PST-201',
+          printPreviewMode: false,
+          undoStack: [],
+          composer: {
+            format: 'Reel', // Reel | Feed Post
+            platforms: ['Facebook', 'Instagram', 'WhatsApp'],
+            activePlatformTab: 'Instagram', // Facebook | Instagram | WhatsApp
+            presetId: 'PR_NESTING_REEL',
+            title: 'Egger H3303 Hamilton Oak 18mm CNC Nesting Reel',
+            jobRef: 'CLIST-2612-014',
+            mediaUrl: '',
+            mediaFileName: '',
+            mediaKind: 'preset', // preset | image | video
+            aspectRatio: '9:16 Vertical Reel',
+            ctaLabel: 'Upload Your Cutlist (CLIST)',
+            scheduleAt: '2026-12-12T10:30',
+            baseCaption:
+              'Fresh 2800×2070×18mm Egger H3303 Natural Hamilton Oak sheets hitting the CNC & beam saw in Stoke-on-Trent today! Locked grain direction along the length for seamless cabinet runs.',
+            perPlatform: {
+              Facebook:
+                'Trade & bespoke joinery update from PanelCraft (Stoke-on-Trent): Watch 18mm Egger H3303 Hamilton Oak nesting for cutlist CLIST-2612-014. Precision sawing, matched 22×1mm ABS edgebanding, and reliable UK dispatch (prices Ex. 20% VAT).',
+              Instagram:
+                'Clean grain flow on 18mm Egger H3303 Hamilton Oak 🪵⚡ Precision panel nesting & 22×1mm ABS edging at our Stoke-on-Trent workshop.',
+              WhatsApp:
+                'Hi trade team 👋 We have fresh 18mm Egger H3303 Hamilton Oak & matched 22×1mm ABS in stock at PanelCraft Stoke-on-Trent (CLIST-2612-014 batch open). Reply CUTLIST for today’s saw slot!',
+            },
+            igHashtags: '#PanelCraftUK #EggerUK #HamiltonOak #PanelCutting #Edgebanding #BespokeJoinery #KitchenFitters #StokeOnTrent',
+          },
+          integrations: {
+            Facebook: {
+              connected: true,
+              status: 'Connected',
+              pageName: 'PanelCraft Bespoke Joinery & Cutting (UK)',
+              pageId: '104982736152094',
+              tokenPreview: 'EAAGm0PX4ZCpsBA••••••••91az',
+              autoPublishReels: true,
+              autoPublishPosts: true,
+              syncMessages: true,
+              lastSynced: 'Today · 10:52',
+            },
+            Instagram: {
+              connected: true,
+              status: 'Connected',
+              handle: '@panelcraft.uk',
+              igUserId: '17841405829103412',
+              allowReels: true,
+              allowCarousels: true,
+              syncDmsAndComments: true,
+              lastSynced: 'Today · 10:50',
+            },
+            WhatsApp: {
+              connected: true,
+              status: 'Connected',
+              displayName: 'PanelCraft Trade & Cutlist Desk',
+              phoneNumberId: '382910475619204',
+              wabaId: '991827364501928',
+              businessVerified: true,
+              sessionWindow24h: true,
+              templateApproved: true,
+              lastSynced: 'Today · 10:55',
+            },
+          },
+          posts: [
+            {
+              id: 'PST-201',
+              code: 'REEL-108',
+              title: 'Egger H3303 Hamilton Oak 18mm CNC Nesting Reel',
+              format: 'Reel',
+              platforms: ['Facebook', 'Instagram', 'WhatsApp'],
+              status: 'Published',
+              scheduleAt: 'Today · 09:15',
+              jobRef: 'CLIST-2612-014',
+              decorTag: 'Egger H3303 · 18mm · 22×1mm ABS',
+              caption:
+                'Clean grain flow on 18mm Egger H3303 Hamilton Oak 🪵⚡ Precision panel nesting & 22×1mm ABS edging at our Stoke-on-Trent workshop.',
+              reach: 4820,
+              engagements: 364,
+              inquiries: 11,
+            },
+            {
+              id: 'PST-202',
+              code: 'POST-109',
+              title: 'Cleaf & Saviola Fitted Wardrobe Reveal',
+              format: 'Feed Post',
+              platforms: ['Facebook', 'Instagram'],
+              status: 'Scheduled',
+              scheduleAt: 'Tomorrow · 11:00',
+              jobRef: 'PC26-0418-1211',
+              decorTag: 'Cleaf S079 Navona & Saviola Ash · 18mm',
+              caption:
+                'Fitted wardrobe door & gable finish pairing Cleaf S079 synchronized relief with Saviola ecological ash on PC26-0418-1211.',
+              reach: 0,
+              engagements: 0,
+              inquiries: 0,
+            },
+            {
+              id: 'PST-203',
+              code: 'REEL-110',
+              title: 'PUR Edgebanding Precision Close-Up',
+              format: 'Reel',
+              platforms: ['Instagram', 'WhatsApp'],
+              status: 'Scheduled',
+              scheduleAt: '13 Dec · 14:30',
+              jobRef: 'CLIST-2612-014',
+              decorTag: 'Kronospan 8685 & Xylo Rovere · 22×2mm ABS',
+              caption:
+                'Tighter glue lines = longer-lasting doors. See our 22×2mm ABS edgebanding finish on Kronospan & Xylo boards in Stoke-on-Trent.',
+              reach: 0,
+              engagements: 0,
+              inquiries: 0,
+            },
+            {
+              id: 'PST-204',
+              code: 'POST-111',
+              title: 'Trade Cutlist Turnaround Promo — Stoke & UK',
+              format: 'Feed Post',
+              platforms: ['Facebook', 'Instagram', 'WhatsApp'],
+              status: 'Draft',
+              scheduleAt: 'Draft · Unscheduled',
+              jobRef: 'PC26-0418-1211',
+              decorTag: 'Egger · Kronospan · Cleaf · Xylo · Saviola',
+              caption:
+                'Send your cutlist to PanelCraft in Stoke-on-Trent—supporting Egger, Kronospan, Cleaf, Xylo, and Saviola decors (GBP £, Ex. 20% VAT).',
+              reach: 0,
+              engagements: 0,
+              inquiries: 0,
+            },
+          ],
+          messages: [
+            {
+              id: 'MSG-301',
+              code: 'IG-801',
+              channel: 'Instagram',
+              customer: 'Callum Hargreaves',
+              handleOrPhone: '@hargreaves.joinery',
+              jobRef: 'CLIST-2612-014',
+              subject: '18mm Egger H3303 Reel — can we add 6 pantry end panels?',
+              unread: true,
+              status: 'Open',
+              updatedAt: 'Today · 10:42',
+              thread: [
+                {
+                  id: 't-1',
+                  sender: '@hargreaves.joinery',
+                  role: 'customer',
+                  time: '10:42',
+                  text: 'Saw your Egger H3303 Hamilton Oak nesting reel! Can we add 6 pantry end panels (2150×600×18mm) with 22×1mm ABS onto CLIST-2612-014?',
+                },
+              ],
+            },
+            {
+              id: 'MSG-302',
+              code: 'WA-512',
+              channel: 'WhatsApp',
+              customer: 'Nadia Al-Mansoor',
+              handleOrPhone: '+44 7700 900655',
+              jobRef: 'PC26-0418-1211',
+              subject: 'Cleaf S079 Navona & Saviola Ash sample + Stoke pickup',
+              unread: true,
+              status: 'Open',
+              updatedAt: 'Today · 09:58',
+              thread: [
+                {
+                  id: 't-2',
+                  sender: 'Nadia Al-Mansoor (WhatsApp)',
+                  role: 'customer',
+                  time: '09:58',
+                  text: 'Hi PanelCraft, following your wardrobe post on PC26-0418-1211—do you have Cleaf S079 and Saviola Ash offcuts we can inspect at Stoke-on-Trent today?',
+                },
+              ],
+            },
+            {
+              id: 'MSG-303',
+              code: 'FB-409',
+              channel: 'Facebook',
+              customer: 'Graham Whitaker',
+              handleOrPhone: 'Graham Whitaker (DIY)',
+              jobRef: 'PC26-0418-1211',
+              subject: 'Kronospan 8685 shelf cut quote & 2mm ABS edge option',
+              unread: false,
+              status: 'Replied',
+              updatedAt: 'Today · 08:30',
+              thread: [
+                {
+                  id: 't-3a',
+                  sender: 'Graham Whitaker',
+                  role: 'customer',
+                  time: '08:12',
+                  text: 'Hi, do you cut 18mm Kronospan white shelves for DIY home projects and price in £ Ex. 20% VAT?',
+                },
+                {
+                  id: 't-3b',
+                  sender: 'PanelCraft Stoke Desk',
+                  role: 'agent',
+                  time: '08:30',
+                  text: 'Yes Graham! We cut and edge Kronospan 18mm for DIY and trade customers, quoted in GBP £ (Ex. 20% VAT). Send over your sizes anytime.',
+                },
+              ],
+            },
+            {
+              id: 'MSG-304',
+              code: 'WA-519',
+              channel: 'WhatsApp',
+              customer: 'Rowan Pendelton',
+              handleOrPhone: '+44 7700 900231',
+              jobRef: 'CLIST-2612-014',
+              subject: 'Xylo Rovere 22×2mm ABS edgebanding batch confirmation',
+              unread: true,
+              status: 'Open',
+              updatedAt: 'Yesterday · 17:10',
+              thread: [
+                {
+                  id: 't-4',
+                  sender: 'Rowan Pendelton (WhatsApp)',
+                  role: 'customer',
+                  time: '17:10',
+                  text: 'Morning/evening team—confirming Xylo Rovere doors on CLIST-2612-014 need 22×2mm ABS on all 4 edges with micro-bevel.',
+                },
+              ],
+            },
+          ],
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          return {
+            ...def,
+            ...parsed,
+            composer: {
+              ...def.composer,
+              ...(parsed && parsed.composer ? parsed.composer : {}),
+              platforms: Array.isArray(parsed && parsed.composer && parsed.composer.platforms)
+                ? parsed.composer.platforms
+                : def.composer.platforms,
+              perPlatform: {
+                ...def.composer.perPlatform,
+                ...(parsed && parsed.composer && parsed.composer.perPlatform ? parsed.composer.perPlatform : {}),
+              },
+            },
+            integrations: {
+              Facebook: { ...def.integrations.Facebook, ...(parsed && parsed.integrations && parsed.integrations.Facebook ? parsed.integrations.Facebook : {}) },
+              Instagram: { ...def.integrations.Instagram, ...(parsed && parsed.integrations && parsed.integrations.Instagram ? parsed.integrations.Instagram : {}) },
+              WhatsApp: { ...def.integrations.WhatsApp, ...(parsed && parsed.integrations && parsed.integrations.WhatsApp ? parsed.integrations.WhatsApp : {}) },
+            },
+            posts: Array.isArray(parsed && parsed.posts) ? parsed.posts : def.posts,
+            messages: Array.isArray(parsed && parsed.messages) ? parsed.messages : def.messages,
+            undoStack: Array.isArray(parsed && parsed.undoStack) ? parsed.undoStack.slice(0, 15) : [],
+          };
+        } catch (_err) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              activeSection: state.activeSection,
+              inboxChannelFilter: state.inboxChannelFilter,
+              queueFormatFilter: state.queueFormatFilter,
+              queueStatusFilter: state.queueStatusFilter,
+              queueSearch: state.queueSearch,
+              selectedMessageId: state.selectedMessageId,
+              selectedPostId: state.selectedPostId,
+              printPreviewMode: state.printPreviewMode,
+              composer: state.composer,
+              integrations: state.integrations,
+              posts: state.posts,
+              messages: state.messages,
+              undoStack: state.undoStack.slice(0, 15),
+            })
+          );
+        } catch (_err) {
+          showSocialBanner('Browser storage full; changes stay active in current session.', 'warn', false);
+        }
+      }
+
+      function pushUndoSnapshot(label) {
+        state.undoStack.unshift({
+          label: label || 'Change',
+          composer: cloneObj(state.composer),
+          integrations: cloneObj(state.integrations),
+          posts: cloneObj(state.posts),
+          messages: cloneObj(state.messages),
+        });
+        if (state.undoStack.length > 15) state.undoStack.length = 15;
+        updateUndoControls();
+      }
+
+      function performUndo() {
+        if (!state.undoStack.length) return;
+        const snap = state.undoStack.shift();
+        state.composer = cloneObj(snap.composer);
+        state.integrations = cloneObj(snap.integrations);
+        state.posts = cloneObj(snap.posts);
+        state.messages = cloneObj(snap.messages);
+        saveState();
+        updateUndoControls();
+        renderAll();
+        showSocialBanner('Undid: ' + snap.label, 'info', false);
+      }
+
+      function updateUndoControls() {
+        const btn = document.getElementById('btnUndoSocialAction');
+        const badge = document.getElementById('undoSocialBadge');
+        const bannerUndo = document.getElementById('socialBannerUndoBtn');
+        const c = state.undoStack.length;
+        if (btn) btn.disabled = c === 0;
+        if (badge) badge.textContent = String(c);
+        if (bannerUndo) {
+          if (c > 0) bannerUndo.classList.remove('hidden');
+          else bannerUndo.classList.add('hidden');
+        }
+      }
+
+      let bannerTimer = null;
+      function showSocialBanner(message, type, allowUndo) {
+        const container = document.getElementById('socialBannerContainer');
+        const banner = document.getElementById('socialBanner');
+        const dot = document.getElementById('socialBannerDot');
+        const text = document.getElementById('socialBannerText');
+        const undoBtn = document.getElementById('socialBannerUndoBtn');
+        if (!container || !banner || !dot || !text) return;
+
+        text.textContent = String(message || '');
+        container.classList.remove('hidden');
+
+        dot.className =
+          'w-2.5 h-2.5 rounded-full shrink-0 ' +
+          (type === 'warn'
+            ? 'bg-amber-500'
+            : type === 'error'
+            ? 'bg-rose-500'
+            : type === 'info'
+            ? 'bg-blue-500'
+            : 'bg-emerald-500');
+
+        banner.className =
+          'w-full rounded-xl border px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm font-medium shadow-xs ' +
+          (type === 'warn'
+            ? 'bg-amber-50 border-amber-200 text-amber-950'
+            : type === 'error'
+            ? 'bg-rose-50 border-rose-200 text-rose-950'
+            : type === 'info'
+            ? 'bg-blue-50 border-blue-200 text-blue-950'
+            : 'bg-white border-[#E5E9F0] text-[#0F172A]');
+
+        if (undoBtn) {
+          if (allowUndo && state.undoStack.length > 0) undoBtn.classList.remove('hidden');
+          else undoBtn.classList.add('hidden');
+        }
+
+        if (bannerTimer) clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => {
+          container.classList.add('hidden');
+        }, 4500);
+      }
+
+      function escapeHtml(val) {
+        return String(val == null ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function nowTimeStamp() {
+        const d = new Date();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `Today · ${hh}:${mm}`;
+      }
+
+      function getConnectedCoreCount() {
+        return CORE_PLATFORMS.filter((p) => Boolean(state.integrations[p] && state.integrations[p].connected)).length;
+      }
+
+      function updateHeaderStats() {
+        const conn = getConnectedCoreCount();
+        const totalPosts = state.posts.length;
+        const schedCount = state.posts.filter((p) => p.status === 'Scheduled').length;
+        const unreadCount = state.messages.filter((m) => Boolean(m.unread)).length;
+
+        const cEl = document.getElementById('headerConnectedCount');
+        const pEl = document.getElementById('headerPostsTotal');
+        const sEl = document.getElementById('headerScheduledMeta');
+        const uEl = document.getElementById('headerUnreadCount');
+        const printBtn = document.getElementById('printSchedBtnLabel');
+
+        if (cEl) cEl.textContent = `${conn} / 3`;
+        if (pEl) pEl.textContent = String(totalPosts);
+        if (sEl) sEl.textContent = `(${schedCount} scheduled)`;
+        if (uEl) uEl.textContent = String(unreadCount);
+        if (printBtn) printBtn.textContent = state.printPreviewMode ? 'Exit Print Sheet' : 'Print Schedule';
+      }
+
+      function renderSidebarNav() {
+        const nav = document.getElementById('socialSidebarNav');
+        if (!nav) return;
+
+        const q = (state.navSearch || '').trim().toLowerCase();
+
+        const counts = {
+          CH_ALL: state.posts.length + state.messages.length,
+          CH_FACEBOOK: state.posts.filter((p) => p.platforms.includes('Facebook')).length + state.messages.filter((m) => m.channel === 'Facebook').length,
+          CH_INSTAGRAM: state.posts.filter((p) => p.platforms.includes('Instagram')).length + state.messages.filter((m) => m.channel === 'Instagram').length,
+          CH_WHATSAPP: state.posts.filter((p) => p.platforms.includes('WhatsApp')).length + state.messages.filter((m) => m.channel === 'WhatsApp').length,
+          CH_YOUTUBE: state.posts.filter((p) => p.platforms.includes('YouTube')).length,
+          CH_TIKTOK: state.posts.filter((p) => p.platforms.includes('TikTok')).length,
+          CH_EMAIL: state.posts.filter((p) => p.platforms.includes('Email')).length,
+          POSTING_STUDIO: null,
+          VIEW_REELS: state.posts.filter((p) => p.format === 'Reel').length,
+          VIEW_FEED_POSTS: state.posts.filter((p) => p.format === 'Feed Post').length,
+          VIEW_MESSAGES: state.messages.filter((m) => m.unread).length,
+          VIEW_SCHEDULED: state.posts.filter((p) => p.status === 'Scheduled' || p.status === 'Draft').length,
+          SETUP_INTEGRATIONS: getConnectedCoreCount(),
+          SETUP_TEMPLATES: SHOOT_PRESETS.length,
+        };
+
+        const groups = [
+          {
+            title: 'CHANNELS',
+            items: [
+              { id: 'CH_ALL', label: 'All Channels', count: counts.CH_ALL, badge: null },
+              { id: 'CH_FACEBOOK', label: 'Facebook', count: counts.CH_FACEBOOK, badge: state.integrations.Facebook.connected ? 'ON' : 'OFF' },
+              { id: 'CH_INSTAGRAM', label: 'Instagram', count: counts.CH_INSTAGRAM, badge: state.integrations.Instagram.connected ? 'ON' : 'OFF' },
+              { id: 'CH_WHATSAPP', label: 'WhatsApp', count: counts.CH_WHATSAPP, badge: state.integrations.WhatsApp.connected ? 'ON' : 'OFF' },
+              { id: 'CH_YOUTUBE', label: 'YouTube', count: counts.CH_YOUTUBE, badge: 'etc.' },
+              { id: 'CH_TIKTOK', label: 'TikTok & Shorts', count: counts.CH_TIKTOK, badge: 'etc.' },
+              { id: 'CH_EMAIL', label: 'Email & Trade List', count: counts.CH_EMAIL, badge: 'etc.' },
+            ],
+          },
+          {
+            title: 'PUBLISHING & INBOX',
+            items: [
+              { id: 'POSTING_STUDIO', label: 'Dedicated Posting Studio', count: null, badge: 'POST / REEL' },
+              { id: 'VIEW_REELS', label: 'Reels & Short Video', count: counts.VIEW_REELS, badge: null },
+              { id: 'VIEW_FEED_POSTS', label: 'Feed Posts & Carousels', count: counts.VIEW_FEED_POSTS, badge: null },
+              { id: 'VIEW_MESSAGES', label: 'Messages & Inbox', count: counts.VIEW_MESSAGES, badge: 'Unread' },
+              { id: 'VIEW_SCHEDULED', label: 'Scheduled & Queue', count: counts.VIEW_SCHEDULED, badge: null },
+            ],
+          },
+          {
+            title: 'INTEGRATIONS & SETUP',
+            items: [
+              { id: 'SETUP_INTEGRATIONS', label: 'Platform Integrations (3-Platform Setup)', count: counts.SETUP_INTEGRATIONS, badge: '/3' },
+              { id: 'SETUP_TEMPLATES', label: 'Templates & Presets', count: counts.SETUP_TEMPLATES, badge: null },
+            ],
+          },
+        ];
+
+        const html = groups
+          .map((grp) => {
+            const matched = grp.items.filter(
+              (it) => !q || it.label.toLowerCase().includes(q) || grp.title.toLowerCase().includes(q)
+            );
+            if (!matched.length) return '';
+
+            const rows = matched
+              .map((item) => {
+                const isActive = !state.printPreviewMode && state.activeSection === item.id;
+                return `
+                  <button
+                    type="button"
+                    data-social-nav="${escapeHtml(item.id)}"
+                    class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition cursor-pointer ${
+                      isActive
+                        ? 'bg-[#0F172A] text-white font-semibold shadow-xs'
+                        : 'text-[#334155] hover:bg-[#F1F5F9] font-medium'
+                    }"
+                  >
+                    <span class="truncate">${escapeHtml(item.label)}</span>
+                    <span class="flex items-center gap-1.5 shrink-0">
+                      ${
+                        item.count !== null
+                          ? `<span class="font-mono text-[11px] px-1.5 py-0.5 rounded-md tabular-nums ${
+                              isActive ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-700'
+                            }">${item.count}</span>`
+                          : ''
+                      }
+                      ${
+                        item.badge
+                          ? `<span class="font-mono text-[10px] font-semibold ${
+                              isActive ? 'text-blue-300' : 'text-[#64748B]'
+                            }">${escapeHtml(item.badge)}</span>`
+                          : ''
+                      }
+                    </span>
+                  </button>
+                `;
+              })
+              .join('');
+
+            return `
+              <div class="space-y-1">
+                <div class="px-2.5 text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                  ${escapeHtml(grp.title)}
+                </div>
+                <div class="space-y-0.5">${rows}</div>
+              </div>
+            `;
+          })
+          .join('');
+
+        nav.innerHTML = html || `<div class="px-3 py-4 text-xs text-[#64748B] text-center">No matching sections.</div>`;
+      }
+
+      function getCurrentPreset() {
+        return SHOOT_PRESETS.find((p) => p.id === state.composer.presetId) || SHOOT_PRESETS[0];
+      }
+
+      // 1. Dedicated Posting Studio View (Feed Post vs Reel, Facebook/Instagram/WhatsApp customization + Live Previews)
+      function renderDedicatedPostingStudioHtml(showHeadingBanner) {
+        const comp = state.composer;
+        const preset = getCurrentPreset();
+        const activeTab = comp.activePlatformTab || 'Instagram';
+        const activePlatCopy = comp.perPlatform[activeTab] || comp.baseCaption || '';
+
+        const presetCardsHtml = SHOOT_PRESETS.map((p) => {
+          const selected = comp.presetId === p.id;
+          return `
+            <button
+              type="button"
+              data-apply-shoot-preset="${escapeHtml(p.id)}"
+              class="text-left rounded-xl border p-3 transition cursor-pointer space-y-1 ${
+                selected
+                  ? 'border-[#0F172A] bg-[#0F172A] text-white shadow-xs'
+                  : 'border-[#E5E9F0] bg-[#FAFBFD] hover:bg-white text-[#0F172A]'
+              }"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                  selected ? 'bg-white/15 text-blue-200' : 'bg-blue-50 text-blue-700'
+                }">${escapeHtml(p.format)}</span>
+                <span class="font-mono text-[10px] ${selected ? 'text-slate-300' : 'text-[#64748B]'}">${escapeHtml(p.jobRef)}</span>
+              </div>
+              <div class="text-xs font-bold leading-snug line-clamp-2">${escapeHtml(p.label)}</div>
+            </button>
+          `;
+        }).join('');
+
+        const platformCheckboxesHtml = ALL_CHANNELS.map((ch) => {
+          const checked = comp.platforms.includes(ch);
+          const isCore = CORE_PLATFORMS.includes(ch);
+          const isConn = isCore ? Boolean(state.integrations[ch] && state.integrations[ch].connected) : true;
+          return `
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-semibold cursor-pointer select-none transition ${
+              checked
+                ? 'border-blue-300 bg-blue-50/80 text-blue-900'
+                : 'border-[#E5E9F0] bg-[#FAFBFD] text-[#475569] hover:bg-white'
+            }">
+              <input
+                type="checkbox"
+                data-toggle-composer-platform="${escapeHtml(ch)}"
+                ${checked ? 'checked' : ''}
+                class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+              />
+              <span>${escapeHtml(ch)}</span>
+              ${
+                isCore
+                  ? `<span class="w-2 h-2 rounded-full ${isConn ? 'bg-emerald-500' : 'bg-amber-400'}"></span>`
+                  : `<span class="text-[10px] text-[#64748B]">etc.</span>`
+              }
+            </label>
+          `;
+        }).join('');
+
+        const platCustomTabsHtml = CORE_PLATFORMS.map((pl) => {
+          const active = activeTab === pl;
+          return `
+            <button
+              type="button"
+              data-composer-plat-tab="${escapeHtml(pl)}"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                active ? 'bg-[#0F172A] text-white' : 'text-[#475569] hover:text-[#0F172A]'
+              }"
+            >
+              ${escapeHtml(pl)} Copy
+            </button>
+          `;
+        }).join('');
+
+        const snippetsHtml = CAPTION_SNIPPETS.map(
+          (sn) => `
+          <button
+            type="button"
+            data-insert-snippet="${escapeHtml(sn.text)}"
+            class="px-2.5 py-1 rounded-lg border border-[#DCE3EE] bg-white hover:bg-slate-100 text-[11px] font-semibold text-[#334155] cursor-pointer"
+          >
+            + ${escapeHtml(sn.label)}
+          </button>
+        `
+        ).join('');
+
+        // Media preview visual
+        const hasCustomUrl = Boolean((comp.mediaUrl || '').trim());
+        const mediaVisualHtml = hasCustomUrl
+          ? `
+            <div class="rounded-xl border border-[#E5E9F0] bg-slate-900 text-white p-3 space-y-2">
+              <div class="flex items-center justify-between text-[11px] font-mono text-slate-300">
+                <span>${escapeHtml(comp.format)} · ${escapeHtml(comp.aspectRatio)}</span>
+                <span>CUSTOM MEDIA</span>
+              </div>
+              <div class="rounded-lg bg-slate-800 border border-slate-700 p-3 text-xs font-mono break-all text-blue-200">
+                ${escapeHtml(comp.mediaUrl)}
+              </div>
+              ${
+                comp.mediaFileName
+                  ? `<div class="text-[11px] text-emerald-300 font-medium">Staged file: ${escapeHtml(comp.mediaFileName)}</div>`
+                  : ''
+              }
+            </div>
+          `
+          : `
+            <div class="rounded-xl bg-gradient-to-br ${escapeHtml(preset.visualPalette)} text-white p-4 flex flex-col justify-between min-h-[140px]">
+              <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
+                <span class="px-2 py-0.5 rounded bg-white/15 font-bold">${escapeHtml(comp.format.toUpperCase())}</span>
+                <span class="text-slate-200">${escapeHtml(comp.aspectRatio)}</span>
+              </div>
+              <div class="space-y-1 my-2">
+                <div class="text-sm font-bold leading-snug">${escapeHtml(comp.title || preset.title)}</div>
+                <div class="text-[11px] text-slate-200">${escapeHtml(preset.visualCaption)}</div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] font-mono text-amber-200 pt-2 border-t border-white/15">
+                <span>${escapeHtml(comp.jobRef || preset.jobRef)}</span>
+                <span>CTA: ${escapeHtml(comp.ctaLabel || preset.ctaLabel)}</span>
+              </div>
+            </div>
+          `;
+
+        const igHandle = state.integrations.Instagram.handle || '@panelcraft.uk';
+        const fbPageName = state.integrations.Facebook.pageName || 'PanelCraft Bespoke Joinery & Cutting (UK)';
+        const waName = state.integrations.WhatsApp.displayName || 'PanelCraft Trade & Cutlist Desk';
+
+        return `
+          <section id="dedicatedPostingStudio" class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-5">
+            ${
+              showHeadingBanner
+                ? `
+              <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3 border-b border-[#E5E9F0]">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Dedicated Posting Studio — Reels, Feed Posts &amp; WhatsApp</h2>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                      Multi-Platform Composer
+                    </span>
+                  </div>
+                  <p class="text-xs text-[#64748B] mt-0.5">
+                    Compose workshop Reels and Feed Posts for Facebook, Instagram, and WhatsApp with per-platform copy, live previews, and instant publishing or scheduling.
+                  </p>
+                </div>
+
+                <!-- Feed Post vs Reel Toggle -->
+                <div class="flex items-center gap-1.5 bg-[#F4F6F9] p-1 rounded-xl border border-[#E5E9F0] self-start md:self-auto no-print">
+                  <button
+                    type="button"
+                    data-composer-format="Feed Post"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                      comp.format === 'Feed Post' ? 'bg-[#0F172A] text-white' : 'text-[#475569] hover:text-[#0F172A]'
+                    }"
+                  >
+                    Feed Post
+                  </button>
+                  <button
+                    type="button"
+                    data-composer-format="Reel"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                      comp.format === 'Reel' ? 'bg-[#0F172A] text-white' : 'text-[#475569] hover:text-[#0F172A]'
+                    }"
+                  >
+                    Reel / Short Video
+                  </button>
+                </div>
+              </div>
+            `
+                : ''
+            }
+
+            <!-- Workshop Shoot Presets -->
+            <div class="space-y-2 no-print">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                Workshop Shoot Presets (Egger · Kronospan · Cleaf · Xylo · Saviola)
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
+                ${presetCardsHtml}
+              </div>
+            </div>
+
+            <!-- Main Composer + Live Multi-Platform Preview Grid -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+              <!-- Left Composer Controls (7 cols) -->
+              <div class="xl:col-span-7 space-y-4">
+                <!-- Target Platforms -->
+                <div class="space-y-1.5">
+                  <label class="block text-xs font-semibold text-[#334155]">Publish To Platforms</label>
+                  <div class="flex flex-wrap items-center gap-2">
+                    ${platformCheckboxesHtml}
+                  </div>
+                </div>
+
+                <!-- Title, Job Ref & Aspect Ratio -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div class="sm:col-span-2">
+                    <label for="compTitleInput" class="block text-xs font-semibold text-[#334155] mb-1">Post / Reel Title</label>
+                    <input
+                      id="compTitleInput"
+                      type="text"
+                      value="${escapeHtml(comp.title)}"
+                      class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-xs sm:text-sm font-semibold text-[#0F172A]"
+                    />
+                  </div>
+                  <div>
+                    <label for="compJobRefInput" class="block text-xs font-semibold text-[#334155] mb-1">Cutlist / Job Ref</label>
+                    <input
+                      id="compJobRefInput"
+                      type="text"
+                      value="${escapeHtml(comp.jobRef)}"
+                      class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white font-mono text-xs sm:text-sm text-[#0F172A]"
+                    />
+                  </div>
+                </div>
+
+                <!-- Media URL / File Staging + CTA -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="compMediaUrlInput" class="block text-xs font-semibold text-[#334155] mb-1">Media / Reel Video URL (Optional)</label>
+                    <input
+                      id="compMediaUrlInput"
+                      type="text"
+                      value="${escapeHtml(comp.mediaUrl)}"
+                      placeholder="https://... or choose workshop preset above"
+                      class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-xs text-[#0F172A]"
+                    />
+                  </div>
+                  <div>
+                    <label for="compMediaFileInput" class="block text-xs font-semibold text-[#334155] mb-1">Stage Local Photo / Reel Clip</label>
+                    <input
+                      id="compMediaFileInput"
+                      type="file"
+                      accept="image/*,video/*"
+                      class="w-full px-2.5 py-1.5 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs text-[#475569] file:mr-2 file:px-2.5 file:py-1 file:rounded-lg file:border-0 file:bg-slate-900 file:text-white file:text-xs file:font-semibold"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label for="compAspectInput" class="block text-xs font-semibold text-[#334155] mb-1">Aspect / Format Spec</label>
+                    <input
+                      id="compAspectInput"
+                      type="text"
+                      value="${escapeHtml(comp.aspectRatio)}"
+                      class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs text-[#0F172A]"
+                    />
+                  </div>
+                  <div>
+                    <label for="compCtaInput" class="block text-xs font-semibold text-[#334155] mb-1">Workshop CTA Button</label>
+                    <input
+                      id="compCtaInput"
+                      type="text"
+                      value="${escapeHtml(comp.ctaLabel)}"
+                      class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs text-[#0F172A]"
+                    />
+                  </div>
+                  <div>
+                    <label for="compScheduleInput" class="block text-xs font-semibold text-[#334155] mb-1">Schedule Date &amp; Time</label>
+                    <input
+                      id="compScheduleInput"
+                      type="datetime-local"
+                      value="${escapeHtml(comp.scheduleAt)}"
+                      class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-xs text-[#0F172A]"
+                    />
+                  </div>
+                </div>
+
+                <!-- Per-Platform Customization Box -->
+                <div class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-[#0F172A]">Per-Platform Copy Customization</span>
+                    <div class="flex items-center gap-1 bg-[#F4F6F9] p-1 rounded-xl border border-[#E5E9F0]">
+                      ${platCustomTabsHtml}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="compPlatformCopyTextarea" class="block text-xs font-semibold text-[#334155] mb-1">
+                      ${escapeHtml(activeTab)} Caption / Message
+                    </label>
+                    <textarea
+                      id="compPlatformCopyTextarea"
+                      rows="3"
+                      class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs sm:text-sm text-[#0F172A]"
+                    >${escapeHtml(activePlatCopy)}</textarea>
+                  </div>
+
+                  <div>
+                    <label for="compIgHashtagsInput" class="block text-xs font-semibold text-[#334155] mb-1">
+                      Instagram / Reel Hashtags
+                    </label>
+                    <input
+                      id="compIgHashtagsInput"
+                      type="text"
+                      value="${escapeHtml(comp.igHashtags)}"
+                      class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs text-blue-800 font-medium"
+                    />
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-1.5 pt-1 no-print">
+                    <span class="text-[11px] font-semibold text-[#64748B] mr-1">Insert snippet:</span>
+                    ${snippetsHtml}
+                  </div>
+                </div>
+
+                <!-- Publish / Schedule / Draft Buttons -->
+                <div class="flex flex-wrap items-center gap-2.5 pt-1 no-print">
+                  <button
+                    id="btnComposerPublishNow"
+                    type="button"
+                    class="px-4 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-semibold transition shadow-xs cursor-pointer"
+                  >
+                    Publish Now
+                  </button>
+                  <button
+                    id="btnComposerSaveSchedule"
+                    type="button"
+                    class="px-4 py-2.5 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+                  >
+                    Save to Schedule
+                  </button>
+                  <button
+                    id="btnComposerSaveDraft"
+                    type="button"
+                    class="px-3.5 py-2.5 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-50 text-[#0F172A] text-xs sm:text-sm font-semibold transition cursor-pointer"
+                  >
+                    Save Draft
+                  </button>
+                </div>
+              </div>
+
+              <!-- Right Live Multi-Platform Preview Column (5 cols) -->
+              <div class="xl:col-span-5 rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Live Multi-Platform Preview</span>
+                  <span class="font-mono text-[11px] font-semibold text-blue-700">${escapeHtml(comp.platforms.join(' · ') || 'No channel')}</span>
+                </div>
+
+                <!-- Media Stage -->
+                ${mediaVisualHtml}
+
+                <!-- Facebook Card Preview -->
+                <div class="rounded-xl border border-[#E5E9F0] bg-white p-3 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-[#0F172A]">Facebook &middot; ${escapeHtml(fbPageName)}</span>
+                    <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-mono text-[10px] font-bold">FB</span>
+                  </div>
+                  <p class="text-xs text-[#334155] leading-relaxed">${escapeHtml(comp.perPlatform.Facebook || comp.baseCaption)}</p>
+                </div>
+
+                <!-- Instagram Reel / Post Preview -->
+                <div class="rounded-xl border border-[#E5E9F0] bg-white p-3 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-[#0F172A]">Instagram &middot; ${escapeHtml(igHandle)}</span>
+                    <span class="px-2 py-0.5 rounded bg-pink-50 text-pink-700 font-mono text-[10px] font-bold">IG ${escapeHtml(comp.format)}</span>
+                  </div>
+                  <p class="text-xs text-[#334155] leading-relaxed">${escapeHtml(comp.perPlatform.Instagram || comp.baseCaption)}</p>
+                  <div class="text-[11px] font-medium text-blue-700">${escapeHtml(comp.igHashtags)}</div>
+                </div>
+
+                <!-- WhatsApp Bubble Preview -->
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-emerald-950">WhatsApp &middot; ${escapeHtml(waName)}</span>
+                    <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono text-[10px] font-bold">WA</span>
+                  </div>
+                  <p class="text-xs text-emerald-950 leading-relaxed">${escapeHtml(comp.perPlatform.WhatsApp || comp.baseCaption)}</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      // 2. Messages & Inbox Section (Facebook, Instagram, WhatsApp, or All)
+      function getFilteredInboxMessages() {
+        let list = state.messages.slice();
+        if (state.inboxChannelFilter !== 'ALL') {
+          list = list.filter((m) => m.channel === state.inboxChannelFilter);
+        }
+        return list;
+      }
+
+      function renderMessagesInboxHtml(headingTitle, subtitleText) {
+        const list = getFilteredInboxMessages();
+        const activeMsg = list.find((m) => m.id === state.selectedMessageId) || list[0] || null;
+
+        const chTabs = ['ALL', 'Facebook', 'Instagram', 'WhatsApp']
+          .map((ch) => {
+            const active = state.inboxChannelFilter === ch;
+            return `
+              <button
+                type="button"
+                data-inbox-ch-filter="${escapeHtml(ch)}"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  active ? 'bg-[#0F172A] text-white' : 'text-[#475569] hover:text-[#0F172A]'
+                }"
+              >
+                ${escapeHtml(ch === 'ALL' ? 'All Inbox' : ch)}
+              </button>
+            `;
+          })
+          .join('');
+
+        const listItemsHtml = list.length
+          ? list
+              .map((m) => {
+                const selected = activeMsg && m.id === activeMsg.id;
+                return `
+                  <button
+                    type="button"
+                    data-select-inbox-msg="${escapeHtml(m.id)}"
+                    class="w-full text-left p-3 rounded-xl border transition cursor-pointer space-y-1 ${
+                      selected
+                        ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                        : 'border-[#E5E9F0] bg-[#FAFBFD] hover:bg-white text-[#0F172A]'
+                    }"
+                  >
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-[11px] font-bold ${selected ? 'text-blue-300' : 'text-blue-700'}">${escapeHtml(m.code)} · ${escapeHtml(m.channel)}</span>
+                      <span class="font-mono text-[10px] ${selected ? 'text-slate-300' : 'text-[#64748B]'}">${escapeHtml(m.updatedAt)}</span>
+                    </div>
+                    <div class="text-xs font-bold flex items-center gap-1.5">
+                      ${m.unread ? `<span class="w-2 h-2 rounded-full bg-blue-500 shrink-0"></span>` : ''}
+                      <span class="truncate">${escapeHtml(m.customer)}</span>
+                    </div>
+                    <div class="text-xs line-clamp-1 ${selected ? 'text-slate-200' : 'text-[#475569]'}">${escapeHtml(m.subject)}</div>
+                  </button>
+                `;
+              })
+              .join('')
+          : `<div class="text-xs text-[#64748B] text-center py-6">No customer messages in this channel.</div>`;
+
+        const cannedButtonsHtml = CANNED_REPLIES.map(
+          (c) => `
+          <button
+            type="button"
+            data-use-canned-reply="${escapeHtml(c.text)}"
+            class="px-2.5 py-1 rounded-lg border border-[#DCE3EE] bg-white hover:bg-slate-100 text-[11px] font-semibold text-[#334155] cursor-pointer"
+          >
+            + ${escapeHtml(c.title)}
+          </button>
+        `
+        ).join('');
+
+        const threadHtml = activeMsg
+          ? `
+            <div class="rounded-2xl border border-[#E5E9F0] bg-white p-4 space-y-3.5">
+              <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[#E5E9F0]">
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[11px] font-bold">${escapeHtml(activeMsg.code)}</span>
+                    <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-800 font-mono text-[11px] font-bold">${escapeHtml(activeMsg.jobRef)}</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-800 text-[11px] font-semibold">${escapeHtml(activeMsg.channel)}</span>
+                  </div>
+                  <h3 class="text-sm sm:text-base font-bold text-[#0F172A] mt-1">${escapeHtml(activeMsg.subject)}</h3>
+                  <div class="text-xs text-[#64748B]">${escapeHtml(activeMsg.customer)} &middot; <span class="font-mono">${escapeHtml(activeMsg.handleOrPhone)}</span></div>
+                </div>
+
+                <div class="flex items-center gap-2 no-print">
+                  <button
+                    type="button"
+                    data-toggle-msg-read="${escapeHtml(activeMsg.id)}"
+                    class="px-3 py-1.5 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] hover:bg-slate-100 text-xs font-semibold text-[#0F172A] cursor-pointer"
+                  >
+                    ${activeMsg.unread ? 'Mark Read' : 'Mark Unread'}
+                  </button>
+                  <button
+                    type="button"
+                    data-resolve-msg="${escapeHtml(activeMsg.id)}"
+                    class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer"
+                  >
+                    ${activeMsg.status === 'Resolved' ? 'Resolved ✓' : 'Resolve'}
+                  </button>
+                </div>
+              </div>
+
+              <div class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
+                ${(activeMsg.thread || [])
+                  .map(
+                    (t) => `
+                  <div class="rounded-xl border border-[#E5E9F0] p-3 text-xs ${
+                    t.role === 'customer' ? 'bg-[#FAFBFD]' : 'bg-blue-50/70 border-blue-100'
+                  }">
+                    <div class="flex items-center justify-between text-[11px] text-[#64748B] mb-1">
+                      <strong class="text-[#0F172A]">${escapeHtml(t.sender)}</strong>
+                      <span class="font-mono">${escapeHtml(t.time)}</span>
+                    </div>
+                    <div class="text-[#1E293B] leading-relaxed">${escapeHtml(t.text)}</div>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5 pt-1 no-print">
+                ${cannedButtonsHtml}
+              </div>
+
+              <form id="inboxQuickReplyForm" data-msg-id="${escapeHtml(activeMsg.id)}" class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-[#E5E9F0] no-print">
+                <input
+                  id="inboxQuickReplyInput"
+                  type="text"
+                  placeholder="Reply to ${escapeHtml(activeMsg.customer)} on ${escapeHtml(activeMsg.channel)}..."
+                  class="flex-1 px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-xs sm:text-sm text-[#0F172A]"
+                />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0">
+                  Send Reply
+                </button>
+              </form>
+            </div>
+          `
+          : `<div class="rounded-2xl border border-[#E5E9F0] bg-white p-6 text-xs text-[#64748B] text-center">Select a conversation to view messages.</div>`;
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">${escapeHtml(headingTitle)}</h2>
+                <p class="text-xs text-[#64748B]">${escapeHtml(subtitleText)}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1 bg-[#F4F6F9] p-1 rounded-xl border border-[#E5E9F0] no-print">
+                ${chTabs}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+              <div class="xl:col-span-5 rounded-2xl border border-[#E5E9F0] bg-white p-3 space-y-2 max-h-[500px] overflow-y-auto">
+                ${listItemsHtml}
+              </div>
+              <div class="xl:col-span-7">
+                ${threadHtml}
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      // 3. Platform Integrations Settings (3 Core Platforms: Facebook, Instagram, WhatsApp)
+      function renderIntegrationsSettingsHtml() {
+        const fb = state.integrations.Facebook;
+        const ig = state.integrations.Instagram;
+        const wa = state.integrations.WhatsApp;
+
+        return `
+          <section id="platformIntegrationsSection" class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E5E9F0]">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Platform Integrations — 3-Platform Setup</h2>
+                <p class="text-xs text-[#64748B]">
+                  Configure Facebook Page, Instagram Business (@panelcraft.uk), and WhatsApp Business API credentials, auto-publishing, and inbox sync.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
+              <!-- Facebook Card -->
+              <article class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-3.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="text-base font-bold text-[#0F172A]">Facebook Page</h3>
+                    <div class="text-xs text-[#64748B] font-mono">Last synced: ${escapeHtml(fb.lastSynced)}</div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${
+                    fb.connected ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                  }">${fb.connected ? 'Connected' : 'Disconnected'}</span>
+                </div>
+
+                <div>
+                  <label for="intFbPageName" class="block text-xs font-semibold text-[#334155] mb-1">Page Name</label>
+                  <input id="intFbPageName" type="text" value="${escapeHtml(fb.pageName)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs text-[#0F172A]" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label for="intFbPageId" class="block text-xs font-semibold text-[#334155] mb-1">Page ID</label>
+                    <input id="intFbPageId" type="text" value="${escapeHtml(fb.pageId)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white font-mono text-xs text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label for="intFbToken" class="block text-xs font-semibold text-[#334155] mb-1">Graph Token</label>
+                    <input id="intFbToken" type="text" value="${escapeHtml(fb.tokenPreview)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white font-mono text-xs text-[#0F172A]" />
+                  </div>
+                </div>
+
+                <div class="space-y-1.5 text-xs pt-1">
+                  <label class="flex items-center justify-between cursor-pointer">
+                    <span class="font-medium text-[#334155]">Connected &amp; Active</span>
+                    <input id="intFbConnected" type="checkbox" ${fb.connected ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-blue-600" />
+                  </label>
+                  <label class="flex items-center justify-between cursor-pointer">
+                    <span class="font-medium text-[#334155]">Auto-Publish Reels &amp; Feed Posts</span>
+                    <input id="intFbAutoPublish" type="checkbox" ${fb.autoPublishReels ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-blue-600" />
+                  </label>
+                  <label class="flex items-center justify-between cursor-pointer">
+                    <span class="font-medium text-[#334155]">Sync Facebook Messenger Inbox</span>
+                    <input id="intFbSyncMsg" type="checkbox" ${fb.syncMessages ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-blue-600" />
+                  </label>
+                </div>
+
+                <div class="flex items-center gap-2 pt-2 border-t border-[#E5E9F0]">
+                  <button type="button" data-test-platform="Facebook" class="flex-1 py-2 px-3 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-100 text-xs font-semibold text-[#0F172A] cursor-pointer">
+                    Test Connection
+                  </button>
+                  <button type="button" id="btnSaveFacebookIntegration" class="flex-1 py-2 px-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                    Save Facebook
+                  </button>
+                </div>
+              </article>
+
+              <!-- Instagram Card -->
+              <article class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-3.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="text-base font-bold text-[#0F172A]">Instagram Business</h3>
+                    <div class="text-xs text-[#64748B] font-mono">Last synced: ${escapeHtml(ig.lastSynced)}</div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${
+                    ig.connected ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                  }">${ig.connected ? 'Connected' : 'Disconnected'}</span>
+                </div>
+
+                <div>
+                  <label for="intIgHandle" class="block text-xs font-semibold text-[#334155] mb-1">Business Handle</label>
+                  <input id="intIgHandle" type="text" value="${escapeHtml(ig.handle)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white font-mono text-xs text-[#0F172A]" />
+                </div>
+
+                <div>
+                  <label for="intIgUserId" class="block text-xs font-semibold text-[#334155] mb-1">IG User ID</label>
+                  <input id="intIgUserId" type="text" value="${escapeHtml(ig.igUserId)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white font-mono text-xs text-[#0F172A]" />
+                </div>
+
+                <div class="space-y-1.5 text-xs pt-1">
+                  <label class="flex items-center justify-between cursor-pointer">
+                    <span class="font-medium text-[#334155]">Connected &amp; Active</span>
+                    <input id="intIgConnected" type="checkbox" ${ig.connected ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-blue-600" />
+                  </label>
+                  <label class="flex items-center justify-between cursor-pointer">
+                    <span class="font-medium text-[#334155]">Reels &amp; Short Video Publishing</span>
+                    <input id="intIgAllowReels" type="checkbox" ${ig.allowReels ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-blue-600" />
+                  </label>
+                  <label class="flex items-center justify-between cursor-pointer">
+                    <span class="font-medium text-[#334155]">Sync Instagram DMs &amp; Replies</span>
+                    <input id="intIgSyncDm" type="checkbox" ${ig.syncDmsAndComments ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-blue-600" />
+                  </label>
+                </div>
+
+                <div class="flex items-center gap-2 pt-2 border-t border-[#E5E9F0]">
+                  <button type="button" data-test-platform="Instagram" class="flex-1 py-2 px-3 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-100 text-xs font-semibold text-[#0F172A] cursor-pointer">
+                    Test Connection
+                  </button>
+                  <button type="button" id="btnSaveInstagramIntegration" class="flex-1 py-2 px-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                    Save Instagram
+                  </button>
+                </div>
+              </article>
+
+              <!-- WhatsApp Business API Card -->
+              <article class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-3.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="text-base font-bold text-[#0F172A]">WhatsApp Business API</h3>
+                    <div class="text-xs text-[#64748B] font-mono">Last synced: ${escapeHtml(wa.lastSynced)}</div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${
+                    wa.connected ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                  }">${wa.connected ? 'Connected' : 'Disconnected'}</span>
+                </div>
+
+                <div>
+                  <label for="intWaDisplayName" class="block text-xs font-semibold text-[#334155] mb-1">Display Name</label>
+                  <input id="intWaDisplayName" type="text" value="${escapeHtml(wa.displayName)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs text-[#0F172A]" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label for="intWaPhoneId" class="block text-xs font-semibold text-[#334155] mb-1">Phone Number ID</label>
+                    <input id="intWaPhoneId" type="text" value="${escapeHtml(wa.phoneNumberId)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white font-mono text-xs text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label for="intWaWabaId" class="block text-xs font-semibold text-[#334155] mb-1">WABA ID</label>
+                    <input id="intWaWabaId" type="text" value="${escapeHtml(wa.wabaId)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white font-mono text-xs text-[#0F172A]" />
+                  </div>
+                </div>
+
+                <div class="space-y-1.5 text-xs pt-1">
+                  <label class="flex items-center justify-between cursor-pointer">
+                    <span class="font-medium text-[#334155]">Connected &amp; Active</span>
+                    <input id="intWaConnected" type="checkbox" ${wa.connected ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-blue-600" />
+                  </label>
+                  <label class="flex items-center justify-between cursor-pointer">
+                    <span class="font-medium text-[#334155]">Business Verified &amp; 24h Session Ready</span>
+                    <input id="intWaVerified" type="checkbox" ${wa.businessVerified ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-blue-600" />
+                  </label>
+                  <label class="flex items-center justify-between cursor-pointer">
+                    <span class="font-medium text-[#334155]">Approved Cutlist &amp; Promo Templates</span>
+                    <input id="intWaTemplates" type="checkbox" ${wa.templateApproved ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-blue-600" />
+                  </label>
+                </div>
+
+                <div class="flex items-center gap-2 pt-2 border-t border-[#E5E9F0]">
+                  <button type="button" data-test-platform="WhatsApp" class="flex-1 py-2 px-3 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-100 text-xs font-semibold text-[#0F172A] cursor-pointer">
+                    Test Ping
+                  </button>
+                  <button type="button" id="btnSaveWhatsAppIntegration" class="flex-1 py-2 px-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                    Save WhatsApp
+                  </button>
+                </div>
+              </article>
+            </div>
+          </section>
+        `;
+      }
+
+      // 4. Reels, Posts & Scheduled Queue Section
+      function getFilteredPostsQueue() {
+        let list = state.posts.slice();
+
+        if (state.activeSection === 'CH_FACEBOOK') list = list.filter((p) => p.platforms.includes('Facebook'));
+        else if (state.activeSection === 'CH_INSTAGRAM') list = list.filter((p) => p.platforms.includes('Instagram'));
+        else if (state.activeSection === 'CH_WHATSAPP') list = list.filter((p) => p.platforms.includes('WhatsApp'));
+        else if (state.activeSection === 'CH_YOUTUBE') list = list.filter((p) => p.platforms.includes('YouTube'));
+        else if (state.activeSection === 'CH_TIKTOK') list = list.filter((p) => p.platforms.includes('TikTok'));
+        else if (state.activeSection === 'CH_EMAIL') list = list.filter((p) => p.platforms.includes('Email'));
+        else if (state.activeSection === 'VIEW_REELS') list = list.filter((p) => p.format === 'Reel');
+        else if (state.activeSection === 'VIEW_FEED_POSTS') list = list.filter((p) => p.format === 'Feed Post');
+        else if (state.activeSection === 'VIEW_SCHEDULED') list = list.filter((p) => p.status === 'Scheduled' || p.status === 'Draft');
+
+        if (state.queueFormatFilter !== 'ALL') {
+          list = list.filter((p) => p.format === state.queueFormatFilter);
+        }
+        if (state.queueStatusFilter !== 'ALL') {
+          list = list.filter((p) => p.status === state.queueStatusFilter);
+        }
+
+        const q = (state.queueSearch || '').trim().toLowerCase();
+        if (q) {
+          list = list.filter(
+            (p) =>
+              String(p.title || '').toLowerCase().includes(q) ||
+              String(p.code || '').toLowerCase().includes(q) ||
+              String(p.jobRef || '').toLowerCase().includes(q) ||
+              String(p.decorTag || '').toLowerCase().includes(q) ||
+              String(p.caption || '').toLowerCase().includes(q)
+          );
+        }
+
+        return list;
+      }
+
+      function renderPostsQueueSectionHtml(headingTitle, subtitleText) {
+        const list = getFilteredPostsQueue();
+
+        const cardsHtml = list.length
+          ? list
+              .map((p) => {
+                const statusBadge =
+                  p.status === 'Published'
+                    ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">Published</span>'
+                    : p.status === 'Scheduled'
+                    ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800">Scheduled</span>'
+                    : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Draft</span>';
+
+                const platPills = (p.platforms || [])
+                  .map(
+                    (pl) =>
+                      `<span class="px-2 py-0.5 rounded-md bg-white border border-[#E5E9F0] text-[11px] font-semibold text-[#334155]">${escapeHtml(pl)}</span>`
+                  )
+                  .join('');
+
+                return `
+                  <article class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 flex flex-col justify-between gap-3 print-break-inside-avoid">
+                    <div class="space-y-2">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-[11px] font-bold">${escapeHtml(p.code)}</span>
+                          <span class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-semibold">${escapeHtml(p.format)}</span>
+                          ${statusBadge}
+                        </div>
+                        <span class="font-mono text-[11px] text-[#64748B] tabular-nums">${escapeHtml(p.scheduleAt)}</span>
+                      </div>
+
+                      <h3 class="text-sm sm:text-[15px] font-bold text-[#0F172A]">${escapeHtml(p.title)}</h3>
+                      <p class="text-xs text-[#475569] line-clamp-2">${escapeHtml(p.caption)}</p>
+
+                      <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                        ${platPills}
+                        <span class="px-2 py-0.5 rounded-md bg-slate-100 font-mono text-[11px] font-semibold text-slate-700">${escapeHtml(p.jobRef)}</span>
+                      </div>
+                    </div>
+
+                    <div class="pt-2.5 border-t border-[#E5E9F0] flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
+                      <div class="font-mono text-[11px] text-[#475569]">
+                        Reach: <strong class="text-[#0F172A]">${Number(p.reach) || 0}</strong> &middot;
+                        Eng: <strong class="text-[#0F172A]">${Number(p.engagements) || 0}</strong> &middot;
+                        Leads: <strong class="text-blue-700">${Number(p.inquiries) || 0}</strong>
+                      </div>
+
+                      <div class="flex items-center gap-1.5 no-print">
+                        <button
+                          type="button"
+                          data-duplicate-post="${escapeHtml(p.id)}"
+                          class="px-2.5 py-1.5 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-100 text-xs font-semibold text-[#0F172A] cursor-pointer"
+                        >
+                          Duplicate
+                        </button>
+                        <button
+                          type="button"
+                          data-open-post-drawer="${escapeHtml(p.id)}"
+                          class="px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer"
+                        >
+                          Edit / View
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              })
+              .join('')
+          : `
+            <div class="col-span-2 rounded-2xl border border-dashed border-[#CBD5E1] bg-[#FAFBFD] p-8 text-center space-y-2">
+              <div class="text-sm font-bold text-[#0F172A]">No Reels or Posts match this filter</div>
+              <button type="button" id="btnResetQueueFilters" class="mt-2 px-3.5 py-1.5 rounded-xl bg-[#0F172A] text-white text-xs font-semibold cursor-pointer">
+                Reset Queue Filters
+              </button>
+            </div>
+          `;
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">${escapeHtml(headingTitle)}</h2>
+                <p class="text-xs text-[#64748B]">${escapeHtml(subtitleText)} &middot; Showing <span class="font-mono font-semibold text-[#0F172A] tabular-nums">${list.length}</span> item(s).</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                <input
+                  id="socialQueueSearchInput"
+                  type="text"
+                  value="${escapeHtml(state.queueSearch)}"
+                  placeholder="Search title, CLIST / PC26-, decor..."
+                  class="w-56 px-3 py-1.5 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white text-xs text-[#0F172A]"
+                />
+                <div class="flex items-center gap-1 bg-[#F4F6F9] p-1 rounded-xl border border-[#E5E9F0]">
+                  ${['ALL', 'Reel', 'Feed Post']
+                    .map(
+                      (fmt) => `
+                    <button
+                      type="button"
+                      data-queue-fmt="${escapeHtml(fmt)}"
+                      class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                        state.queueFormatFilter === fmt ? 'bg-[#0F172A] text-white' : 'text-[#475569] hover:text-[#0F172A]'
+                      }"
+                    >
+                      ${escapeHtml(fmt === 'ALL' ? 'All Formats' : fmt)}
+                    </button>
+                  `
+                    )
+                    .join('')}
+                </div>
+                <div class="flex items-center gap-1 bg-[#F4F6F9] p-1 rounded-xl border border-[#E5E9F0]">
+                  ${['ALL', 'Published', 'Scheduled', 'Draft']
+                    .map(
+                      (st) => `
+                    <button
+                      type="button"
+                      data-queue-st="${escapeHtml(st)}"
+                      class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                        state.queueStatusFilter === st ? 'bg-blue-600 text-white' : 'text-[#475569] hover:text-[#0F172A]'
+                      }"
+                    >
+                      ${escapeHtml(st === 'ALL' ? 'All Status' : st)}
+                    </button>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${cardsHtml}
+            </div>
+          </section>
+        `;
+      }
+
+      function renderPrintScheduleHtml() {
+        const rows = state.posts
+          .map(
+            (p) => `
+          <tr class="border-t border-[#E5E9F0]">
+            <td class="py-2.5 px-3 font-mono text-xs font-bold">${escapeHtml(p.code)}</td>
+            <td class="py-2.5 px-3 text-xs font-bold text-[#0F172A]">${escapeHtml(p.title)}</td>
+            <td class="py-2.5 px-3 text-xs font-semibold">${escapeHtml(p.format)}</td>
+            <td class="py-2.5 px-3 text-xs">${escapeHtml((p.platforms || []).join(', '))}</td>
+            <td class="py-2.5 px-3 font-mono text-xs">${escapeHtml(p.jobRef)}</td>
+            <td class="py-2.5 px-3 font-mono text-xs">${escapeHtml(p.scheduleAt)}</td>
+            <td class="py-2.5 px-3 text-xs font-semibold">${escapeHtml(p.status)}</td>
+          </tr>
+        `
+          )
+          .join('');
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E5E9F0]">
+              <div>
+                <h2 class="text-lg font-bold text-[#0F172A]">PanelCraft Content &amp; Reels Schedule — Print Sheet</h2>
+                <p class="text-xs text-[#64748B]">Stoke-on-Trent Workshop · Facebook, Instagram &amp; WhatsApp</p>
+              </div>
+              <div class="flex items-center gap-2 no-print">
+                <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-semibold cursor-pointer">Print Sheet</button>
+                <button type="button" id="btnExitPrintSchedule" class="px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-white text-xs font-semibold cursor-pointer">Back to Manager</button>
+              </div>
+            </div>
+            <div class="w-full overflow-x-auto rounded-xl border border-[#E5E9F0]">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-[#FAFBFD] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  <tr>
+                    <th class="py-2.5 px-3">Code</th>
+                    <th class="py-2.5 px-3">Title</th>
+                    <th class="py-2.5 px-3">Format</th>
+                    <th class="py-2.5 px-3">Platforms</th>
+                    <th class="py-2.5 px-3">Job Ref</th>
+                    <th class="py-2.5 px-3">Schedule</th>
+                    <th class="py-2.5 px-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderDynamicWorkspace() {
+        const container = document.getElementById('socialDynamicWorkspace');
+        if (!container) return;
+
+        if (state.printPreviewMode) {
+          container.innerHTML = renderPrintScheduleHtml();
+          return;
+        }
+
+        if (state.activeSection === 'POSTING_STUDIO') {
+          container.innerHTML =
+            renderDedicatedPostingStudioHtml(true) +
+            renderPostsQueueSectionHtml('Reels, Posts & Scheduled Queue', 'Track published Reels, scheduled carousels, and drafts.');
+          return;
+        }
+
+        if (state.activeSection === 'SETUP_INTEGRATIONS') {
+          container.innerHTML =
+            renderIntegrationsSettingsHtml() +
+            renderDedicatedPostingStudioHtml(true);
+          return;
+        }
+
+        if (state.activeSection === 'SETUP_TEMPLATES') {
+          container.innerHTML =
+            renderDedicatedPostingStudioHtml(true) +
+            renderMessagesInboxHtml('Customer Messages & Inbox', 'Reply to Instagram DMs, WhatsApp inquiries, and Facebook messages.');
+          return;
+        }
+
+        if (state.activeSection === 'VIEW_MESSAGES') {
+          container.innerHTML =
+            renderMessagesInboxHtml('Messages & Customer Inbox', 'Unified inquiries across Facebook, Instagram, and WhatsApp.') +
+            renderDedicatedPostingStudioHtml(true);
+          return;
+        }
+
+        if (state.activeSection === 'CH_FACEBOOK') {
+          state.inboxChannelFilter = 'Facebook';
+          container.innerHTML =
+            renderDedicatedPostingStudioHtml(true) +
+            renderPostsQueueSectionHtml('Facebook Reels & Posts', 'Content targeting your Facebook Page.') +
+            renderMessagesInboxHtml('Facebook Messenger Inbox', 'Direct inquiries from Facebook.');
+          return;
+        }
+
+        if (state.activeSection === 'CH_INSTAGRAM') {
+          state.inboxChannelFilter = 'Instagram';
+          container.innerHTML =
+            renderDedicatedPostingStudioHtml(true) +
+            renderPostsQueueSectionHtml('Instagram Reels & Feed Posts', 'Content targeting @panelcraft.uk.') +
+            renderMessagesInboxHtml('Instagram DMs & Replies', 'Direct messages from Instagram.');
+          return;
+        }
+
+        if (state.activeSection === 'CH_WHATSAPP') {
+          state.inboxChannelFilter = 'WhatsApp';
+          container.innerHTML =
+            renderDedicatedPostingStudioHtml(true) +
+            renderMessagesInboxHtml('WhatsApp Business Inbox', 'Customer cutlist, decor & pickup messages on WhatsApp.') +
+            renderPostsQueueSectionHtml('WhatsApp Broadcast & Reel Queue', 'Broadcasts and shared Reels.');
+          return;
+        }
+
+        const secTitleMap = {
+          CH_ALL: 'All Channels Overview',
+          CH_YOUTUBE: 'YouTube Channel & Shorts',
+          CH_TIKTOK: 'TikTok & Workshop Shorts',
+          CH_EMAIL: 'Email & Trade Dispatch List',
+          VIEW_REELS: 'Reels & Short Video Library',
+          VIEW_FEED_POSTS: 'Feed Posts & Carousels',
+          VIEW_SCHEDULED: 'Scheduled & Draft Queue',
+        };
+        const title = secTitleMap[state.activeSection] || 'Social Media Manager';
+
+        container.innerHTML =
+          renderPostsQueueSectionHtml(title, 'Filter, inspect, duplicate, or schedule workshop Reels and Feed Posts.') +
+          renderMessagesInboxHtml('Messages & Inbox', 'Respond to customer inquiries across connected channels.') +
+          renderIntegrationsSettingsHtml();
+      }
+
+      function renderAll() {
+        updateHeaderStats();
+        updateUndoControls();
+        renderSidebarNav();
+        renderDynamicWorkspace();
+      }
+
+      // Drawer for viewing/editing/duplicating/deleting a post or reel
+      function openPostDrawer(postId) {
+        const post = state.posts.find((p) => p.id === postId);
+        if (!post) return;
+
+        state.selectedPostId = post.id;
+        const setTxt = (id, v) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = v;
+        };
+        const setVal = (id, v) => {
+          const el = document.getElementById(id);
+          if (el) el.value = v;
+        };
+
+        setVal('drawerEditItemId', post.id);
+        setTxt('drawerPostCode', post.code);
+        setTxt('drawerPostFormatBadge', post.format);
+        setTxt('drawerPostStatusBadge', post.status);
+        setTxt('drawerPostTitle', post.title);
+        setVal('drawerEditTitle', post.title);
+        setVal('drawerEditFormat', post.format);
+        setVal('drawerEditStatus', post.status);
+        setVal('drawerEditSchedule', post.scheduleAt);
+        setVal('drawerEditJobRef', post.jobRef);
+        setVal('drawerEditCaption', post.caption);
+
+        const mEl = document.getElementById('drawerMetricsSummary');
+        if (mEl) {
+          mEl.innerHTML = `
+            <div><strong class="text-[#0F172A]">Platforms:</strong> ${escapeHtml((post.platforms || []).join(', '))}</div>
+            <div><strong class="text-[#0F172A]">Decor / Spec:</strong> ${escapeHtml(post.decorTag || '—')}</div>
+            <div class="font-mono tabular-nums"><strong class="text-[#0F172A]">Performance:</strong> ${Number(post.reach) || 0} reach · ${Number(post.engagements) || 0} engagements · ${Number(post.inquiries) || 0} inquiries</div>
+          `;
+        }
+
+        document.getElementById('socialDrawerBackdrop')?.classList.remove('hidden');
+        document.getElementById('socialItemDrawer')?.classList.remove('translate-x-full');
+      }
+
+      function closePostDrawer() {
+        document.getElementById('socialDrawerBackdrop')?.classList.add('hidden');
+        document.getElementById('socialItemDrawer')?.classList.add('translate-x-full');
+      }
+
+      function createPostFromComposer(targetStatus) {
+        const comp = state.composer;
+        const title = (comp.title || '').trim() || `${comp.format} — PanelCraft Workshop`;
+        const platforms = comp.platforms.length ? comp.platforms.slice() : ['Instagram'];
+        const activeCopy =
+          (comp.perPlatform && comp.perPlatform[comp.activePlatformTab]) ||
+          comp.baseCaption ||
+          title;
+
+        const prefix = comp.format === 'Reel' ? 'REEL' : 'POST';
+        const code = `${prefix}-${Math.floor(112 + Math.random() * 880)}`;
+        const newId = 'PST-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5);
+
+        const schedFormatted =
+          targetStatus === 'Published'
+            ? nowTimeStamp()
+            : targetStatus === 'Draft'
+            ? 'Draft · Unscheduled'
+            : (comp.scheduleAt || '2026-12-12T10:30').replace('T', ' · ');
+
+        pushUndoSnapshot(`${targetStatus}: ${title}`);
+
+        state.posts.unshift({
+          id: newId,
+          code,
+          title,
+          format: comp.format,
+          platforms,
+          status: targetStatus,
+          scheduleAt: schedFormatted,
+          jobRef: (comp.jobRef || 'CLIST-2612-014').trim(),
+          decorTag: getCurrentPreset().decorTag,
+          caption: activeCopy,
+          reach: targetStatus === 'Published' ? 320 : 0,
+          engagements: targetStatus === 'Published' ? 28 : 0,
+          inquiries: 0,
+        });
+
+        saveState();
+        renderAll();
+        showSocialBanner(
+          `${comp.format} "${title}" (${targetStatus}) saved for ${platforms.join(', ')}.`,
+          'success',
+          true
+        );
+      }
+
+      function bindEvents() {
+        // Header actions
+        document.getElementById('btnHeaderOpenComposer')?.addEventListener('click', () => {
+          state.printPreviewMode = false;
+          state.activeSection = 'POSTING_STUDIO';
+          saveState();
+          renderAll();
+          document.getElementById('dedicatedPostingStudio')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        document.getElementById('btnTogglePrintSchedule')?.addEventListener('click', () => {
+          state.printPreviewMode = !state.printPreviewMode;
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('btnUndoSocialAction')?.addEventListener('click', performUndo);
+        document.getElementById('socialBannerUndoBtn')?.addEventListener('click', performUndo);
+        document.getElementById('socialBannerCloseBtn')?.addEventListener('click', () => {
+          document.getElementById('socialBannerContainer')?.classList.add('hidden');
+        });
+
+        document.getElementById('btnResetSocialDemo')?.addEventListener('click', () => {
+          const prevUndo = state.undoStack.slice(0, 15);
+          const fresh = createDefaultState();
+          fresh.undoStack = [
+            {
+              label: 'Before Reset Demo Data',
+              composer: cloneObj(state.composer),
+              integrations: cloneObj(state.integrations),
+              posts: cloneObj(state.posts),
+              messages: cloneObj(state.messages),
+            },
+            ...prevUndo,
+          ].slice(0, 15);
+          state = fresh;
+          saveState();
+          renderAll();
+          showSocialBanner('Demo social media data restored (Undo available).', 'info', true);
+        });
+
+        // Sidebar search & navigation
+        document.getElementById('socialNavSearch')?.addEventListener('input', (e) => {
+          state.navSearch = e.target.value || '';
+          renderSidebarNav();
+        });
+
+        document.getElementById('socialSidebarNav')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-social-nav]');
+          if (!btn) return;
+          state.printPreviewMode = false;
+          state.activeSection = btn.dataset.socialNav;
+          if (state.activeSection === 'CH_ALL') {
+            state.inboxChannelFilter = 'ALL';
+            state.queueFormatFilter = 'ALL';
+            state.queueStatusFilter = 'ALL';
+          }
+          saveState();
+          renderAll();
+        });
+
+        // Workspace delegated clicks
+        const ws = document.getElementById('socialDynamicWorkspace');
+        ws?.addEventListener('click', (e) => {
+          // Format toggle (Feed Post vs Reel)
+          const fmtBtn = e.target.closest('[data-composer-format]');
+          if (fmtBtn) {
+            state.composer.format = fmtBtn.dataset.composerFormat || 'Reel';
+            state.composer.aspectRatio =
+              state.composer.format === 'Reel' ? '9:16 Vertical Reel' : '4:5 Portrait Carousel';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          // Shoot presets
+          const preBtn = e.target.closest('[data-apply-shoot-preset]');
+          if (preBtn) {
+            const p = SHOOT_PRESETS.find((x) => x.id === preBtn.dataset.applyShootPreset);
+            if (!p) return;
+            state.composer.presetId = p.id;
+            state.composer.format = p.format;
+            state.composer.title = p.title;
+            state.composer.jobRef = p.jobRef;
+            state.composer.aspectRatio = p.aspectRatio;
+            state.composer.ctaLabel = p.ctaLabel;
+            state.composer.baseCaption = p.baseCaption;
+            state.composer.perPlatform.Facebook = p.fbCopy;
+            state.composer.perPlatform.Instagram = p.igCopy;
+            state.composer.perPlatform.WhatsApp = p.waCopy;
+            state.composer.igHashtags = p.igHashtags;
+            saveState();
+            renderAll();
+            showSocialBanner(`Applied shoot preset: ${p.label}`, 'info', false);
+            return;
+          }
+
+          // Per-platform copy tab
+          const platTab = e.target.closest('[data-composer-plat-tab]');
+          if (platTab) {
+            state.composer.activePlatformTab = platTab.dataset.composerPlatTab || 'Instagram';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          // Insert snippet
+          const snipBtn = e.target.closest('[data-insert-snippet]');
+          if (snipBtn) {
+            const snip = snipBtn.dataset.insertSnippet || '';
+            const curTab = state.composer.activePlatformTab || 'Instagram';
+            const existing = state.composer.perPlatform[curTab] || state.composer.baseCaption || '';
+            state.composer.perPlatform[curTab] = `${existing} ${snip}`.trim();
+            saveState();
+            renderAll();
+            return;
+          }
+
+          // Composer action buttons
+          if (e.target.closest('#btnComposerPublishNow')) {
+            createPostFromComposer('Published');
+            return;
+          }
+          if (e.target.closest('#btnComposerSaveSchedule')) {
+            createPostFromComposer('Scheduled');
+            return;
+          }
+          if (e.target.closest('#btnComposerSaveDraft')) {
+            createPostFromComposer('Draft');
+            return;
+          }
+
+          // Queue filters & actions
+          const qFmt = e.target.closest('[data-queue-fmt]');
+          if (qFmt) {
+            state.queueFormatFilter = qFmt.dataset.queueFmt || 'ALL';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          const qSt = e.target.closest('[data-queue-st]');
+          if (qSt) {
+            state.queueStatusFilter = qSt.dataset.queueSt || 'ALL';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          if (e.target.closest('#btnResetQueueFilters')) {
+            state.queueFormatFilter = 'ALL';
+            state.queueStatusFilter = 'ALL';
+            state.queueSearch = '';
+            state.activeSection = 'POSTING_STUDIO';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          const openPostBtn = e.target.closest('[data-open-post-drawer]');
+          if (openPostBtn) {
+            openPostDrawer(openPostBtn.dataset.openPostDrawer);
+            return;
+          }
+
+          const dupPostBtn = e.target.closest('[data-duplicate-post]');
+          if (dupPostBtn) {
+            const src = state.posts.find((p) => p.id === dupPostBtn.dataset.duplicatePost);
+            if (!src) return;
+            pushUndoSnapshot(`Duplicate ${src.code}`);
+            state.posts.unshift({
+              ...cloneObj(src),
+              id: 'PST-' + Date.now(),
+              code: `${src.format === 'Reel' ? 'REEL' : 'POST'}-${Math.floor(112 + Math.random() * 880)}`,
+              title: `${src.title} (Copy)`,
+              status: 'Draft',
+              scheduleAt: 'Draft · Unscheduled',
+              reach: 0,
+              engagements: 0,
+              inquiries: 0,
+            });
+            saveState();
+            renderAll();
+            showSocialBanner(`Duplicated "${src.title}" as a Draft.`, 'success', true);
+            return;
+          }
+
+          // Inbox filters & thread actions
+          const inboxChBtn = e.target.closest('[data-inbox-ch-filter]');
+          if (inboxChBtn) {
+            state.inboxChannelFilter = inboxChBtn.dataset.inboxChFilter || 'ALL';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          const selMsgBtn = e.target.closest('[data-select-inbox-msg]');
+          if (selMsgBtn) {
+            state.selectedMessageId = selMsgBtn.dataset.selectInboxMsg || state.selectedMessageId;
+            const found = state.messages.find((m) => m.id === state.selectedMessageId);
+            if (found && found.unread) {
+              found.unread = false;
+              saveState();
+              updateHeaderStats();
+              renderSidebarNav();
+            }
+            renderDynamicWorkspace();
+            return;
+          }
+
+          const cannedBtn = e.target.closest('[data-use-canned-reply]');
+          if (cannedBtn) {
+            const inp = document.getElementById('inboxQuickReplyInput');
+            if (inp) {
+              inp.value = cannedBtn.dataset.useCannedReply || '';
+              inp.focus();
+            }
+            return;
+          }
+
+          const readBtn = e.target.closest('[data-toggle-msg-read]');
+          if (readBtn) {
+            const m = state.messages.find((x) => x.id === readBtn.dataset.toggleMsgRead);
+            if (!m) return;
+            pushUndoSnapshot(`Toggle read on ${m.code}`);
+            m.unread = !Boolean(m.unread);
+            saveState();
+            renderAll();
+            return;
+          }
+
+          const resMsgBtn = e.target.closest('[data-resolve-msg]');
+          if (resMsgBtn) {
+            const m = state.messages.find((x) => x.id === resMsgBtn.dataset.resolveMsg);
+            if (!m) return;
+            pushUndoSnapshot(`Resolve ${m.code}`);
+            m.status = 'Resolved';
+            m.unread = false;
+            saveState();
+            renderAll();
+            showSocialBanner(`Marked ${m.code} as Resolved.`, 'success', true);
+            return;
+          }
+
+          // Integration test & save buttons
+          const testPlatBtn = e.target.closest('[data-test-platform]');
+          if (testPlatBtn) {
+            const plat = testPlatBtn.dataset.testPlatform;
+            if (plat && state.integrations[plat]) {
+              state.integrations[plat].lastSynced = nowTimeStamp();
+              saveState();
+              renderAll();
+              showSocialBanner(`${plat} webhook & API connection verified (${state.integrations[plat].lastSynced}).`, 'success', false);
+            }
+            return;
+          }
+
+          if (e.target.closest('#btnSaveFacebookIntegration')) {
+            pushUndoSnapshot('Save Facebook integration');
+            state.integrations.Facebook = {
+              ...state.integrations.Facebook,
+              pageName: (document.getElementById('intFbPageName')?.value || '').trim(),
+              pageId: (document.getElementById('intFbPageId')?.value || '').trim(),
+              tokenPreview: (document.getElementById('intFbToken')?.value || '').trim(),
+              connected: Boolean(document.getElementById('intFbConnected')?.checked),
+              autoPublishReels: Boolean(document.getElementById('intFbAutoPublish')?.checked),
+              autoPublishPosts: Boolean(document.getElementById('intFbAutoPublish')?.checked),
+              syncMessages: Boolean(document.getElementById('intFbSyncMsg')?.checked),
+              lastSynced: nowTimeStamp(),
+            };
+            saveState();
+            renderAll();
+            showSocialBanner('Saved Facebook Page integration settings.', 'success', true);
+            return;
+          }
+
+          if (e.target.closest('#btnSaveInstagramIntegration')) {
+            pushUndoSnapshot('Save Instagram integration');
+            state.integrations.Instagram = {
+              ...state.integrations.Instagram,
+              handle: (document.getElementById('intIgHandle')?.value || '').trim(),
+              igUserId: (document.getElementById('intIgUserId')?.value || '').trim(),
+              connected: Boolean(document.getElementById('intIgConnected')?.checked),
+              allowReels: Boolean(document.getElementById('intIgAllowReels')?.checked),
+              allowCarousels: Boolean(document.getElementById('intIgAllowReels')?.checked),
+              syncDmsAndComments: Boolean(document.getElementById('intIgSyncDm')?.checked),
+              lastSynced: nowTimeStamp(),
+            };
+            saveState();
+            renderAll();
+            showSocialBanner('Saved Instagram Business integration settings.', 'success', true);
+            return;
+          }
+
+          if (e.target.closest('#btnSaveWhatsAppIntegration')) {
+            pushUndoSnapshot('Save WhatsApp integration');
+            state.integrations.WhatsApp = {
+              ...state.integrations.WhatsApp,
+              displayName: (document.getElementById('intWaDisplayName')?.value || '').trim(),
+              phoneNumberId: (document.getElementById('intWaPhoneId')?.value || '').trim(),
+              wabaId: (document.getElementById('intWaWabaId')?.value || '').trim(),
+              connected: Boolean(document.getElementById('intWaConnected')?.checked),
+              businessVerified: Boolean(document.getElementById('intWaVerified')?.checked),
+              templateApproved: Boolean(document.getElementById('intWaTemplates')?.checked),
+              lastSynced: nowTimeStamp(),
+            };
+            saveState();
+            renderAll();
+            showSocialBanner('Saved WhatsApp Business API integration settings.', 'success', true);
+            return;
+          }
+
+          if (e.target.closest('#btnExitPrintSchedule')) {
+            state.printPreviewMode = false;
+            saveState();
+            renderAll();
+          }
+        });
+
+        // Workspace change events (platform checkboxes & composer inputs)
+        ws?.addEventListener('change', (e) => {
+          const platChk = e.target.closest('[data-toggle-composer-platform]');
+          if (platChk) {
+            const ch = platChk.dataset.toggleComposerPlatform;
+            const list = state.composer.platforms.slice();
+            if (platChk.checked && !list.includes(ch)) list.push(ch);
+            if (!platChk.checked) {
+              const idx = list.indexOf(ch);
+              if (idx !== -1) list.splice(idx, 1);
+            }
+            state.composer.platforms = list;
+            saveState();
+            renderAll();
+            return;
+          }
+
+          if (e.target && e.target.id === 'compMediaFileInput') {
+            const file = e.target.files && e.target.files[0];
+            if (file) {
+              state.composer.mediaFileName = file.name;
+              saveState();
+              renderAll();
+              showSocialBanner(`Staged local media file: ${file.name}`, 'info', false);
+            }
+          }
+        });
+
+        ws?.addEventListener('input', (e) => {
+          const id = e.target && e.target.id;
+          if (!id) return;
+
+          if (id === 'compTitleInput') {
+            state.composer.title = e.target.value;
+            saveState();
+            renderAll();
+          } else if (id === 'compJobRefInput') {
+            state.composer.jobRef = e.target.value;
+            saveState();
+            renderAll();
+          } else if (id === 'compMediaUrlInput') {
+            state.composer.mediaUrl = e.target.value;
+            saveState();
+            renderAll();
+          } else if (id === 'compAspectInput') {
+            state.composer.aspectRatio = e.target.value;
+            saveState();
+            renderAll();
+          } else if (id === 'compCtaInput') {
+            state.composer.ctaLabel = e.target.value;
+            saveState();
+            renderAll();
+          } else if (id === 'compScheduleInput') {
+            state.composer.scheduleAt = e.target.value;
+            saveState();
+          } else if (id === 'compPlatformCopyTextarea') {
+            const tab = state.composer.activePlatformTab || 'Instagram';
+            state.composer.perPlatform[tab] = e.target.value;
+            saveState();
+            renderAll();
+          } else if (id === 'compIgHashtagsInput') {
+            state.composer.igHashtags = e.target.value;
+            saveState();
+            renderAll();
+          } else if (id === 'socialQueueSearchInput') {
+            state.queueSearch = e.target.value || '';
+            renderDynamicWorkspace();
+            const reInp = document.getElementById('socialQueueSearchInput');
+            if (reInp) {
+              reInp.focus();
+              const len = reInp.value.length;
+              reInp.setSelectionRange(len, len);
+            }
+          }
+        });
+
+        // Inbox reply form submit
+        ws?.addEventListener('submit', (e) => {
+          if (e.target && e.target.id === 'inboxQuickReplyForm') {
+            e.preventDefault();
+            const msgId = e.target.dataset.msgId;
+            const inp = document.getElementById('inboxQuickReplyInput');
+            const txt = (inp && inp.value || '').trim();
+            const target = state.messages.find((m) => m.id === msgId);
+            if (!target || !txt) {
+              showSocialBanner('Type a reply message before sending.', 'warn', false);
+              return;
+            }
+            pushUndoSnapshot(`Reply to ${target.customer}`);
+            target.thread = target.thread || [];
+            target.thread.push({
+              id: 't-' + Date.now(),
+              sender: 'PanelCraft Stoke Desk',
+              role: 'agent',
+              time: nowTimeStamp().split(' · ')[1] || 'Now',
+              text: txt,
+            });
+            target.unread = false;
+            target.status = 'Replied';
+            target.updatedAt = nowTimeStamp();
+            saveState();
+            renderAll();
+            showSocialBanner(`Sent reply to ${target.customer} on ${target.channel}.`, 'success', true);
+          }
+        });
+
+        // Drawer controls
+        document.getElementById('btnCloseSocialDrawer')?.addEventListener('click', closePostDrawer);
+        document.getElementById('socialDrawerBackdrop')?.addEventListener('click', closePostDrawer);
+
+        document.getElementById('btnSaveDrawerPost')?.addEventListener('click', () => {
+          const id = document.getElementById('drawerEditItemId')?.value;
+          const idx = state.posts.findIndex((p) => p.id === id);
+          if (idx === -1) return;
+          pushUndoSnapshot(`Edit ${state.posts[idx].code}`);
+          state.posts[idx] = {
+            ...state.posts[idx],
+            title: (document.getElementById('drawerEditTitle')?.value || '').trim() || state.posts[idx].title,
+            format: document.getElementById('drawerEditFormat')?.value || state.posts[idx].format,
+            status: document.getElementById('drawerEditStatus')?.value || state.posts[idx].status,
+            scheduleAt: (document.getElementById('drawerEditSchedule')?.value || '').trim() || state.posts[idx].scheduleAt,
+            jobRef: (document.getElementById('drawerEditJobRef')?.value || '').trim() || state.posts[idx].jobRef,
+            caption: (document.getElementById('drawerEditCaption')?.value || '').trim() || state.posts[idx].caption,
+          };
+          saveState();
+          closePostDrawer();
+          renderAll();
+          showSocialBanner('Saved post/reel changes.', 'success', true);
+        });
+
+        document.getElementById('btnDuplicateDrawerPost')?.addEventListener('click', () => {
+          const id = document.getElementById('drawerEditItemId')?.value;
+          const src = state.posts.find((p) => p.id === id);
+          if (!src) return;
+          pushUndoSnapshot(`Duplicate ${src.code}`);
+          state.posts.unshift({
+            ...cloneObj(src),
+            id: 'PST-' + Date.now(),
+            code: `${src.format === 'Reel' ? 'REEL' : 'POST'}-${Math.floor(112 + Math.random() * 880)}`,
+            title: `${src.title} (Copy)`,
+            status: 'Draft',
+            scheduleAt: 'Draft · Unscheduled',
+          });
+          saveState();
+          closePostDrawer();
+          renderAll();
+          showSocialBanner('Duplicated item to Drafts.', 'success', true);
+        });
+
+        document.getElementById('btnDeleteDrawerPost')?.addEventListener('click', () => {
+          const id = document.getElementById('drawerEditItemId')?.value;
+          const idx = state.posts.findIndex((p) => p.id === id);
+          if (idx === -1) return;
+          const removed = state.posts[idx];
+          pushUndoSnapshot(`Delete ${removed.code}`);
+          state.posts.splice(idx, 1);
+          saveState();
+          closePostDrawer();
+          renderAll();
+          showSocialBanner(`Deleted "${removed.title}" (Undo available).`, 'warn', true);
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            const drawer = document.getElementById('socialItemDrawer');
+            if (drawer && !drawer.classList.contains('translate-x-full')) {
+              closePostDrawer();
+            }
+          }
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        bindEvents();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>

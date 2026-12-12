@@ -1,0 +1,6 @@
+{
+  "name": "PanelCut Pro — Workshop Admin Backend",
+  "description": "Full-featured panel cutting, edgebanding, decor catalog, workshop nesting, CRM, and e-commerce backend administration portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

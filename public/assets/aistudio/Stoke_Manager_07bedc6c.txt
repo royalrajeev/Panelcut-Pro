@@ -1,0 +1,2857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock &amp; Parts — Panel Cutting Workshop Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            card: '0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03)',
+            drawer: '-12px 0 32px rgba(15, 23, 42, 0.14)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #F4F6F9;
+      color: #0F172A;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.7;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #FFFFFF !important;
+      }
+      .print-break-inside-avoid {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="w-full min-h-screen bg-[#F4F6F9] text-[#0F172A]">
+  <!-- Top Header Bar -->
+  <header class="w-full bg-white border-b border-[#E5E9F0] sticky top-0 z-30 no-print">
+    <div class="w-full px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <!-- Left Title & Breadcrumb -->
+      <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+        <div class="w-11 h-11 rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] flex items-center justify-center shrink-0 text-[#334155] shadow-xs">
+          <!-- Panel & Saw Cut Icon -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="3" width="16" height="18" rx="2.5"></rect>
+            <line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="2.5 2"></line>
+            <line x1="4" y1="9" x2="12" y2="9"></line>
+            <line x1="12" y1="15" x2="20" y2="15"></line>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A] leading-tight">
+            Stock &amp; Parts
+          </h1>
+          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-[#64748B] mt-0.5">
+            <span>Home</span>
+            <span>&rsaquo;</span>
+            <span>Cutting &amp; Workshop</span>
+            <span>&rsaquo;</span>
+            <span class="font-semibold text-[#2563EB]">Stock &amp; Parts</span>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Center & Right Job / Valuation Pills + Actions -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] text-xs">
+          <span class="text-[#64748B] font-medium whitespace-nowrap">Active Job:</span>
+          <span class="font-bold text-[#0F172A] whitespace-nowrap">Kitchen Base &amp; Tall Cabinets</span>
+        </div>
+
+        <div id="headerValuationPill" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] text-xs tabular-nums">
+          <span class="text-[#64748B] font-medium whitespace-nowrap">Stock Valuation (Ex. VAT):</span>
+          <span id="headerValuationAmount" class="font-mono font-bold text-[#2563EB] whitespace-nowrap">&pound;0.00</span>
+          <span id="headerValuationMeta" class="text-[#64748B] hidden sm:inline whitespace-nowrap">(0 items)</span>
+        </div>
+
+        <button
+          id="btnJumpAddStock"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold transition cursor-pointer"
+        >
+          <span>+ Add Stock</span>
+        </button>
+
+        <button
+          id="btnTogglePrintView"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold transition cursor-pointer"
+        >
+          <span id="printViewBtnLabel">Floor / Print Preview</span>
+        </button>
+
+        <button
+          id="btnUndoAction"
+          type="button"
+          disabled
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed text-[#0F172A] text-xs font-semibold transition cursor-pointer"
+        >
+          <span>Undo</span>
+          <span id="undoCountBadge" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">0</span>
+        </button>
+
+        <button
+          id="btnResetDemoData"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer"
+        >
+          <span>Reset Demo Data</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Inline Feedback / Alert Banner (Zero alert() / confirm()) -->
+  <div id="statusBannerContainer" class="w-full px-4 sm:px-6 lg:px-8 pt-3 no-print hidden">
+    <div id="statusBanner" class="w-full rounded-xl border px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm font-medium bg-white border-[#E5E9F0] text-[#0F172A] shadow-xs">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="statusBannerDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+        <span id="statusBannerText" class="truncate">Ready</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="statusBannerUndoBtn"
+          type="button"
+          class="hidden px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition cursor-pointer"
+        >
+          Undo Last
+        </button>
+        <button
+          id="statusBannerCloseBtn"
+          type="button"
+          aria-label="Dismiss message"
+          class="px-2 py-0.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 text-xs font-semibold transition cursor-pointer"
+        >
+          &times;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Full-Width Two-Column Workshop Workspace -->
+  <main class="w-full px-4 sm:px-6 lg:px-8 py-5">
+    <div class="w-full flex flex-col lg:flex-row items-start gap-5">
+      <!-- Left Navigation Card -->
+      <aside class="w-full lg:w-[285px] xl:w-[300px] shrink-0 bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-3.5 space-y-4 no-print">
+        <!-- Section Search -->
+        <div class="relative">
+          <svg class="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="navSectionSearch"
+            type="text"
+            placeholder="Find a section..."
+            aria-label="Find a section"
+            class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition"
+          />
+        </div>
+
+        <!-- Grouped Left Navigation -->
+        <nav id="leftSidebarNav" aria-label="Workshop sections" class="space-y-4"></nav>
+
+        <!-- Compact Workshop Summary Box at Bottom of Sidebar -->
+        <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-3 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-[#475569]">Low Stock Alerts</span>
+            <span id="sidebarLowStockCount" class="font-mono font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 tabular-nums">0</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-[#475569]">Offcut Remnants</span>
+            <span id="sidebarOffcutCount" class="font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 tabular-nums">0</span>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-[#E5E9F0]">
+            <span class="text-[#64748B]">Storage Key</span>
+            <span class="font-mono text-[11px] text-[#475569]">panelcraft_stock_manager_v3</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Main Content Area -->
+      <section class="w-full flex-1 min-w-0 space-y-5">
+        <!-- 1. Dedicated Add Stock Card/Section -->
+        <section id="addStockSection" class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4 no-print">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3 border-b border-[#E5E9F0]">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Add Stock to Workshop Inventory</h2>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                  Live Preview &amp; Auto-Save
+                </span>
+              </div>
+              <p class="text-xs text-[#64748B] mt-0.5">
+                Log full MFC/HDF/MDF boards, ABS edge band rolls, workshop offcut remnants, or hot melt glue granules/cartridges.
+              </p>
+            </div>
+
+            <!-- Category Tabs -->
+            <div id="addCategoryTabs" class="flex flex-wrap items-center gap-1.5 bg-[#F4F6F9] p-1 rounded-xl border border-[#E5E9F0]">
+              <button type="button" data-add-cat="Board" class="add-cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-[#0F172A] text-white">
+                Board
+              </button>
+              <button type="button" data-add-cat="ABS Edge Band" class="add-cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-[#475569] hover:text-[#0F172A]">
+                ABS Edge Band
+              </button>
+              <button type="button" data-add-cat="Offcut" class="add-cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-[#475569] hover:text-[#0F172A]">
+                Offcut
+              </button>
+              <button type="button" data-add-cat="Hot Melt Glue" class="add-cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-[#475569] hover:text-[#0F172A]">
+                Hot Melt Glue
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Brand & Material Presets -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+              Quick Brand &amp; Material Presets (Egger · Kronospan · Cleaf · Xylo · Saviola)
+            </div>
+            <div id="addStockPresetRow" class="flex flex-wrap items-center gap-2">
+              <button type="button" data-preset="EGGER_OAK" class="px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50/80 hover:bg-blue-100 text-blue-800 text-xs font-semibold transition cursor-pointer">
+                + Egger H3303 Oak 18mm
+              </button>
+              <button type="button" data-preset="KRONOSPAN_WHITE" class="px-3 py-1.5 rounded-xl border border-indigo-200 bg-indigo-50/80 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold transition cursor-pointer">
+                + Kronospan 8685 White 18mm
+              </button>
+              <button type="button" data-preset="CLEAF_NAVONA" class="px-3 py-1.5 rounded-xl border border-violet-200 bg-violet-50/80 hover:bg-violet-100 text-violet-800 text-xs font-semibold transition cursor-pointer">
+                + Cleaf S079 Navona 18mm
+              </button>
+              <button type="button" data-preset="XYLO_ROVERE" class="px-3 py-1.5 rounded-xl border border-cyan-200 bg-cyan-50/80 hover:bg-cyan-100 text-cyan-800 text-xs font-semibold transition cursor-pointer">
+                + Xylo Rovere Grain 18mm
+              </button>
+              <button type="button" data-preset="SAVIOLA_ECO" class="px-3 py-1.5 rounded-xl border border-teal-200 bg-teal-50/80 hover:bg-teal-100 text-teal-800 text-xs font-semibold transition cursor-pointer">
+                + Saviola Eco Ash 18mm
+              </button>
+              <button type="button" data-preset="ABS_ROLL" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer">
+                + ABS Edge 22×1mm (75m)
+              </button>
+              <button type="button" data-preset="OFFCUT_900" class="px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold transition cursor-pointer">
+                + Offcut 900×600×18mm
+              </button>
+              <button type="button" data-preset="GLUE_PUR" class="px-3 py-1.5 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition cursor-pointer">
+                + PUR Hot Melt Glue (20kg)
+              </button>
+            </div>
+          </div>
+
+          <!-- Form + Live Preview Split -->
+          <form id="addStockForm" class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+            <div class="xl:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <!-- Category Select (Synced with Tabs) -->
+              <div>
+                <label for="addCategory" class="block text-xs font-semibold text-[#334155] mb-1">Category</label>
+                <select id="addCategory" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs sm:text-sm font-medium text-[#0F172A]">
+                  <option value="Board">Board</option>
+                  <option value="ABS Edge Band">ABS Edge Band</option>
+                  <option value="Offcut">Offcut</option>
+                  <option value="Hot Melt Glue">Hot Melt Glue</option>
+                </select>
+              </div>
+
+              <!-- Brand Selector -->
+              <div>
+                <label for="addBrand" class="block text-xs font-semibold text-[#334155] mb-1">Brand / Manufacturer</label>
+                <select id="addBrand" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs sm:text-sm font-medium text-[#0F172A]">
+                  <option value="Egger">Egger</option>
+                  <option value="Kronospan">Kronospan</option>
+                  <option value="Cleaf">Cleaf</option>
+                  <option value="Xylo">Xylo</option>
+                  <option value="Saviola">Saviola</option>
+                  <option value="Other / Custom">Other / Custom</option>
+                </select>
+              </div>
+
+              <!-- Custom Brand Name (shown when Other / Custom selected) -->
+              <div id="customBrandWrap" class="hidden">
+                <label for="addCustomBrand" class="block text-xs font-semibold text-[#334155] mb-1">Custom Brand Name</label>
+                <input id="addCustomBrand" type="text" placeholder="e.g. Rehau / Jowat / Finsa" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs sm:text-sm text-[#0F172A]" />
+              </div>
+
+              <!-- SKU -->
+              <div>
+                <label for="addSku" class="block text-xs font-semibold text-[#334155] mb-1">SKU / Code</label>
+                <input id="addSku" type="text" required placeholder="e.g. BRD-H3303-18" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-xs sm:text-sm text-[#0F172A]" />
+              </div>
+
+              <!-- Item Name / Decor -->
+              <div class="sm:col-span-2">
+                <label for="addName" class="block text-xs font-semibold text-[#334155] mb-1">Item Name &amp; Decor / Texture</label>
+                <input id="addName" type="text" required placeholder="e.g. Egger H3303 Natural Hamilton Oak ST10 18mm" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs sm:text-sm text-[#0F172A]" />
+              </div>
+
+              <!-- Dynamic Dimension / Spec Fields -->
+              <div id="dimLengthWrap">
+                <label id="dimLengthLabel" for="addLength" class="block text-xs font-semibold text-[#334155] mb-1">Length (mm)</label>
+                <input id="addLength" type="number" min="0" step="1" value="2800" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-xs sm:text-sm tabular-nums text-[#0F172A]" />
+              </div>
+
+              <div id="dimWidthWrap">
+                <label id="dimWidthLabel" for="addWidth" class="block text-xs font-semibold text-[#334155] mb-1">Width (mm)</label>
+                <input id="addWidth" type="number" min="0" step="1" value="2070" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-xs sm:text-sm tabular-nums text-[#0F172A]" />
+              </div>
+
+              <div id="dimThickWrap">
+                <label id="dimThickLabel" for="addThickness" class="block text-xs font-semibold text-[#334155] mb-1">Thickness (mm)</label>
+                <input id="addThickness" type="number" min="0" step="0.1" value="18" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-xs sm:text-sm tabular-nums text-[#0F172A]" />
+              </div>
+
+              <!-- Stock Qty -->
+              <div>
+                <label for="addQty" class="block text-xs font-semibold text-[#334155] mb-1">In Stock Qty</label>
+                <input id="addQty" type="number" min="0" step="1" value="8" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-xs sm:text-sm tabular-nums text-[#0F172A]" />
+              </div>
+
+              <!-- Min Qty -->
+              <div>
+                <label for="addMinQty" class="block text-xs font-semibold text-[#334155] mb-1">Low Stock Alert Min</label>
+                <input id="addMinQty" type="number" min="0" step="1" value="4" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-xs sm:text-sm tabular-nums text-[#0F172A]" />
+              </div>
+
+              <!-- Unit Price £ -->
+              <div>
+                <label for="addPrice" class="block text-xs font-semibold text-[#334155] mb-1">Unit Cost (&pound; Ex. VAT)</label>
+                <input id="addPrice" type="number" min="0" step="0.01" value="58.50" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 font-mono text-xs sm:text-sm tabular-nums text-[#0F172A]" />
+              </div>
+
+              <!-- Rack / Location -->
+              <div>
+                <label for="addRack" class="block text-xs font-semibold text-[#334155] mb-1">Rack / Bay / Bin</label>
+                <input id="addRack" type="text" value="Rack A-01" placeholder="e.g. Rack A-01" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs sm:text-sm text-[#0F172A]" />
+              </div>
+
+              <!-- Supplier -->
+              <div>
+                <label for="addSupplier" class="block text-xs font-semibold text-[#334155] mb-1">UK Trade Supplier</label>
+                <select id="addSupplier" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs sm:text-sm font-medium text-[#0F172A]"></select>
+              </div>
+
+              <!-- Notes -->
+              <div>
+                <label for="addNotes" class="block text-xs font-semibold text-[#334155] mb-1">Workshop / Edge Notes</label>
+                <input id="addNotes" type="text" placeholder="e.g. Matching 22×1mm ABS roll in Bay E2" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs sm:text-sm text-[#0F172A]" />
+              </div>
+
+              <!-- Checkboxes -->
+              <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center gap-5 pt-1">
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0F172A] cursor-pointer select-none">
+                  <input id="addGrainLock" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />
+                  <span>Grain Lock (Directional Sawing)</span>
+                </label>
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0F172A] cursor-pointer select-none">
+                  <input id="addIsOffcut" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" />
+                  <span>Mark as Offcut / Remnant</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Live Card Preview Column -->
+            <div class="xl:col-span-4 rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">Live Stock Card Preview</span>
+                <span id="previewStatusBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">In Stock</span>
+              </div>
+
+              <div id="liveStockPreviewCard" class="rounded-xl border border-[#E5E9F0] bg-white p-3.5 space-y-2.5 shadow-xs">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span id="prevSku" class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 font-mono text-[11px] font-bold">BRD-H3303-18</span>
+                  <span id="prevCat" class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[11px] font-semibold">Board</span>
+                  <span id="prevBrand" class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[11px] font-semibold">Egger</span>
+                </div>
+
+                <div>
+                  <div id="prevName" class="text-sm font-bold text-[#0F172A] leading-snug">Egger H3303 Natural Hamilton Oak 18mm</div>
+                  <div id="prevDims" class="text-xs font-mono text-[#475569] mt-0.5 tabular-nums">2800 &times; 2070 &times; 18mm</div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#F1F5F9] text-xs tabular-nums">
+                  <div>
+                    <div class="text-[10px] text-[#64748B]">Qty</div>
+                    <div id="prevQty" class="font-mono font-bold text-[#0F172A]">8 Sheets</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-[#64748B]">Unit Cost</div>
+                    <div id="prevPrice" class="font-mono font-bold text-[#0F172A]">&pound;58.50</div>
+                  </div>
+                  <div>
+                    <div class="text-[10px] text-[#64748B]">Line Value</div>
+                    <div id="prevTotal" class="font-mono font-bold text-[#2563EB]">&pound;468.00</div>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-[#F1F5F9] text-[11px] text-[#64748B]">
+                  <span id="prevRack" class="font-medium text-[#334155]">Rack A-01</span>
+                  <span id="prevSupplier" class="truncate">Potteries Panel &amp; Timber Ltd</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <button
+                  type="submit"
+                  class="flex-1 py-2.5 px-4 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-semibold transition shadow-xs cursor-pointer"
+                >
+                  Save to Stock
+                </button>
+                <button
+                  id="btnClearAddForm"
+                  type="button"
+                  class="py-2.5 px-3.5 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-50 text-[#475569] text-xs sm:text-sm font-semibold transition cursor-pointer"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- 2. Dynamic Main Workspace Section (Stock Catalog / Brands / Manufacturers / Suppliers / Print Preview / Pricing) -->
+        <div id="dynamicWorkspace" class="w-full space-y-5"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Slide-over Details & Edit Drawer -->
+  <div id="detailDrawerBackdrop" class="fixed inset-0 bg-slate-900/40 z-40 hidden no-print" aria-hidden="true"></div>
+  <aside
+    id="detailDrawer"
+    aria-label="Stock Item Details and Editor"
+    class="fixed top-0 right-0 h-full w-full max-w-xl bg-white border-l border-[#E5E9F0] shadow-drawer z-50 transform translate-x-full transition-transform duration-200 flex flex-col no-print"
+  >
+    <div class="px-5 py-4 border-b border-[#E5E9F0] flex items-center justify-between gap-3 bg-[#FAFBFD]">
+      <div class="min-w-0">
+        <div id="drawerSkuBadge" class="inline-block px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-xs font-bold mb-1">SKU</div>
+        <h3 id="drawerTitle" class="text-base font-bold text-[#0F172A] truncate">Edit Stock Item</h3>
+      </div>
+      <button
+        id="btnCloseDrawer"
+        type="button"
+        aria-label="Close details drawer"
+        class="w-8 h-8 rounded-lg border border-[#E5E9F0] bg-white hover:bg-slate-100 text-slate-600 flex items-center justify-center text-base font-bold cursor-pointer"
+      >
+        &times;
+      </button>
+    </div>
+
+    <form id="drawerEditForm" class="flex-1 overflow-y-auto p-5 space-y-4">
+      <input type="hidden" id="editItemId" />
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div>
+          <label for="editSku" class="block text-xs font-semibold text-[#334155] mb-1">SKU / Code</label>
+          <input id="editSku" type="text" required class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] font-mono text-xs sm:text-sm text-[#0F172A]" />
+        </div>
+
+        <div>
+          <label for="editCategory" class="block text-xs font-semibold text-[#334155] mb-1">Category</label>
+          <select id="editCategory" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] text-xs sm:text-sm font-medium text-[#0F172A]">
+            <option value="Board">Board</option>
+            <option value="ABS Edge Band">ABS Edge Band</option>
+            <option value="Offcut">Offcut</option>
+            <option value="Hot Melt Glue">Hot Melt Glue</option>
+          </select>
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="editName" class="block text-xs font-semibold text-[#334155] mb-1">Item Name &amp; Decor</label>
+          <input id="editName" type="text" required class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]" />
+        </div>
+
+        <div>
+          <label for="editBrand" class="block text-xs font-semibold text-[#334155] mb-1">Brand / Manufacturer</label>
+          <select id="editBrand" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] text-xs sm:text-sm font-medium text-[#0F172A]">
+            <option value="Egger">Egger</option>
+            <option value="Kronospan">Kronospan</option>
+            <option value="Cleaf">Cleaf</option>
+            <option value="Xylo">Xylo</option>
+            <option value="Saviola">Saviola</option>
+            <option value="Other / Custom">Other / Custom</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="editSupplier" class="block text-xs font-semibold text-[#334155] mb-1">UK Trade Supplier</label>
+          <select id="editSupplier" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] text-xs sm:text-sm font-medium text-[#0F172A]"></select>
+        </div>
+
+        <div>
+          <label for="editLength" class="block text-xs font-semibold text-[#334155] mb-1">Length (mm)</label>
+          <input id="editLength" type="number" min="0" step="1" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] font-mono text-xs sm:text-sm tabular-nums text-[#0F172A]" />
+        </div>
+
+        <div>
+          <label for="editWidth" class="block text-xs font-semibold text-[#334155] mb-1">Width (mm)</label>
+          <input id="editWidth" type="number" min="0" step="1" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] font-mono text-xs sm:text-sm tabular-nums text-[#0F172A]" />
+        </div>
+
+        <div>
+          <label for="editThickness" class="block text-xs font-semibold text-[#334155] mb-1">Thickness (mm)</label>
+          <input id="editThickness" type="number" min="0" step="0.1" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] font-mono text-xs sm:text-sm tabular-nums text-[#0F172A]" />
+        </div>
+
+        <div>
+          <label for="editRack" class="block text-xs font-semibold text-[#334155] mb-1">Rack / Bay / Bin</label>
+          <input id="editRack" type="text" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]" />
+        </div>
+
+        <div>
+          <label for="editQty" class="block text-xs font-semibold text-[#334155] mb-1">In Stock Qty</label>
+          <input id="editQty" type="number" min="0" step="1" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] font-mono text-xs sm:text-sm tabular-nums text-[#0F172A]" />
+        </div>
+
+        <div>
+          <label for="editMinQty" class="block text-xs font-semibold text-[#334155] mb-1">Min Reorder Qty</label>
+          <input id="editMinQty" type="number" min="0" step="1" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] font-mono text-xs sm:text-sm tabular-nums text-[#0F172A]" />
+        </div>
+
+        <div>
+          <label for="editPrice" class="block text-xs font-semibold text-[#334155] mb-1">Unit Cost (&pound; Ex. VAT)</label>
+          <input id="editPrice" type="number" min="0" step="0.01" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] font-mono text-xs sm:text-sm tabular-nums text-[#0F172A]" />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="editNotes" class="block text-xs font-semibold text-[#334155] mb-1">Notes</label>
+          <input id="editNotes" type="text" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] text-xs sm:text-sm text-[#0F172A]" />
+        </div>
+
+        <div class="sm:col-span-2 flex flex-wrap items-center gap-5 pt-1">
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0F172A] cursor-pointer">
+            <input id="editGrainLock" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-blue-600" />
+            <span>Grain Lock</span>
+          </label>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0F172A] cursor-pointer">
+            <input id="editIsOffcut" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-emerald-600" />
+            <span>Offcut / Remnant</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Manufacturer & Supplier Reference Card inside Drawer -->
+      <div id="drawerSupplyInfo" class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-3.5 text-xs space-y-1.5"></div>
+    </form>
+
+    <div class="px-5 py-3.5 border-t border-[#E5E9F0] bg-[#FAFBFD] flex items-center justify-between gap-2">
+      <button
+        id="btnDeleteDrawerItem"
+        type="button"
+        class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer"
+      >
+        Delete Item
+      </button>
+      <div class="flex items-center gap-2">
+        <button
+          id="btnCancelDrawer"
+          type="button"
+          class="px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          id="btnSaveDrawerItem"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold transition cursor-pointer"
+        >
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'panelcraft_stock_manager_v3';
+      const CORE_BRANDS = ['Egger', 'Kronospan', 'Cleaf', 'Xylo', 'Saviola'];
+
+      // Rich brand profiles for Egger, Kronospan, Cleaf, Xylo, and Saviola
+      const BRAND_PROFILES = {
+        Egger: {
+          name: 'Egger',
+          origin: 'Hexham, Northumberland (UK Plant) & St. Johann, Austria',
+          refCode: 'MFG-EGG-UK',
+          leadTimeDays: 2,
+          tag: 'Eurodekor MFC & Matching ABS',
+          summary: 'Industry-staple European decorative MFC panels, Feelwood synchronized pores, and color-matched Raukantex/Egger ABS edging for kitchens and wardrobes.',
+          textures: 'ST9 Smoothtouch Matt · ST10 Deepskin Rough · ST36/ST40 Feelwood Timber',
+          formats: '2800×2070mm · 18mm & 25mm MFC · 22×1mm / 22×2mm ABS Coils',
+          contact: 'Egger UK Technical & Decor Desk · 0845 603 5085',
+        },
+        Kronospan: {
+          name: 'Kronospan',
+          origin: 'Chirk, Wrexham (UK Plant) & Global Joinery Network',
+          refCode: 'MFG-KRN-UK',
+          leadTimeDays: 2,
+          tag: 'High-Volume MFC, MDF & Backboards',
+          summary: 'Reliable UK-manufactured MFC sheets, standard and moisture-resistant boards, and thin HDF backboards for cabinet carcasses and drawer bases.',
+          textures: 'PW Pearwood / Matte · BS Brushed Structure · Matt Lacquered Finishes',
+          formats: '2800×2070mm & 2440×1220mm · 3mm, 6mm, 18mm & 25mm',
+          contact: 'Kronospan UK Joinery & Trade Desk · 01691 775500',
+        },
+        Cleaf: {
+          name: 'Cleaf',
+          origin: 'Lissone, Brianza, Italy',
+          refCode: 'MFG-CLF-IT',
+          leadTimeDays: 4,
+          tag: 'Architectural Synchronized Surfaces',
+          summary: 'Italian high-relief textured decorative panels engineered for feature islands, tall wardrobe doors, and tactile bespoke joinery.',
+          textures: 'Navona · Penelope · Ares · Sherwood · Moulded Deep-Relief Pores',
+          formats: '2800×2070mm · 18mm Decorative Panels & Matched ABS Edging',
+          contact: 'Cleaf Architectural & Trade Spec · +39 039 248 21',
+        },
+        Xylo: {
+          name: 'Xylo',
+          origin: 'UK & Italian Architectural Panel Specification',
+          refCode: 'MFG-XYL-UK',
+          leadTimeDays: 3,
+          tag: 'Tactile Woodgrains & Modern Matt Panels',
+          summary: 'Contemporary architectural woodgrains and ultra-matt surfaces tailored for bespoke fitted wardrobes, media walls, and kitchen fronts.',
+          textures: 'Architectural Rovere · Fine Linear Grain · Anti-Fingerprint Velvet Matt',
+          formats: '2800×2070mm · 18mm & 22mm Panels · Color-Matched Edge Tape',
+          contact: 'Xylo Trade & Joinery Support · 01782 664120',
+        },
+        Saviola: {
+          name: 'Saviola',
+          origin: 'Viadana, Mantua, Italy',
+          refCode: 'MFG-SVL-IT',
+          leadTimeDays: 4,
+          tag: '100% Recycled Ecological Wood Panels',
+          summary: 'Pioneering ecological wood panels produced from 100% post-consumer recycled wood without felling trees, combining sustainability with crisp machining.',
+          textures: 'Ecological Oak · Natural Ash · Pure Matt & Synchronized Grain',
+          formats: '2800×2070mm · 18mm Ecological MFC & Offcut Remnants',
+          contact: 'Saviola Ecological Panel Desk · +39 0375 7871',
+        },
+      };
+
+      const SUPPLIERS = [
+        {
+          id: 'sup-potteries',
+          name: 'Potteries Panel & Timber Ltd',
+          refCode: 'PPT-STOK-01',
+          leadTimeDays: 1,
+          region: 'Stoke-on-Trent & North Midlands',
+          contact: 'Dave Mellor (Trade Counter)',
+          phone: '01782 849210',
+          email: 'orders@potteriespanel.co.uk',
+          notes: 'Next-day van delivery · Stocks Egger, Kronospan, Cleaf, Xylo & Saviola boards plus sorted workshop offcuts.',
+        },
+        {
+          id: 'sup-midlands-edge',
+          name: 'Midlands Sheet & Edge Supply',
+          refCode: 'MSE-BIRM-02',
+          leadTimeDays: 2,
+          region: 'West Midlands & National Courier',
+          contact: 'Sarah Patel (Edging & Board Desk)',
+          phone: '0121 558 4412',
+          email: 'sales@midlandssheetedge.co.uk',
+          notes: '48h dispatch · Matched ABS edge coils (22×1mm / 22×2mm) and specialist panel sheets.',
+        },
+        {
+          id: 'sup-uk-adhesives',
+          name: 'UK Joinery Adhesives & Hardware',
+          refCode: 'UKJ-ADH-09',
+          leadTimeDays: 1,
+          region: 'UK Nationwide',
+          contact: 'Mark Henshall (Adhesive Tech)',
+          phone: '01782 914050',
+          email: 'support@ukjoineryadhesives.co.uk',
+          notes: 'PUR & EVA hot melt glue pellets, cartridges, cleaner fluids, and edgebander maintenance kits.',
+        },
+      ];
+
+      function createDefaultState() {
+        return {
+          activeSection: 'STOCK_ALL',
+          navSearch: '',
+          stockSearch: '',
+          statusFilter: 'ALL', // ALL | LOW | IN_STOCK | OFFCUT
+          brandFilter: 'ALL', // ALL | Egger | Kronospan | Cleaf | Xylo | Saviola
+          layoutMode: 'CARDS', // CARDS | ROWS | OFFCUT_GRID
+          printPreviewMode: false,
+          selectedItemId: null,
+          undoStack: [],
+          pricing: {
+            sawingPerCut: 1.35,
+            edgebandingPerMeter: 1.65,
+            additionalCharge: 18.0,
+          },
+          items: [
+            {
+              id: 'itm-1',
+              sku: 'BRD-H3303-18',
+              name: 'Egger H3303 Natural Hamilton Oak ST10 18mm',
+              category: 'Board',
+              brand: 'Egger',
+              lengthMm: 2800,
+              widthMm: 2070,
+              thicknessMm: 18,
+              qty: 3,
+              minQty: 4,
+              unitPrice: 62.40,
+              rack: 'Rack A-01',
+              supplierId: 'sup-potteries',
+              grainLock: true,
+              isOffcut: false,
+              notes: 'Low stock alert · Check next-day van from Potteries Panel & Timber Ltd.',
+            },
+            {
+              id: 'itm-2',
+              sku: 'BRD-K8685-18',
+              name: 'Kronospan 8685 Snow White MFC 18mm',
+              category: 'Board',
+              brand: 'Kronospan',
+              lengthMm: 2800,
+              widthMm: 2070,
+              thicknessMm: 18,
+              qty: 14,
+              minQty: 6,
+              unitPrice: 38.90,
+              rack: 'Rack A-03',
+              supplierId: 'sup-potteries',
+              grainLock: false,
+              isOffcut: false,
+              notes: 'Primary kitchen carcass white · Non-directional.',
+            },
+            {
+              id: 'itm-3',
+              sku: 'BRD-CS079-18',
+              name: 'Cleaf S079 Navona Synchronized Pore 18mm',
+              category: 'Board',
+              brand: 'Cleaf',
+              lengthMm: 2800,
+              widthMm: 2070,
+              thicknessMm: 18,
+              qty: 5,
+              minQty: 3,
+              unitPrice: 84.00,
+              rack: 'Rack B-01',
+              supplierId: 'sup-midlands-edge',
+              grainLock: true,
+              isOffcut: false,
+              notes: 'Feature island & tall door spec · Handle with protective interleaving.',
+            },
+            {
+              id: 'itm-4',
+              sku: 'BRD-XRV18-18',
+              name: 'Xylo Rovere Architectural Grain 18mm',
+              category: 'Board',
+              brand: 'Xylo',
+              lengthMm: 2800,
+              widthMm: 2070,
+              thicknessMm: 18,
+              qty: 6,
+              minQty: 3,
+              unitPrice: 69.50,
+              rack: 'Rack B-02',
+              supplierId: 'sup-potteries',
+              grainLock: true,
+              isOffcut: false,
+              notes: 'Fitted wardrobe door & gable finish.',
+            },
+            {
+              id: 'itm-5',
+              sku: 'BRD-SVE04-18',
+              name: 'Saviola Ecological Natural Ash 18mm',
+              category: 'Board',
+              brand: 'Saviola',
+              lengthMm: 2800,
+              widthMm: 2070,
+              thicknessMm: 18,
+              qty: 7,
+              minQty: 4,
+              unitPrice: 54.75,
+              rack: 'Rack B-04',
+              supplierId: 'sup-potteries',
+              grainLock: true,
+              isOffcut: false,
+              notes: '100% recycled ecological wood panel · FSC/recycled spec.',
+            },
+            {
+              id: 'itm-6',
+              sku: 'OFC-H3303-1200',
+              name: 'Offcut Oak Remnant 18mm (H3303)',
+              category: 'Offcut',
+              brand: 'Egger',
+              lengthMm: 1200,
+              widthMm: 600,
+              thicknessMm: 18,
+              qty: 2,
+              minQty: 1,
+              unitPrice: 18.50,
+              rack: 'Offcut Bay O-1',
+              supplierId: 'sup-potteries',
+              grainLock: true,
+              isOffcut: true,
+              notes: 'Clean square cut offcut from kitchen base run.',
+            },
+            {
+              id: 'itm-7',
+              sku: 'OFC-S079-900',
+              name: 'Offcut Cleaf Navona Remnant 18mm',
+              category: 'Offcut',
+              brand: 'Cleaf',
+              lengthMm: 900,
+              widthMm: 600,
+              thicknessMm: 18,
+              qty: 3,
+              minQty: 1,
+              unitPrice: 24.00,
+              rack: 'Offcut Bay O-2',
+              supplierId: 'sup-midlands-edge',
+              grainLock: true,
+              isOffcut: true,
+              notes: 'Ideal for drawer fronts or end-panel fillers.',
+            },
+            {
+              id: 'itm-8',
+              sku: 'ABS-H3303-22X1',
+              name: 'ABS Edge Band 22×1mm H3303 Oak (75m Roll)',
+              category: 'ABS Edge Band',
+              brand: 'Egger',
+              lengthMm: 75000,
+              widthMm: 22,
+              thicknessMm: 1,
+              qty: 4,
+              minQty: 2,
+              unitPrice: 27.80,
+              rack: 'Edge Carousel E-1',
+              supplierId: 'sup-midlands-edge',
+              grainLock: true,
+              isOffcut: false,
+              notes: 'Pre-primed for PUR/EVA edgebanding machine.',
+            },
+            {
+              id: 'itm-9',
+              sku: 'ABS-K8685-22X2',
+              name: 'ABS Edge Band 22×2mm Kronospan White (50m Roll)',
+              category: 'ABS Edge Band',
+              brand: 'Kronospan',
+              lengthMm: 50000,
+              widthMm: 22,
+              thicknessMm: 2,
+              qty: 1,
+              minQty: 2,
+              unitPrice: 24.50,
+              rack: 'Edge Carousel E-2',
+              supplierId: 'sup-midlands-edge',
+              grainLock: false,
+              isOffcut: false,
+              notes: '2mm heavy impact edge for doors & worktop edges · Low stock!',
+            },
+            {
+              id: 'itm-10',
+              sku: 'GLU-PUR-20KG',
+              name: 'PUR Hot Melt Glue Granules 20kg Sack',
+              category: 'Hot Melt Glue',
+              brand: 'Xylo',
+              lengthMm: 0,
+              widthMm: 0,
+              thicknessMm: 0,
+              qty: 3,
+              minQty: 2,
+              unitPrice: 146.00,
+              rack: 'Glue Cabinet G-1',
+              supplierId: 'sup-uk-adhesives',
+              grainLock: false,
+              isOffcut: false,
+              notes: 'Moisture-curing PUR granules · Keep sealed from humidity.',
+            },
+          ],
+        };
+      }
+
+      function cloneState(s) {
+        return JSON.parse(JSON.stringify(s));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          return {
+            ...def,
+            ...parsed,
+            pricing: { ...def.pricing, ...(parsed && parsed.pricing ? parsed.pricing : {}) },
+            items: Array.isArray(parsed && parsed.items) ? parsed.items : def.items,
+            undoStack: Array.isArray(parsed && parsed.undoStack) ? parsed.undoStack.slice(0, 15) : [],
+          };
+        } catch (_err) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            activeSection: state.activeSection,
+            stockSearch: state.stockSearch,
+            statusFilter: state.statusFilter,
+            brandFilter: state.brandFilter,
+            layoutMode: state.layoutMode,
+            printPreviewMode: state.printPreviewMode,
+            pricing: state.pricing,
+            items: state.items,
+            undoStack: state.undoStack.slice(0, 15),
+          }));
+        } catch (_err) {
+          showBanner('Could not write to browser storage; changes remain active in memory.', 'warn');
+        }
+      }
+
+      function pushUndoSnapshot(label) {
+        state.undoStack.unshift({
+          label: label || 'Change',
+          items: cloneState(state.items),
+          pricing: cloneState(state.pricing),
+        });
+        if (state.undoStack.length > 15) {
+          state.undoStack.length = 15;
+        }
+        updateUndoControls();
+      }
+
+      function performUndo() {
+        if (!state.undoStack.length) return;
+        const snap = state.undoStack.shift();
+        state.items = cloneState(snap.items);
+        state.pricing = cloneState(snap.pricing);
+        saveState();
+        updateUndoControls();
+        renderAll();
+        showBanner('Undid: ' + snap.label, 'info', false);
+      }
+
+      function updateUndoControls() {
+        const btnUndo = document.getElementById('btnUndoAction');
+        const badge = document.getElementById('undoCountBadge');
+        const bannerUndoBtn = document.getElementById('statusBannerUndoBtn');
+        const count = state.undoStack.length;
+        if (btnUndo) btnUndo.disabled = count === 0;
+        if (badge) badge.textContent = String(count);
+        if (bannerUndoBtn) {
+          if (count > 0) bannerUndoBtn.classList.remove('hidden');
+          else bannerUndoBtn.classList.add('hidden');
+        }
+      }
+
+      let bannerTimer = null;
+      function showBanner(message, type, allowUndo) {
+        const container = document.getElementById('statusBannerContainer');
+        const banner = document.getElementById('statusBanner');
+        const dot = document.getElementById('statusBannerDot');
+        const text = document.getElementById('statusBannerText');
+        const undoBtn = document.getElementById('statusBannerUndoBtn');
+        if (!container || !banner || !dot || !text) return;
+
+        text.textContent = String(message || '');
+        container.classList.remove('hidden');
+
+        dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (
+          type === 'warn' ? 'bg-amber-500' :
+          type === 'error' ? 'bg-rose-500' :
+          type === 'info' ? 'bg-blue-500' : 'bg-emerald-500'
+        );
+
+        banner.className = 'w-full rounded-xl border px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm font-medium shadow-xs ' + (
+          type === 'warn' ? 'bg-amber-50 border-amber-200 text-amber-950' :
+          type === 'error' ? 'bg-rose-50 border-rose-200 text-rose-950' :
+          type === 'info' ? 'bg-blue-50 border-blue-200 text-blue-950' :
+          'bg-white border-[#E5E9F0] text-[#0F172A]'
+        );
+
+        if (undoBtn) {
+          if (allowUndo && state.undoStack.length > 0) undoBtn.classList.remove('hidden');
+          else undoBtn.classList.add('hidden');
+        }
+
+        if (bannerTimer) clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => {
+          container.classList.add('hidden');
+        }, 4500);
+      }
+
+      function escapeHtml(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatGbp(num) {
+        const n = Number(num);
+        const safe = Number.isFinite(n) ? n : 0;
+        return '\u00A3' + safe.toFixed(2);
+      }
+
+      function getSupplierById(id) {
+        return SUPPLIERS.find((s) => s.id === id) || SUPPLIERS[0];
+      }
+
+      function getBrandProfile(brand) {
+        return BRAND_PROFILES[brand] || null;
+      }
+
+      function getUnitLabel(item) {
+        if (item.category === 'ABS Edge Band') return 'Rolls';
+        if (item.category === 'Offcut') return 'Offcuts';
+        if (item.category === 'Hot Melt Glue') return 'Sacks';
+        return 'Sheets';
+      }
+
+      function formatDimensions(item) {
+        if (item.category === 'Hot Melt Glue') {
+          return '20kg Granules / Edgebander Pot';
+        }
+        if (item.category === 'ABS Edge Band') {
+          const meters = Math.round((Number(item.lengthMm) || 0) / 1000);
+          return `${meters}m Roll · ${Number(item.widthMm) || 22}mm × ${Number(item.thicknessMm) || 1}mm`;
+        }
+        return `${Number(item.lengthMm) || 0} × ${Number(item.widthMm) || 0} × ${Number(item.thicknessMm) || 18}mm`;
+      }
+
+      function isLowStock(item) {
+        return Number(item.qty) <= Number(item.minQty);
+      }
+
+      function getFilteredStockItems() {
+        let list = state.items.slice();
+
+        // Section-level material filter
+        if (state.activeSection === 'MAT_BOARD') {
+          list = list.filter((it) => it.category === 'Board' && !it.isOffcut);
+        } else if (state.activeSection === 'MAT_EDGE') {
+          list = list.filter((it) => it.category === 'ABS Edge Band');
+        } else if (state.activeSection === 'MAT_OFFCUT') {
+          list = list.filter((it) => it.category === 'Offcut' || it.isOffcut);
+        } else if (state.activeSection === 'MAT_GLUE') {
+          list = list.filter((it) => it.category === 'Hot Melt Glue');
+        } else if (state.activeSection === 'OPS_LOW_STOCK') {
+          list = list.filter((it) => isLowStock(it));
+        }
+
+        // Brand filter
+        if (state.brandFilter && state.brandFilter !== 'ALL') {
+          list = list.filter((it) => it.brand === state.brandFilter);
+        }
+
+        // Status filter
+        if (state.statusFilter === 'LOW') {
+          list = list.filter((it) => isLowStock(it));
+        } else if (state.statusFilter === 'IN_STOCK') {
+          list = list.filter((it) => !isLowStock(it));
+        } else if (state.statusFilter === 'OFFCUT') {
+          list = list.filter((it) => it.category === 'Offcut' || it.isOffcut);
+        }
+
+        // Keyword search
+        const q = (state.stockSearch || '').trim().toLowerCase();
+        if (q) {
+          const supMap = new Map(SUPPLIERS.map((s) => [s.id, s.name.toLowerCase()]));
+          list = list.filter((it) => {
+            const supName = supMap.get(it.supplierId) || '';
+            return (
+              String(it.name || '').toLowerCase().includes(q) ||
+              String(it.sku || '').toLowerCase().includes(q) ||
+              String(it.brand || '').toLowerCase().includes(q) ||
+              String(it.category || '').toLowerCase().includes(q) ||
+              String(it.rack || '').toLowerCase().includes(q) ||
+              supName.includes(q)
+            );
+          });
+        }
+
+        return list;
+      }
+
+      // Populate Supplier dropdowns safely
+      function populateSupplierSelects() {
+        const addSup = document.getElementById('addSupplier');
+        const editSup = document.getElementById('editSupplier');
+        const optionsHtml = SUPPLIERS.map(
+          (s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (${s.leadTimeDays}d)</option>`
+        ).join('');
+
+        if (addSup) {
+          const prevVal = addSup.value;
+          addSup.innerHTML = optionsHtml;
+          if (prevVal && SUPPLIERS.some((s) => s.id === prevVal)) addSup.value = prevVal;
+        }
+        if (editSup) {
+          const prevEdit = editSup.value;
+          editSup.innerHTML = optionsHtml;
+          if (prevEdit && SUPPLIERS.some((s) => s.id === prevEdit)) editSup.value = prevEdit;
+        }
+      }
+
+      // Update Header Valuation & Sidebar Counters
+      function updateHeaderAndCounts() {
+        const totalValue = state.items.reduce(
+          (sum, it) => sum + (Number(it.qty) || 0) * (Number(it.unitPrice) || 0),
+          0
+        );
+        const totalUnits = state.items.reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
+        const lowCount = state.items.filter((it) => isLowStock(it)).length;
+        const offcutCount = state.items.filter((it) => it.category === 'Offcut' || it.isOffcut).length;
+
+        const valEl = document.getElementById('headerValuationAmount');
+        const metaEl = document.getElementById('headerValuationMeta');
+        const lowEl = document.getElementById('sidebarLowStockCount');
+        const offEl = document.getElementById('sidebarOffcutCount');
+        const printBtnLabel = document.getElementById('printViewBtnLabel');
+
+        if (valEl) valEl.textContent = formatGbp(totalValue);
+        if (metaEl) metaEl.textContent = `(${state.items.length} lines · ${totalUnits} units)`;
+        if (lowEl) lowEl.textContent = String(lowCount);
+        if (offEl) offEl.textContent = String(offcutCount);
+        if (printBtnLabel) {
+          printBtnLabel.textContent = state.printPreviewMode ? 'Exit Print Preview' : 'Floor / Print Preview';
+        }
+      }
+
+      // Render Left Navigation with live counts and search filter
+      function renderSidebarNav() {
+        const navContainer = document.getElementById('leftSidebarNav');
+        if (!navContainer) return;
+
+        const q = (state.navSearch || '').trim().toLowerCase();
+        const counts = {
+          STOCK_ALL: state.items.length,
+          MAT_BOARD: state.items.filter((i) => i.category === 'Board' && !i.isOffcut).length,
+          MAT_EDGE: state.items.filter((i) => i.category === 'ABS Edge Band').length,
+          MAT_OFFCUT: state.items.filter((i) => i.category === 'Offcut' || i.isOffcut).length,
+          MAT_GLUE: state.items.filter((i) => i.category === 'Hot Melt Glue').length,
+          OPS_LOW_STOCK: state.items.filter((i) => isLowStock(i)).length,
+          BRANDS: CORE_BRANDS.length,
+          MANUFACTURERS: CORE_BRANDS.length,
+          SUPPLIERS: SUPPLIERS.length,
+        };
+
+        const groups = [
+          {
+            title: 'CUTTING & WORKSHOP',
+            items: [
+              { id: 'STOCK_ALL', label: 'Stock & Parts', count: counts.STOCK_ALL, badge: '\u00A3' },
+              { id: 'ADD_STOCK_FOCUS', label: 'Add Stock', count: null, badge: '+' },
+              { id: 'PRINT_PREVIEW', label: 'Floor / Print Preview', count: null, badge: '\u2399' },
+            ],
+          },
+          {
+            title: 'MATERIALS',
+            items: [
+              { id: 'MAT_BOARD', label: 'Board', count: counts.MAT_BOARD, badge: '\u00A3' },
+              { id: 'MAT_EDGE', label: 'ABS Edge Band', count: counts.MAT_EDGE, badge: '\u00A3' },
+              { id: 'MAT_OFFCUT', label: 'Offcut', count: counts.MAT_OFFCUT, badge: '\u00A3' },
+              { id: 'MAT_GLUE', label: 'Hot Melt Glue', count: counts.MAT_GLUE, badge: '\u00A3' },
+            ],
+          },
+          {
+            title: 'BRANDS & SUPPLY',
+            items: [
+              { id: 'BRANDS', label: 'Brands (Egger · Kronospan · Cleaf · Xylo · Saviola)', count: counts.BRANDS, badge: null },
+              { id: 'MANUFACTURERS', label: 'Manufacturers', count: counts.MANUFACTURERS, badge: null },
+              { id: 'SUPPLIERS', label: 'Suppliers', count: counts.SUPPLIERS, badge: null },
+            ],
+          },
+          {
+            title: 'WORKSHOP OPS',
+            items: [
+              { id: 'OPS_LOW_STOCK', label: 'Low Stock & Reorder', count: counts.OPS_LOW_STOCK, badge: null },
+              { id: 'PRICING_RATES', label: 'Pricing & Rates', count: null, badge: '\u00A3' },
+            ],
+          },
+        ];
+
+        const html = groups
+          .map((grp) => {
+            const matching = grp.items.filter(
+              (item) => !q || item.label.toLowerCase().includes(q) || grp.title.toLowerCase().includes(q)
+            );
+            if (!matching.length) return '';
+
+            const rows = matching
+              .map((item) => {
+                const isActive =
+                  (item.id === 'PRINT_PREVIEW' && state.printPreviewMode) ||
+                  (!state.printPreviewMode && state.activeSection === item.id);
+
+                return `
+                  <button
+                    type="button"
+                    data-nav-id="${escapeHtml(item.id)}"
+                    class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition cursor-pointer ${
+                      isActive
+                        ? 'bg-[#0F172A] text-white font-semibold shadow-xs'
+                        : 'text-[#334155] hover:bg-[#F1F5F9] font-medium'
+                    }"
+                  >
+                    <span class="truncate">${escapeHtml(item.label)}</span>
+                    <span class="flex items-center gap-1.5 shrink-0">
+                      ${
+                        item.count !== null
+                          ? `<span class="font-mono text-[11px] px-1.5 py-0.2 rounded-md tabular-nums ${
+                              isActive ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-700'
+                            }">${item.count}</span>`
+                          : ''
+                      }
+                      ${
+                        item.badge
+                          ? `<span class="text-[11px] font-semibold ${
+                              isActive ? 'text-slate-300' : 'text-[#94A3B8]'
+                            }">${escapeHtml(item.badge)}</span>`
+                          : ''
+                      }
+                    </span>
+                  </button>
+                `;
+              })
+              .join('');
+
+            return `
+              <div class="space-y-1">
+                <div class="px-2.5 text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                  ${escapeHtml(grp.title)}
+                </div>
+                <div class="space-y-0.5">${rows}</div>
+              </div>
+            `;
+          })
+          .join('');
+
+        navContainer.innerHTML = html || `<div class="px-3 py-4 text-xs text-[#64748B] text-center">No matching workshop sections.</div>`;
+      }
+
+      // Add Stock Form helpers & Live Preview
+      function getAddFormBrand() {
+        const sel = document.getElementById('addBrand');
+        const customInp = document.getElementById('addCustomBrand');
+        if (!sel) return 'Egger';
+        if (sel.value === 'Other / Custom') {
+          const custom = (customInp && customInp.value || '').trim();
+          return custom || 'Custom Brand';
+        }
+        return sel.value;
+      }
+
+      function syncAddCategoryFields(category) {
+        const catSelect = document.getElementById('addCategory');
+        const offcutChk = document.getElementById('addIsOffcut');
+        const lenLabel = document.getElementById('dimLengthLabel');
+        const widLabel = document.getElementById('dimWidthLabel');
+        const thkLabel = document.getElementById('dimThickLabel');
+        const lenWrap = document.getElementById('dimLengthWrap');
+        const widWrap = document.getElementById('dimWidthWrap');
+        const thkWrap = document.getElementById('dimThickWrap');
+
+        if (catSelect && catSelect.value !== category) {
+          catSelect.value = category;
+        }
+
+        document.querySelectorAll('.add-cat-tab').forEach((btn) => {
+          const active = btn.dataset.addCat === category;
+          btn.className =
+            'add-cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ' +
+            (active ? 'bg-[#0F172A] text-white' : 'text-[#475569] hover:text-[#0F172A]');
+        });
+
+        if (offcutChk) {
+          if (category === 'Offcut') offcutChk.checked = true;
+          else if (category === 'Board' || category === 'ABS Edge Band' || category === 'Hot Melt Glue') {
+            if (document.activeElement && document.activeElement.dataset && document.activeElement.dataset.addCat) {
+              offcutChk.checked = false;
+            }
+          }
+        }
+
+        if (category === 'ABS Edge Band') {
+          if (lenLabel) lenLabel.textContent = 'Roll Length (mm)';
+          if (widLabel) widLabel.textContent = 'Tape Width (mm)';
+          if (thkLabel) thkLabel.textContent = 'Tape Thickness (mm)';
+          if (lenWrap) lenWrap.classList.remove('hidden');
+          if (widWrap) widWrap.classList.remove('hidden');
+          if (thkWrap) thkWrap.classList.remove('hidden');
+        } else if (category === 'Hot Melt Glue') {
+          if (lenWrap) lenWrap.classList.add('hidden');
+          if (widWrap) widWrap.classList.add('hidden');
+          if (thkWrap) thkWrap.classList.add('hidden');
+        } else {
+          if (lenLabel) lenLabel.textContent = 'Length (mm)';
+          if (widLabel) widLabel.textContent = 'Width (mm)';
+          if (thkLabel) thkLabel.textContent = 'Thickness (mm)';
+          if (lenWrap) lenWrap.classList.remove('hidden');
+          if (widWrap) widWrap.classList.remove('hidden');
+          if (thkWrap) thkWrap.classList.remove('hidden');
+        }
+
+        updateLiveAddPreview();
+      }
+
+      function updateLiveAddPreview() {
+        const sku = (document.getElementById('addSku')?.value || '').trim() || 'NEW-SKU-01';
+        const cat = document.getElementById('addCategory')?.value || 'Board';
+        const brand = getAddFormBrand();
+        const name = (document.getElementById('addName')?.value || '').trim() || 'Workshop Panel / Material Entry';
+        const lenMm = Number(document.getElementById('addLength')?.value) || 0;
+        const widMm = Number(document.getElementById('addWidth')?.value) || 0;
+        const thkMm = Number(document.getElementById('addThickness')?.value) || 0;
+        const qty = Math.max(0, Number(document.getElementById('addQty')?.value) || 0);
+        const minQty = Math.max(0, Number(document.getElementById('addMinQty')?.value) || 0);
+        const price = Math.max(0, Number(document.getElementById('addPrice')?.value) || 0);
+        const rack = (document.getElementById('addRack')?.value || '').trim() || 'Unassigned Rack';
+        const supId = document.getElementById('addSupplier')?.value || 'sup-potteries';
+        const sup = getSupplierById(supId);
+
+        const tempItem = { category: cat, lengthMm: lenMm, widthMm: widMm, thicknessMm: thkMm };
+        const unitLabel = cat === 'ABS Edge Band' ? 'Rolls' : cat === 'Offcut' ? 'Offcuts' : cat === 'Hot Melt Glue' ? 'Sacks' : 'Sheets';
+        const low = qty <= minQty;
+
+        const setTxt = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+
+        setTxt('prevSku', sku);
+        setTxt('prevCat', cat);
+        setTxt('prevBrand', brand);
+        setTxt('prevName', name);
+        setTxt('prevDims', formatDimensions(tempItem));
+        setTxt('prevQty', `${qty} ${unitLabel}`);
+        setTxt('prevPrice', formatGbp(price));
+        setTxt('prevTotal', formatGbp(qty * price));
+        setTxt('prevRack', rack);
+        setTxt('prevSupplier', sup.name);
+
+        const badge = document.getElementById('previewStatusBadge');
+        if (badge) {
+          if (low) {
+            badge.textContent = `Low Stock (Min ${minQty})`;
+            badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800';
+          } else {
+            badge.textContent = 'In Stock';
+            badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800';
+          }
+        }
+      }
+
+      function applyPreset(presetKey) {
+        const presets = {
+          EGGER_OAK: {
+            category: 'Board',
+            brand: 'Egger',
+            sku: 'BRD-H3303-18',
+            name: 'Egger H3303 Natural Hamilton Oak ST10 18mm',
+            lengthMm: 2800,
+            widthMm: 2070,
+            thicknessMm: 18,
+            qty: 8,
+            minQty: 4,
+            unitPrice: 62.40,
+            rack: 'Rack A-01',
+            supplierId: 'sup-potteries',
+            grainLock: true,
+            isOffcut: false,
+            notes: 'Eurodekor ST10 · Directional woodgrain along 2800mm.',
+          },
+          KRONOSPAN_WHITE: {
+            category: 'Board',
+            brand: 'Kronospan',
+            sku: 'BRD-K8685-18',
+            name: 'Kronospan 8685 Snow White MFC 18mm',
+            lengthMm: 2800,
+            widthMm: 2070,
+            thicknessMm: 18,
+            qty: 12,
+            minQty: 6,
+            unitPrice: 38.90,
+            rack: 'Rack A-03',
+            supplierId: 'sup-potteries',
+            grainLock: false,
+            isOffcut: false,
+            notes: 'Carcass white MFC · Standard 2800×2070mm sheet.',
+          },
+          CLEAF_NAVONA: {
+            category: 'Board',
+            brand: 'Cleaf',
+            sku: 'BRD-CS079-18',
+            name: 'Cleaf S079 Navona Synchronized Pore 18mm',
+            lengthMm: 2800,
+            widthMm: 2070,
+            thicknessMm: 18,
+            qty: 5,
+            minQty: 3,
+            unitPrice: 84.00,
+            rack: 'Rack B-01',
+            supplierId: 'sup-midlands-edge',
+            grainLock: true,
+            isOffcut: false,
+            notes: 'Italian synchronized texture · Premium kitchen/wardrobe fronts.',
+          },
+          XYLO_ROVERE: {
+            category: 'Board',
+            brand: 'Xylo',
+            sku: 'BRD-XRV18-18',
+            name: 'Xylo Rovere Architectural Grain 18mm',
+            lengthMm: 2800,
+            widthMm: 2070,
+            thicknessMm: 18,
+            qty: 6,
+            minQty: 3,
+            unitPrice: 69.50,
+            rack: 'Rack B-02',
+            supplierId: 'sup-potteries',
+            grainLock: true,
+            isOffcut: false,
+            notes: 'Architectural woodgrain finish for bespoke cabinetry.',
+          },
+          SAVIOLA_ECO: {
+            category: 'Board',
+            brand: 'Saviola',
+            sku: 'BRD-SVE04-18',
+            name: 'Saviola Ecological Natural Ash 18mm',
+            lengthMm: 2800,
+            widthMm: 2070,
+            thicknessMm: 18,
+            qty: 7,
+            minQty: 4,
+            unitPrice: 54.75,
+            rack: 'Rack B-04',
+            supplierId: 'sup-potteries',
+            grainLock: true,
+            isOffcut: false,
+            notes: '100% recycled wood ecological panel.',
+          },
+          ABS_ROLL: {
+            category: 'ABS Edge Band',
+            brand: 'Egger',
+            sku: 'ABS-H3303-22X1',
+            name: 'ABS Edge Band 22×1mm H3303 Oak (75m Roll)',
+            lengthMm: 75000,
+            widthMm: 22,
+            thicknessMm: 1,
+            qty: 4,
+            minQty: 2,
+            unitPrice: 27.80,
+            rack: 'Edge Carousel E-1',
+            supplierId: 'sup-midlands-edge',
+            grainLock: true,
+            isOffcut: false,
+            notes: '75m roll · Color-matched ABS edge tape.',
+          },
+          OFFCUT_900: {
+            category: 'Offcut',
+            brand: 'Kronospan',
+            sku: 'OFC-KRN-900X600',
+            name: 'Offcut Remnant 900×600×18mm',
+            lengthMm: 900,
+            widthMm: 600,
+            thicknessMm: 18,
+            qty: 2,
+            minQty: 1,
+            unitPrice: 14.00,
+            rack: 'Offcut Bay O-2',
+            supplierId: 'sup-potteries',
+            grainLock: true,
+            isOffcut: true,
+            notes: 'Reusable offcut sheet for small panels or shelves.',
+          },
+          GLUE_PUR: {
+            category: 'Hot Melt Glue',
+            brand: 'Xylo',
+            sku: 'GLU-PUR-20KG',
+            name: 'PUR Hot Melt Glue Granules 20kg Sack',
+            lengthMm: 0,
+            widthMm: 0,
+            thicknessMm: 0,
+            qty: 3,
+            minQty: 2,
+            unitPrice: 146.00,
+            rack: 'Glue Cabinet G-1',
+            supplierId: 'sup-uk-adhesives',
+            grainLock: false,
+            isOffcut: false,
+            notes: '20kg sack · Moisture-resistant edgebanding adhesive.',
+          },
+        };
+
+        const p = presets[presetKey];
+        if (!p) return;
+
+        const setVal = (id, v) => {
+          const el = document.getElementById(id);
+          if (el) el.value = String(v);
+        };
+        const setChk = (id, b) => {
+          const el = document.getElementById(id);
+          if (el) el.checked = Boolean(b);
+        };
+
+        setVal('addCategory', p.category);
+        setVal('addBrand', p.brand);
+        document.getElementById('customBrandWrap')?.classList.add('hidden');
+        setVal('addSku', p.sku);
+        setVal('addName', p.name);
+        setVal('addLength', p.lengthMm);
+        setVal('addWidth', p.widthMm);
+        setVal('addThickness', p.thicknessMm);
+        setVal('addQty', p.qty);
+        setVal('addMinQty', p.minQty);
+        setVal('addPrice', p.unitPrice);
+        setVal('addRack', p.rack);
+        setVal('addSupplier', p.supplierId);
+        setVal('addNotes', p.notes);
+        setChk('addGrainLock', p.grainLock);
+        setChk('addIsOffcut', p.isOffcut);
+
+        syncAddCategoryFields(p.category);
+        showBanner(`Loaded preset: ${p.name}`, 'info', false);
+      }
+
+      // Render Stock Catalog Section (with Brand Filter Bar + 3 Switchable Layouts)
+      function renderStockCatalogHtml() {
+        const items = getFilteredStockItems();
+        const brandCounts = ['ALL', ...CORE_BRANDS];
+
+        const brandBarHtml = brandCounts
+          .map((b) => {
+            const count =
+              b === 'ALL'
+                ? state.items.length
+                : state.items.filter((it) => it.brand === b).length;
+            const active = state.brandFilter === b;
+            return `
+              <button
+                type="button"
+                data-brand-filter="${escapeHtml(b)}"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                  active
+                    ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                    : 'bg-white text-[#334155] border-[#E5E9F0] hover:bg-slate-50'
+                }"
+              >
+                <span>${escapeHtml(b === 'ALL' ? 'All Brands' : b)}</span>
+                <span class="font-mono text-[11px] px-1.5 py-0.2 rounded-full tabular-nums ${
+                  active ? 'bg-white/15 text-white' : 'bg-slate-100 text-slate-700'
+                }">${count}</span>
+              </button>
+            `;
+          })
+          .join('');
+
+        let itemsBodyHtml = '';
+        if (!items.length) {
+          itemsBodyHtml = `
+            <div class="rounded-2xl border border-dashed border-[#CBD5E1] bg-[#FAFBFD] p-8 text-center space-y-2">
+              <div class="text-sm font-bold text-[#0F172A]">No stock items match your current filter</div>
+              <p class="text-xs text-[#64748B]">Try clearing your search, switching back to All Brands, or adding stock above.</p>
+              <button
+                type="button"
+                id="btnClearCatalogFilters"
+                class="mt-2 px-3.5 py-1.5 rounded-xl bg-[#0F172A] text-white text-xs font-semibold hover:bg-slate-800 transition cursor-pointer"
+              >
+                Reset Stock Filters
+              </button>
+            </div>
+          `;
+        } else if (state.layoutMode === 'ROWS') {
+          itemsBodyHtml = renderCompactRowsHtml(items);
+        } else if (state.layoutMode === 'OFFCUT_GRID') {
+          itemsBodyHtml = renderOffcutGridHtml(items);
+        } else {
+          itemsBodyHtml = renderEditorCardsHtml(items);
+        }
+
+        const sectionTitle =
+          state.activeSection === 'MAT_BOARD' ? 'Boards (MFC · MDF · HDF)' :
+          state.activeSection === 'MAT_EDGE' ? 'ABS Edge Band Rolls' :
+          state.activeSection === 'MAT_OFFCUT' ? 'Workshop Offcuts & Remnants' :
+          state.activeSection === 'MAT_GLUE' ? 'Hot Melt Glue Stock' :
+          state.activeSection === 'OPS_LOW_STOCK' ? 'Low Stock & Reorder Queue' :
+          'Available Stock & Offcuts';
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">${escapeHtml(sectionTitle)}</h2>
+                <p class="text-xs text-[#64748B]">
+                  Linked to workshop cutting, edgebanding &amp; offcut records &middot; Showing <span class="font-mono font-semibold text-[#0F172A] tabular-nums">${items.length}</span> item(s).
+                </p>
+              </div>
+
+              <!-- Layout Mode Switcher -->
+              <div class="flex flex-wrap items-center gap-1.5 bg-[#F4F6F9] p-1 rounded-xl border border-[#E5E9F0] no-print">
+                <button
+                  type="button"
+                  data-layout-mode="CARDS"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    state.layoutMode === 'CARDS' ? 'bg-[#0F172A] text-white' : 'text-[#475569] hover:text-[#0F172A]'
+                  }"
+                >
+                  Editor Cards
+                </button>
+                <button
+                  type="button"
+                  data-layout-mode="ROWS"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    state.layoutMode === 'ROWS' ? 'bg-[#0F172A] text-white' : 'text-[#475569] hover:text-[#0F172A]'
+                  }"
+                >
+                  Compact Rows
+                </button>
+                <button
+                  type="button"
+                  data-layout-mode="OFFCUT_GRID"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                    state.layoutMode === 'OFFCUT_GRID' ? 'bg-[#0F172A] text-white' : 'text-[#475569] hover:text-[#0F172A]'
+                  }"
+                >
+                  Offcut Grid
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick-Add Pills -->
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <button type="button" data-quick-add="BOARD_2800" class="px-3.5 py-1.5 rounded-full border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition cursor-pointer">
+                + 2800&times;2070 18mm Board
+              </button>
+              <button type="button" data-quick-add="BOARD_2440" class="px-3.5 py-1.5 rounded-full border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition cursor-pointer">
+                + 2440&times;1220 18mm Board
+              </button>
+              <button type="button" data-quick-add="OFFCUT_900" class="px-3.5 py-1.5 rounded-full border border-emerald-200 bg-emerald-50/80 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition cursor-pointer">
+                + Offcut 900&times;600
+              </button>
+              <button type="button" data-quick-add="ABS_ROLL" class="px-3.5 py-1.5 rounded-full border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer">
+                + ABS Edge Roll
+              </button>
+              <button type="button" data-quick-add="GLUE_PUR" class="px-3.5 py-1.5 rounded-full border border-amber-200 bg-amber-50/80 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition cursor-pointer">
+                + Hot Melt Glue
+              </button>
+            </div>
+
+            <!-- Brand Filter Bar -->
+            <div class="flex flex-wrap items-center gap-2 pt-1 no-print">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#64748B] mr-1">Brand:</span>
+              ${brandBarHtml}
+            </div>
+
+            <!-- Search & Status Filter Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 no-print">
+              <div class="relative flex-1 max-w-md">
+                <svg class="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                  id="stockCatalogSearch"
+                  type="text"
+                  value="${escapeHtml(state.stockSearch)}"
+                  placeholder="Search SKU, decor, brand, rack, supplier..."
+                  aria-label="Search stock items"
+                  class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs sm:text-sm text-[#0F172A]"
+                />
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${[
+                  { id: 'ALL', label: 'All Status' },
+                  { id: 'LOW', label: 'Low Stock' },
+                  { id: 'IN_STOCK', label: 'In Stock' },
+                  { id: 'OFFCUT', label: 'Offcuts Only' },
+                ]
+                  .map(
+                    (f) => `
+                  <button
+                    type="button"
+                    data-status-filter="${escapeHtml(f.id)}"
+                    class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                      state.statusFilter === f.id
+                        ? 'bg-blue-600 text-white border-blue-600'
+                        : 'bg-[#FAFBFD] text-[#475569] border-[#E5E9F0] hover:bg-slate-100'
+                    }"
+                  >
+                    ${escapeHtml(f.label)}
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <!-- Active Layout Items -->
+            <div class="space-y-3 pt-1">
+              ${itemsBodyHtml}
+            </div>
+          </section>
+        `;
+      }
+
+      // Layout Option 1: Editor Cards (matches second reference image light aesthetic)
+      function renderEditorCardsHtml(items) {
+        return items
+          .map((item) => {
+            const sup = getSupplierById(item.supplierId);
+            const low = isLowStock(item);
+            const isOffcut = item.category === 'Offcut' || item.isOffcut;
+            const unitLabel = getUnitLabel(item);
+
+            const cardBorderClass = low
+              ? 'border-[#FCD34D] bg-[#FFFDF5]'
+              : isOffcut
+              ? 'border-[#86EFAC] bg-[#F7FEF9]'
+              : 'border-[#E5E9F0] bg-white';
+
+            return `
+              <article data-item-id="${escapeHtml(item.id)}" class="rounded-2xl border ${cardBorderClass} p-4 space-y-3.5 transition print-break-inside-avoid">
+                <!-- Top Row: Title + Badges + Brand & Supplier Pills -->
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+                  <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    <h3 class="text-sm sm:text-[15px] font-bold text-[#0F172A]">${escapeHtml(item.name)}</h3>
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 font-mono text-[11px] font-semibold text-slate-700">${escapeHtml(item.sku)}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                      isOffcut
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : item.category === 'ABS Edge Band'
+                        ? 'bg-slate-200/80 text-slate-800'
+                        : item.category === 'Hot Melt Glue'
+                        ? 'bg-amber-100 text-amber-900'
+                        : 'bg-blue-50 text-blue-700'
+                    }">${escapeHtml(item.category)}</span>
+                    ${
+                      low
+                        ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">Low Stock (Min ${Number(item.minQty) || 0})</span>`
+                        : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">In Stock</span>`
+                    }
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <span class="px-2.5 py-1 rounded-full border border-[#E5E9F0] bg-white text-xs font-semibold text-[#0F172A]">
+                      Brand: <span class="text-blue-700">${escapeHtml(item.brand)}</span>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full border border-[#E5E9F0] bg-white text-xs text-[#334155]">
+                      Sup: <strong class="font-semibold text-[#0F172A]">${escapeHtml(sup.name)}</strong> (${sup.leadTimeDays}d)
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Bottom Row: Inline Length/Width + Qty Stepper + Rack + Checkboxes + Details -->
+                <div class="flex flex-wrap items-end justify-between gap-3 pt-0.5">
+                  <div class="flex flex-wrap items-end gap-3">
+                    ${
+                      item.category !== 'Hot Melt Glue'
+                        ? `
+                      <div>
+                        <label class="block text-[11px] text-[#64748B] mb-1">${item.category === 'ABS Edge Band' ? 'Roll (mm)' : 'Length (mm)'}</label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          data-inline-field="lengthMm"
+                          data-item-id="${escapeHtml(item.id)}"
+                          value="${Number(item.lengthMm) || 0}"
+                          class="w-24 sm:w-28 px-2.5 py-1.5 rounded-xl border border-[#DCE3EE] bg-white font-mono text-xs sm:text-sm tabular-nums text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                        />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] text-[#64748B] mb-1">Width (mm)</label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          data-inline-field="widthMm"
+                          data-item-id="${escapeHtml(item.id)}"
+                          value="${Number(item.widthMm) || 0}"
+                          class="w-24 sm:w-28 px-2.5 py-1.5 rounded-xl border border-[#DCE3EE] bg-white font-mono text-xs sm:text-sm tabular-nums text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
+                        />
+                      </div>
+                    `
+                        : `
+                      <div class="px-3 py-1.5 rounded-xl border border-[#E5E9F0] bg-white text-xs font-medium text-[#475569]">
+                        Adhesive Spec: <strong class="font-mono text-[#0F172A]">20kg Granules</strong>
+                      </div>
+                    `
+                    }
+
+                    <!-- Qty Controls -->
+                    <div>
+                      <div class="text-[11px] text-[#64748B] mb-1 tabular-nums">
+                        In Stock (${escapeHtml(unitLabel.toLowerCase())}) &middot; <span class="font-mono font-semibold text-[#0F172A]">${formatGbp(item.unitPrice)}</span>
+                      </div>
+                      <div class="inline-flex items-center gap-2">
+                        <button
+                          type="button"
+                          data-qty-delta="-1"
+                          data-item-id="${escapeHtml(item.id)}"
+                          aria-label="Decrease stock quantity"
+                          class="w-8 h-8 rounded-lg border border-[#DCE3EE] bg-white hover:bg-slate-100 text-[#0F172A] font-mono font-bold text-sm flex items-center justify-center transition cursor-pointer"
+                        >
+                          &minus;
+                        </button>
+                        <span class="font-mono font-bold text-sm text-[#0F172A] min-w-[2ch] text-center tabular-nums">${Number(item.qty) || 0}</span>
+                        <button
+                          type="button"
+                          data-qty-delta="1"
+                          data-item-id="${escapeHtml(item.id)}"
+                          aria-label="Increase stock quantity"
+                          class="w-8 h-8 rounded-lg border border-[#DCE3EE] bg-white hover:bg-slate-100 text-[#0F172A] font-mono font-bold text-sm flex items-center justify-center transition cursor-pointer"
+                        >
+                          +
+                        </button>
+                        <span class="text-xs font-medium text-[#64748B] ml-1">${escapeHtml(item.rack)}</span>
+                      </div>
+                    </div>
+
+                    <!-- Grain Lock & Offcut Checkboxes -->
+                    <div class="flex flex-wrap items-center gap-4 pb-1.5 no-print">
+                      <label class="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F172A] cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          data-inline-chk="grainLock"
+                          data-item-id="${escapeHtml(item.id)}"
+                          ${item.grainLock ? 'checked' : ''}
+                          class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                        />
+                        <span>Grain Lock</span>
+                      </label>
+                      <label class="inline-flex items-center gap-1.5 text-xs font-medium text-[#0F172A] cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          data-inline-chk="isOffcut"
+                          data-item-id="${escapeHtml(item.id)}"
+                          ${item.isOffcut || item.category === 'Offcut' ? 'checked' : ''}
+                          class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                        />
+                        <span>Offcut</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    data-open-drawer="${escapeHtml(item.id)}"
+                    class="px-4 py-2 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] transition cursor-pointer shrink-0 no-print"
+                  >
+                    Details
+                  </button>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      }
+
+      // Layout Option 2: Compact Rows (horizontal high-density rows)
+      function renderCompactRowsHtml(items) {
+        return `
+          <div class="w-full overflow-x-auto rounded-2xl border border-[#E5E9F0]">
+            <div class="min-w-[820px] divide-y divide-[#E5E9F0] bg-white">
+              ${items
+                .map((item) => {
+                  const sup = getSupplierById(item.supplierId);
+                  const low = isLowStock(item);
+                  const unitLabel = getUnitLabel(item);
+                  return `
+                    <div class="px-4 py-3 flex items-center justify-between gap-4 hover:bg-[#FAFBFD] transition">
+                      <div class="min-w-[210px] max-w-[260px]">
+                        <div class="flex items-center gap-1.5">
+                          <span class="px-2 py-0.5 rounded bg-slate-100 font-mono text-[11px] font-bold text-slate-800">${escapeHtml(item.sku)}</span>
+                          <span class="text-[11px] font-semibold text-blue-700">${escapeHtml(item.category)}</span>
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-[#0F172A] truncate mt-0.5">${escapeHtml(item.name)}</div>
+                      </div>
+
+                      <div class="text-xs text-[#334155] min-w-[150px] font-mono tabular-nums">
+                        <div>${escapeHtml(formatDimensions(item))}</div>
+                        <div class="text-[11px] text-[#64748B] font-sans">${item.grainLock ? 'Grain Locked' : 'Free Grain'}</div>
+                      </div>
+
+                      <div class="text-xs min-w-[140px]">
+                        <div class="font-bold text-[#0F172A]">${escapeHtml(item.brand)}</div>
+                        <div class="text-[11px] text-[#64748B] truncate">${escapeHtml(sup.name)} (${sup.leadTimeDays}d)</div>
+                      </div>
+
+                      <div class="px-2.5 py-1 rounded-lg border border-[#E5E9F0] bg-[#FAFBFD] text-xs font-semibold text-[#334155] whitespace-nowrap">
+                        ${escapeHtml(item.rack)}
+                      </div>
+
+                      <div class="text-right min-w-[110px] tabular-nums">
+                        <div class="text-sm font-bold text-[#0F172A] font-mono">${Number(item.qty) || 0} <span class="text-xs font-sans font-normal text-[#64748B]">${escapeHtml(unitLabel)}</span></div>
+                        <div class="text-[11px] text-[#64748B] font-mono">Min ${Number(item.minQty) || 0} &middot; ${formatGbp(item.unitPrice)}</div>
+                      </div>
+
+                      <div>
+                        ${
+                          low
+                            ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 whitespace-nowrap">Low Stock</span>`
+                            : `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 whitespace-nowrap">&bull; In Stock</span>`
+                        }
+                      </div>
+
+                      <div class="flex items-center gap-1.5 shrink-0 no-print">
+                        <button type="button" data-qty-delta="-1" data-item-id="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg border border-[#E5E9F0] bg-white hover:bg-slate-100 font-mono text-xs font-bold cursor-pointer">-1</button>
+                        <button type="button" data-qty-delta="1" data-item-id="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-lg border border-[#E5E9F0] bg-white hover:bg-slate-100 font-mono text-xs font-bold cursor-pointer">+1</button>
+                        <button type="button" data-open-drawer="${escapeHtml(item.id)}" aria-label="Open details" class="px-2.5 py-1.5 rounded-lg border border-[#E5E9F0] bg-white hover:bg-slate-100 text-xs font-bold cursor-pointer">&rsaquo;</button>
+                      </div>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // Layout Option 3: Offcut Grid (visual aspect-ratio cards)
+      function renderOffcutGridHtml(items) {
+        return `
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${items
+              .map((item) => {
+                const sup = getSupplierById(item.supplierId);
+                const l = Math.max(400, Number(item.lengthMm) || 1200);
+                const w = Math.max(300, Number(item.widthMm) || 600);
+                const ratio = Math.min(2.2, Math.max(0.65, l / w));
+                const boxWidthPct = ratio >= 1 ? 100 : Math.round(ratio * 90);
+                const boxHeightPx = ratio >= 1 ? Math.max(54, Math.round(96 / ratio)) : 88;
+                const low = isLowStock(item);
+
+                return `
+                  <div class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 flex flex-col justify-between gap-3 print-break-inside-avoid">
+                    <div class="space-y-2.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="px-2 py-0.5 rounded bg-white border border-[#E5E9F0] font-mono text-[11px] font-bold text-slate-800">${escapeHtml(item.sku)}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700">${escapeHtml(item.brand)}</span>
+                      </div>
+
+                      <!-- Visual Proportional Sheet / Remnant Box -->
+                      <div class="w-full h-28 rounded-xl bg-white border border-[#E5E9F0] flex items-center justify-center p-3">
+                        <div
+                          style="width: ${boxWidthPct}%; height: ${boxHeightPx}px;"
+                          class="max-w-full rounded-lg border-2 border-dashed ${
+                            item.grainLock ? 'border-blue-500 bg-blue-50/70' : 'border-emerald-500 bg-emerald-50/70'
+                          } flex flex-col items-center justify-center px-2 text-center"
+                        >
+                          <span class="font-mono text-xs font-bold text-[#0F172A] tabular-nums">${escapeHtml(formatDimensions(item))}</span>
+                          <span class="text-[10px] font-semibold text-[#475569]">${item.grainLock ? 'Grain Lock Active' : 'Any Grain Direction'}</span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <div class="text-sm font-bold text-[#0F172A]">${escapeHtml(item.name)}</div>
+                        <div class="text-xs text-[#64748B] mt-0.5">${escapeHtml(item.rack)} &middot; ${escapeHtml(sup.name)}</div>
+                      </div>
+                    </div>
+
+                    <div class="pt-2.5 border-t border-[#E5E9F0] flex items-center justify-between gap-2">
+                      <div class="tabular-nums">
+                        <span class="font-mono text-sm font-bold text-[#0F172A]">${Number(item.qty) || 0}</span>
+                        <span class="text-xs text-[#64748B]">${escapeHtml(getUnitLabel(item))}</span>
+                        <span class="text-xs font-mono text-blue-700 ml-1.5">${formatGbp((Number(item.qty) || 0) * (Number(item.unitPrice) || 0))}</span>
+                        ${low ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">Low</span>' : ''}
+                      </div>
+                      <div class="flex items-center gap-1.5 no-print">
+                        <button type="button" data-qty-delta="-1" data-item-id="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg border border-[#E5E9F0] bg-white hover:bg-slate-100 font-mono text-xs font-bold cursor-pointer">-</button>
+                        <button type="button" data-qty-delta="1" data-item-id="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg border border-[#E5E9F0] bg-white hover:bg-slate-100 font-mono text-xs font-bold cursor-pointer">+</button>
+                        <button type="button" data-open-drawer="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg bg-[#0F172A] text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer">Edit</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      }
+
+      // Brands & Manufacturers Directory View (Egger, Kronospan, Cleaf, Xylo, Saviola)
+      function renderBrandsAndManufacturersHtml(headingTitle, subtitleText) {
+        const cards = CORE_BRANDS.map((brandName) => {
+          const prof = getBrandProfile(brandName);
+          const brandItems = state.items.filter((it) => it.brand === brandName);
+          const totalUnits = brandItems.reduce((acc, it) => acc + (Number(it.qty) || 0), 0);
+          const totalValue = brandItems.reduce(
+            (acc, it) => acc + (Number(it.qty) || 0) * (Number(it.unitPrice) || 0),
+            0
+          );
+
+          return `
+            <article class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 flex flex-col justify-between gap-3.5">
+              <div class="space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h3 class="text-base font-bold text-[#0F172A]">${escapeHtml(prof.name)}</h3>
+                      <span class="px-2 py-0.5 rounded bg-white border border-[#E5E9F0] font-mono text-[11px] font-semibold text-slate-700">${escapeHtml(prof.refCode)}</span>
+                    </div>
+                    <div class="text-xs font-semibold text-blue-700 mt-0.5">${escapeHtml(prof.tag)}</div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full bg-white border border-[#E5E9F0] text-xs font-semibold text-[#0F172A] tabular-nums shrink-0">
+                    Lead: ${prof.leadTimeDays}d
+                  </span>
+                </div>
+
+                <p class="text-xs text-[#475569] leading-relaxed">${escapeHtml(prof.summary)}</p>
+
+                <div class="rounded-xl bg-white border border-[#E5E9F0] p-2.5 space-y-1 text-[11px] text-[#334155]">
+                  <div><strong class="text-[#0F172A]">Origin:</strong> ${escapeHtml(prof.origin)}</div>
+                  <div><strong class="text-[#0F172A]">Textures / Lines:</strong> ${escapeHtml(prof.textures)}</div>
+                  <div><strong class="text-[#0F172A]">Formats:</strong> ${escapeHtml(prof.formats)}</div>
+                  <div><strong class="text-[#0F172A]">Desk:</strong> ${escapeHtml(prof.contact)}</div>
+                </div>
+              </div>
+
+              <div class="pt-2.5 border-t border-[#E5E9F0] flex items-center justify-between gap-2">
+                <div class="text-xs tabular-nums">
+                  <span class="font-mono font-bold text-[#0F172A]">${brandItems.length}</span> SKUs &middot;
+                  <span class="font-mono font-bold text-[#0F172A]">${totalUnits}</span> units &middot;
+                  <span class="font-mono font-bold text-blue-700">${formatGbp(totalValue)}</span>
+                </div>
+                <button
+                  type="button"
+                  data-filter-brand-and-view="${escapeHtml(prof.name)}"
+                  class="px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer"
+                >
+                  View ${escapeHtml(prof.name)} Stock
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">${escapeHtml(headingTitle)}</h2>
+              <p class="text-xs text-[#64748B]">${escapeHtml(subtitleText)}</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              ${cards}
+            </div>
+          </section>
+        `;
+      }
+
+      // Suppliers Directory View
+      function renderSuppliersHtml() {
+        const cards = SUPPLIERS.map((sup) => {
+          const supItems = state.items.filter((it) => it.supplierId === sup.id);
+          const supValue = supItems.reduce(
+            (acc, it) => acc + (Number(it.qty) || 0) * (Number(it.unitPrice) || 0),
+            0
+          );
+          return `
+            <article class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold text-[#0F172A]">${escapeHtml(sup.name)}</h3>
+                  <div class="text-xs text-[#64748B]">${escapeHtml(sup.region)}</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold tabular-nums">
+                  ${sup.leadTimeDays}d Delivery
+                </span>
+              </div>
+              <p class="text-xs text-[#334155]">${escapeHtml(sup.notes)}</p>
+              <div class="rounded-xl bg-white border border-[#E5E9F0] p-2.5 text-xs space-y-1 text-[#475569]">
+                <div><strong class="text-[#0F172A]">Contact:</strong> ${escapeHtml(sup.contact)}</div>
+                <div><strong class="text-[#0F172A]">Phone:</strong> <span class="font-mono">${escapeHtml(sup.phone)}</span> &middot; <strong class="text-[#0F172A]">Email:</strong> ${escapeHtml(sup.email)}</div>
+                <div><strong class="text-[#0F172A]">Account Ref:</strong> <span class="font-mono">${escapeHtml(sup.refCode)}</span></div>
+              </div>
+              <div class="flex items-center justify-between text-xs pt-1 tabular-nums">
+                <span class="text-[#64748B]">Linked Stock: <strong class="font-mono text-[#0F172A]">${supItems.length}</strong> lines</span>
+                <span class="font-mono font-bold text-blue-700">${formatGbp(supValue)}</span>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">UK Trade Suppliers</h2>
+              <p class="text-xs text-[#64748B]">Sheet stockists, edgeband distributors, and adhesive trade accounts.</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              ${cards}
+            </div>
+          </section>
+        `;
+      }
+
+      // Pricing & Workshop Rates View
+      function renderPricingHtml() {
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Workshop Cutting, Edgebanding &amp; Machining Rates</h2>
+              <p class="text-xs text-[#64748B]">Stored locally in <code class="font-mono">panelcraft_stock_manager_v3</code>.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-4">
+                <label for="rateSawing" class="block text-xs font-semibold text-[#334155] mb-1">Sawing Price per Cut (&pound;)</label>
+                <input id="rateSawing" type="number" min="0" step="0.05" value="${Number(state.pricing.sawingPerCut) || 0}" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-white font-mono text-sm font-bold tabular-nums text-[#0F172A]" />
+              </div>
+              <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-4">
+                <label for="rateEdge" class="block text-xs font-semibold text-[#334155] mb-1">ABS Edgebanding per Meter (&pound;)</label>
+                <input id="rateEdge" type="number" min="0" step="0.05" value="${Number(state.pricing.edgebandingPerMeter) || 0}" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-white font-mono text-sm font-bold tabular-nums text-[#0F172A]" />
+              </div>
+              <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-4">
+                <label for="rateAdditional" class="block text-xs font-semibold text-[#334155] mb-1">Additional Setup / Handling Charge (&pound;)</label>
+                <input id="rateAdditional" type="number" min="0" step="0.50" value="${Number(state.pricing.additionalCharge) || 0}" class="w-full px-3 py-2 rounded-xl border border-[#E5E9F0] bg-white font-mono text-sm font-bold tabular-nums text-[#0F172A]" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button id="btnSavePricingRates" type="button" class="px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+                Save Workshop Rates
+              </button>
+            </div>
+          </section>
+        `;
+      }
+
+      // Floor / Print Preview View
+      function renderPrintPreviewHtml() {
+        const totalValue = state.items.reduce(
+          (sum, it) => sum + (Number(it.qty) || 0) * (Number(it.unitPrice) || 0),
+          0
+        );
+        const lowItems = state.items.filter((it) => isLowStock(it));
+
+        const brandRows = CORE_BRANDS.map((b) => {
+          const list = state.items.filter((it) => it.brand === b);
+          const units = list.reduce((a, x) => a + (Number(x.qty) || 0), 0);
+          const val = list.reduce((a, x) => a + (Number(x.qty) || 0) * (Number(x.unitPrice) || 0), 0);
+          return `
+            <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-3">
+              <div class="text-xs font-bold text-[#0F172A]">${escapeHtml(b)}</div>
+              <div class="text-xs font-mono text-[#334155] mt-1 tabular-nums">${list.length} lines &middot; ${units} units</div>
+              <div class="text-xs font-mono font-bold text-blue-700 tabular-nums">${formatGbp(val)}</div>
+            </div>
+          `;
+        }).join('');
+
+        const tableRows = state.items
+          .map((it) => {
+            const sup = getSupplierById(it.supplierId);
+            const low = isLowStock(it);
+            return `
+              <tr class="border-t border-[#E5E9F0]">
+                <td class="py-2.5 px-3 font-mono text-xs font-bold">${escapeHtml(it.sku)}</td>
+                <td class="py-2.5 px-3 text-xs font-semibold">${escapeHtml(it.name)}</td>
+                <td class="py-2.5 px-3 text-xs font-semibold text-blue-700">${escapeHtml(it.brand)}</td>
+                <td class="py-2.5 px-3 font-mono text-xs tabular-nums">${escapeHtml(formatDimensions(it))}</td>
+                <td class="py-2.5 px-3 text-xs">${escapeHtml(it.rack)}</td>
+                <td class="py-2.5 px-3 font-mono text-xs font-bold text-right tabular-nums">${Number(it.qty) || 0}</td>
+                <td class="py-2.5 px-3 font-mono text-xs text-right tabular-nums">${formatGbp((Number(it.qty) || 0) * (Number(it.unitPrice) || 0))}</td>
+                <td class="py-2.5 px-3 text-xs">
+                  ${
+                    low
+                      ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">Low (Min ${Number(it.minQty) || 0})</span>`
+                      : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">OK</span>`
+                  }
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-6 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E5E9F0]">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Workshop Floor &amp; Stock Sheet</div>
+                <h2 class="text-xl font-bold text-[#0F172A]">Panel Cutting &amp; Edgebanding Stock Summary</h2>
+                <p class="text-xs text-[#64748B]">Active Job: Kitchen Base &amp; Tall Cabinets &middot; Total Stock Value: <strong class="font-mono text-[#0F172A]">${formatGbp(totalValue)}</strong> &middot; Low Stock Items: <strong class="font-mono text-amber-700">${lowItems.length}</strong></p>
+              </div>
+              <div class="flex items-center gap-2 no-print">
+                <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
+                  Print Sheet
+                </button>
+                <button type="button" id="btnExitPrintFromSection" class="px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] transition cursor-pointer">
+                  Back to Stock
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              ${brandRows}
+            </div>
+
+            <div class="w-full overflow-x-auto rounded-xl border border-[#E5E9F0]">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-[#FAFBFD] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  <tr>
+                    <th class="py-2.5 px-3">SKU</th>
+                    <th class="py-2.5 px-3">Item</th>
+                    <th class="py-2.5 px-3">Brand</th>
+                    <th class="py-2.5 px-3">Dimensions / Spec</th>
+                    <th class="py-2.5 px-3">Rack</th>
+                    <th class="py-2.5 px-3 text-right">Qty</th>
+                    <th class="py-2.5 px-3 text-right">Value</th>
+                    <th class="py-2.5 px-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody>${tableRows}</tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      // Render Dynamic Main Section
+      function renderDynamicWorkspace() {
+        const container = document.getElementById('dynamicWorkspace');
+        if (!container) return;
+
+        if (state.printPreviewMode) {
+          container.innerHTML = renderPrintPreviewHtml();
+          return;
+        }
+
+        if (state.activeSection === 'BRANDS') {
+          container.innerHTML = renderBrandsAndManufacturersHtml(
+            'Workshop Panel Brands',
+            'Dedicated catalog breakdown across Egger, Kronospan, Cleaf, Xylo, and Saviola.'
+          );
+          return;
+        }
+
+        if (state.activeSection === 'MANUFACTURERS') {
+          container.innerHTML = renderBrandsAndManufacturersHtml(
+            'Manufacturers & Decor Specs',
+            'Technical decor lines, surface finishes, lead times, and UK manufacturing details.'
+          );
+          return;
+        }
+
+        if (state.activeSection === 'SUPPLIERS') {
+          container.innerHTML = renderSuppliersHtml();
+          return;
+        }
+
+        if (state.activeSection === 'PRICING_RATES') {
+          container.innerHTML = renderPricingHtml();
+          return;
+        }
+
+        container.innerHTML = renderStockCatalogHtml();
+      }
+
+      function renderAll() {
+        updateHeaderAndCounts();
+        updateUndoControls();
+        renderSidebarNav();
+        renderDynamicWorkspace();
+        updateLiveAddPreview();
+      }
+
+      // Slide-over Drawer Controls
+      function openDrawer(itemId) {
+        const item = state.items.find((it) => it.id === itemId);
+        if (!item) return;
+
+        state.selectedItemId = item.id;
+        populateSupplierSelects();
+
+        const setVal = (id, v) => {
+          const el = document.getElementById(id);
+          if (el) el.value = String(v);
+        };
+        const setChk = (id, b) => {
+          const el = document.getElementById(id);
+          if (el) el.checked = Boolean(b);
+        };
+
+        const skuBadge = document.getElementById('drawerSkuBadge');
+        const titleEl = document.getElementById('drawerTitle');
+        if (skuBadge) skuBadge.textContent = item.sku;
+        if (titleEl) titleEl.textContent = item.name;
+
+        setVal('editItemId', item.id);
+        setVal('editSku', item.sku);
+        setVal('editCategory', item.category);
+        setVal('editName', item.name);
+
+        const editBrandSel = document.getElementById('editBrand');
+        if (editBrandSel) {
+          if (CORE_BRANDS.includes(item.brand)) editBrandSel.value = item.brand;
+          else editBrandSel.value = 'Other / Custom';
+        }
+
+        setVal('editSupplier', item.supplierId);
+        setVal('editLength', item.lengthMm || 0);
+        setVal('editWidth', item.widthMm || 0);
+        setVal('editThickness', item.thicknessMm || 0);
+        setVal('editRack', item.rack || '');
+        setVal('editQty', item.qty || 0);
+        setVal('editMinQty', item.minQty || 0);
+        setVal('editPrice', item.unitPrice || 0);
+        setVal('editNotes', item.notes || '');
+        setChk('editGrainLock', item.grainLock);
+        setChk('editIsOffcut', item.isOffcut || item.category === 'Offcut');
+
+        const sup = getSupplierById(item.supplierId);
+        const prof = getBrandProfile(item.brand);
+        const infoBox = document.getElementById('drawerSupplyInfo');
+        if (infoBox) {
+          infoBox.innerHTML = `
+            <div class="font-bold text-[#0F172A]">Brand &amp; Supplier Reference</div>
+            <div><strong class="text-[#334155]">Brand:</strong> ${escapeHtml(item.brand)} ${prof ? `&middot; <span class="text-blue-700">${escapeHtml(prof.tag)}</span>` : ''}</div>
+            <div><strong class="text-[#334155]">Supplier:</strong> ${escapeHtml(sup.name)} (${escapeHtml(sup.refCode)}) &middot; Lead time: <strong>${sup.leadTimeDays}d</strong> &middot; ${escapeHtml(sup.phone)}</div>
+          `;
+        }
+
+        document.getElementById('detailDrawerBackdrop')?.classList.remove('hidden');
+        const drawer = document.getElementById('detailDrawer');
+        if (drawer) {
+          drawer.classList.remove('translate-x-full');
+        }
+      }
+
+      function closeDrawer() {
+        state.selectedItemId = null;
+        document.getElementById('detailDrawerBackdrop')?.classList.add('hidden');
+        const drawer = document.getElementById('detailDrawer');
+        if (drawer) {
+          drawer.classList.add('translate-x-full');
+        }
+      }
+
+      // Bind Static Events
+      function bindEvents() {
+        // Header actions
+        document.getElementById('btnJumpAddStock')?.addEventListener('click', () => {
+          if (state.printPreviewMode) state.printPreviewMode = false;
+          renderAll();
+          document.getElementById('addStockSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          document.getElementById('addName')?.focus();
+        });
+
+        document.getElementById('btnTogglePrintView')?.addEventListener('click', () => {
+          state.printPreviewMode = !state.printPreviewMode;
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('btnUndoAction')?.addEventListener('click', performUndo);
+        document.getElementById('statusBannerUndoBtn')?.addEventListener('click', performUndo);
+        document.getElementById('statusBannerCloseBtn')?.addEventListener('click', () => {
+          document.getElementById('statusBannerContainer')?.classList.add('hidden');
+        });
+
+        document.getElementById('btnResetDemoData')?.addEventListener('click', () => {
+          pushUndoSnapshot('Before Reset Demo Data');
+          state = createDefaultState();
+          state.undoStack = loadState().undoStack; // keep prior undo or fresh
+          const fresh = createDefaultState();
+          fresh.undoStack = state.undoStack;
+          state = fresh;
+          populateSupplierSelects();
+          saveState();
+          renderAll();
+          showBanner('Demo workshop stock data restored (Undo available).', 'info', true);
+        });
+
+        // Sidebar search & navigation clicks
+        document.getElementById('navSectionSearch')?.addEventListener('input', (e) => {
+          state.navSearch = e.target.value || '';
+          renderSidebarNav();
+        });
+
+        document.getElementById('leftSidebarNav')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-nav-id]');
+          if (!btn) return;
+          const navId = btn.dataset.navId;
+
+          if (navId === 'ADD_STOCK_FOCUS') {
+            state.printPreviewMode = false;
+            renderAll();
+            document.getElementById('addStockSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById('addName')?.focus();
+            return;
+          }
+
+          if (navId === 'PRINT_PREVIEW') {
+            state.printPreviewMode = !state.printPreviewMode;
+            saveState();
+            renderAll();
+            return;
+          }
+
+          state.printPreviewMode = false;
+          state.activeSection = navId;
+          if (navId === 'STOCK_ALL') {
+            state.brandFilter = 'ALL';
+            state.statusFilter = 'ALL';
+          }
+          saveState();
+          renderAll();
+        });
+
+        // Add Stock Category Tabs & Select
+        document.getElementById('addCategoryTabs')?.addEventListener('click', (e) => {
+          const tab = e.target.closest('[data-add-cat]');
+          if (!tab) return;
+          syncAddCategoryFields(tab.dataset.addCat);
+        });
+
+        document.getElementById('addCategory')?.addEventListener('change', (e) => {
+          syncAddCategoryFields(e.target.value);
+        });
+
+        // Brand dropdown custom field toggle
+        document.getElementById('addBrand')?.addEventListener('change', (e) => {
+          const wrap = document.getElementById('customBrandWrap');
+          if (e.target.value === 'Other / Custom') {
+            wrap?.classList.remove('hidden');
+          } else {
+            wrap?.classList.add('hidden');
+          }
+          updateLiveAddPreview();
+        });
+
+        // Presets
+        document.getElementById('addStockPresetRow')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-preset]');
+          if (!btn) return;
+          applyPreset(btn.dataset.preset);
+        });
+
+        // Live preview on any input change inside Add Stock form
+        const addForm = document.getElementById('addStockForm');
+        addForm?.addEventListener('input', updateLiveAddPreview);
+        addForm?.addEventListener('change', updateLiveAddPreview);
+
+        document.getElementById('btnClearAddForm')?.addEventListener('click', () => {
+          addForm?.reset();
+          document.getElementById('customBrandWrap')?.classList.add('hidden');
+          syncAddCategoryFields('Board');
+        });
+
+        // Submit Add Stock Form
+        addForm?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const sku = (document.getElementById('addSku')?.value || '').trim();
+          const name = (document.getElementById('addName')?.value || '').trim();
+          if (!sku || !name) {
+            showBanner('Please provide both a SKU and an Item Name before saving.', 'warn', false);
+            return;
+          }
+
+          const category = document.getElementById('addCategory')?.value || 'Board';
+          const brand = getAddFormBrand();
+          const lengthMm = Math.max(0, Number(document.getElementById('addLength')?.value) || 0);
+          const widthMm = Math.max(0, Number(document.getElementById('addWidth')?.value) || 0);
+          const thicknessMm = Math.max(0, Number(document.getElementById('addThickness')?.value) || 0);
+          const qty = Math.max(0, Math.round(Number(document.getElementById('addQty')?.value) || 0));
+          const minQty = Math.max(0, Math.round(Number(document.getElementById('addMinQty')?.value) || 0));
+          const unitPrice = Math.max(0, Number(document.getElementById('addPrice')?.value) || 0);
+          const rack = (document.getElementById('addRack')?.value || '').trim() || 'Rack A-01';
+          const supplierId = document.getElementById('addSupplier')?.value || 'sup-potteries';
+          const grainLock = Boolean(document.getElementById('addGrainLock')?.checked);
+          const isOffcut = Boolean(document.getElementById('addIsOffcut')?.checked) || category === 'Offcut';
+          const notes = (document.getElementById('addNotes')?.value || '').trim();
+
+          pushUndoSnapshot(`Add ${name}`);
+
+          const newItem = {
+            id: 'itm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            sku,
+            name,
+            category,
+            brand,
+            lengthMm,
+            widthMm,
+            thicknessMm,
+            qty,
+            minQty,
+            unitPrice,
+            rack,
+            supplierId,
+            grainLock,
+            isOffcut,
+            notes,
+          };
+
+          state.items.unshift(newItem);
+          state.printPreviewMode = false;
+          if (!['STOCK_ALL', 'MAT_BOARD', 'MAT_EDGE', 'MAT_OFFCUT', 'MAT_GLUE', 'OPS_LOW_STOCK'].includes(state.activeSection)) {
+            state.activeSection = 'STOCK_ALL';
+          }
+
+          saveState();
+          renderAll();
+          showBanner(`Added "${name}" (${qty} units) to workshop stock.`, 'success', true);
+        });
+
+        // Dynamic Workspace Delegated Events
+        const dynContainer = document.getElementById('dynamicWorkspace');
+        dynContainer?.addEventListener('click', (e) => {
+          // Brand filter pills
+          const brandBtn = e.target.closest('[data-brand-filter]');
+          if (brandBtn) {
+            state.brandFilter = brandBtn.dataset.brandFilter || 'ALL';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          // Status filter pills
+          const statusBtn = e.target.closest('[data-status-filter]');
+          if (statusBtn) {
+            state.statusFilter = statusBtn.dataset.statusFilter || 'ALL';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          // Layout switcher
+          const layoutBtn = e.target.closest('[data-layout-mode]');
+          if (layoutBtn) {
+            state.layoutMode = layoutBtn.dataset.layoutMode || 'CARDS';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          // Reset filters button in empty state
+          if (e.target.closest('#btnClearCatalogFilters')) {
+            state.brandFilter = 'ALL';
+            state.statusFilter = 'ALL';
+            state.stockSearch = '';
+            state.activeSection = 'STOCK_ALL';
+            saveState();
+            renderAll();
+            return;
+          }
+
+          // Quick-add pills inside stock catalog
+          const quickAddBtn = e.target.closest('[data-quick-add]');
+          if (quickAddBtn) {
+            const key = quickAddBtn.dataset.quickAdd;
+            const map = {
+              BOARD_2800: {
+                sku: 'BRD-EGG-2800',
+                name: 'Egger 2800×2070×18mm Board',
+                category: 'Board',
+                brand: 'Egger',
+                lengthMm: 2800,
+                widthMm: 2070,
+                thicknessMm: 18,
+                qty: 5,
+                minQty: 3,
+                unitPrice: 56.00,
+                rack: 'Rack A-02',
+                supplierId: 'sup-potteries',
+                grainLock: true,
+                isOffcut: false,
+                notes: 'Quick-added 2800×2070×18mm board.',
+              },
+              BOARD_2440: {
+                sku: 'BRD-KRN-2440',
+                name: 'Kronospan 2440×1220×18mm Board',
+                category: 'Board',
+                brand: 'Kronospan',
+                lengthMm: 2440,
+                widthMm: 1220,
+                thicknessMm: 18,
+                qty: 6,
+                minQty: 3,
+                unitPrice: 36.50,
+                rack: 'Rack A-05',
+                supplierId: 'sup-potteries',
+                grainLock: false,
+                isOffcut: false,
+                notes: 'Quick-added 2440×1220×18mm board.',
+              },
+              OFFCUT_900: {
+                sku: 'OFC-900X600-18',
+                name: 'Offcut Remnant 900×600×18mm',
+                category: 'Offcut',
+                brand: 'Saviola',
+                lengthMm: 900,
+                widthMm: 600,
+                thicknessMm: 18,
+                qty: 2,
+                minQty: 1,
+                unitPrice: 13.50,
+                rack: 'Offcut Bay O-3',
+                supplierId: 'sup-potteries',
+                grainLock: true,
+                isOffcut: true,
+                notes: 'Quick-logged 900×600×18mm offcut.',
+              },
+              ABS_ROLL: {
+                sku: 'ABS-22X1-ROLL',
+                name: 'ABS Edge Band 22×1mm Roll (75m)',
+                category: 'ABS Edge Band',
+                brand: 'Egger',
+                lengthMm: 75000,
+                widthMm: 22,
+                thicknessMm: 1,
+                qty: 3,
+                minQty: 2,
+                unitPrice: 26.00,
+                rack: 'Edge Carousel E-1',
+                supplierId: 'sup-midlands-edge',
+                grainLock: true,
+                isOffcut: false,
+                notes: 'Quick-added ABS edge coil.',
+              },
+              GLUE_PUR: {
+                sku: 'GLU-PUR-20KG',
+                name: 'Hot Melt PUR Glue Granules 20kg',
+                category: 'Hot Melt Glue',
+                brand: 'Xylo',
+                lengthMm: 0,
+                widthMm: 0,
+                thicknessMm: 0,
+                qty: 2,
+                minQty: 2,
+                unitPrice: 146.00,
+                rack: 'Glue Cabinet G-1',
+                supplierId: 'sup-uk-adhesives',
+                grainLock: false,
+                isOffcut: false,
+                notes: 'Quick-added hot melt glue sack.',
+              },
+            };
+            const tpl = map[key];
+            if (!tpl) return;
+            pushUndoSnapshot(`Quick-add ${tpl.name}`);
+            state.items.unshift({
+              ...tpl,
+              id: 'itm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            });
+            saveState();
+            renderAll();
+            showBanner(`Quick-added ${tpl.name}.`, 'success', true);
+            return;
+          }
+
+          // Quantity +/- buttons
+          const qtyBtn = e.target.closest('[data-qty-delta]');
+          if (qtyBtn) {
+            const id = qtyBtn.dataset.itemId;
+            const delta = Number(qtyBtn.dataset.qtyDelta) || 0;
+            const target = state.items.find((it) => it.id === id);
+            if (!target) return;
+            const nextQty = Math.max(0, (Number(target.qty) || 0) + delta);
+            if (nextQty === target.qty) return;
+            pushUndoSnapshot(`${delta > 0 ? '+1' : '-1'} ${target.name}`);
+            target.qty = nextQty;
+            saveState();
+            renderAll();
+            showBanner(`${target.name}: ${nextQty} in stock.`, 'success', true);
+            return;
+          }
+
+          // Open Details Drawer
+          const drawerBtn = e.target.closest('[data-open-drawer]');
+          if (drawerBtn) {
+            openDrawer(drawerBtn.dataset.openDrawer);
+            return;
+          }
+
+          // Filter by Brand from Brand/Manufacturer cards
+          const filterBrandBtn = e.target.closest('[data-filter-brand-and-view]');
+          if (filterBrandBtn) {
+            state.brandFilter = filterBrandBtn.dataset.filterBrandAndView || 'ALL';
+            state.activeSection = 'STOCK_ALL';
+            state.printPreviewMode = false;
+            saveState();
+            renderAll();
+            return;
+          }
+
+          // Save Pricing Rates
+          if (e.target.closest('#btnSavePricingRates')) {
+            const saw = Math.max(0, Number(document.getElementById('rateSawing')?.value) || 0);
+            const edge = Math.max(0, Number(document.getElementById('rateEdge')?.value) || 0);
+            const addl = Math.max(0, Number(document.getElementById('rateAdditional')?.value) || 0);
+            pushUndoSnapshot('Update Workshop Rates');
+            state.pricing = { sawingPerCut: saw, edgebandingPerMeter: edge, additionalCharge: addl };
+            saveState();
+            updateUndoControls();
+            showBanner('Workshop cutting & edgebanding rates saved.', 'success', true);
+            return;
+          }
+
+          // Exit print view button inside print preview
+          if (e.target.closest('#btnExitPrintFromSection')) {
+            state.printPreviewMode = false;
+            saveState();
+            renderAll();
+          }
+        });
+
+        // Search input inside Stock Catalog
+        dynContainer?.addEventListener('input', (e) => {
+          if (e.target && e.target.id === 'stockCatalogSearch') {
+            state.stockSearch = e.target.value || '';
+            renderDynamicWorkspace();
+            // Restore focus & cursor at end
+            const reInp = document.getElementById('stockCatalogSearch');
+            if (reInp) {
+              reInp.focus();
+              const len = reInp.value.length;
+              reInp.setSelectionRange(len, len);
+            }
+          }
+        });
+
+        // Inline dimension / checkbox edits on Editor Cards
+        dynContainer?.addEventListener('change', (e) => {
+          const fieldEl = e.target.closest('[data-inline-field]');
+          if (fieldEl) {
+            const id = fieldEl.dataset.itemId;
+            const field = fieldEl.dataset.inlineField;
+            const target = state.items.find((it) => it.id === id);
+            if (!target) return;
+            const val = Math.max(0, Number(fieldEl.value) || 0);
+            if (target[field] === val) return;
+            pushUndoSnapshot(`Update ${field} on ${target.name}`);
+            target[field] = val;
+            saveState();
+            updateHeaderAndCounts();
+            updateUndoControls();
+            showBanner(`Updated ${target.sku} ${field} to ${val}mm.`, 'success', true);
+            return;
+          }
+
+          const chkEl = e.target.closest('[data-inline-chk]');
+          if (chkEl) {
+            const id = chkEl.dataset.itemId;
+            const prop = chkEl.dataset.inlineChk;
+            const target = state.items.find((it) => it.id === id);
+            if (!target) return;
+            pushUndoSnapshot(`Toggle ${prop} on ${target.name}`);
+            target[prop] = Boolean(chkEl.checked);
+            if (prop === 'isOffcut' && chkEl.checked && target.category === 'Board') {
+              target.category = 'Offcut';
+            }
+            saveState();
+            renderAll();
+            showBanner(`Updated ${target.name}.`, 'success', true);
+          }
+        });
+
+        // Drawer close / save / delete
+        document.getElementById('btnCloseDrawer')?.addEventListener('click', closeDrawer);
+        document.getElementById('btnCancelDrawer')?.addEventListener('click', closeDrawer);
+        document.getElementById('detailDrawerBackdrop')?.addEventListener('click', closeDrawer);
+
+        document.getElementById('btnSaveDrawerItem')?.addEventListener('click', () => {
+          const id = document.getElementById('editItemId')?.value;
+          const idx = state.items.findIndex((it) => it.id === id);
+          if (idx === -1) return;
+
+          const newSku = (document.getElementById('editSku')?.value || '').trim();
+          const newName = (document.getElementById('editName')?.value || '').trim();
+          if (!newSku || !newName) {
+            showBanner('SKU and Item Name are required.', 'warn', false);
+            return;
+          }
+
+          pushUndoSnapshot(`Edit ${state.items[idx].name}`);
+
+          const chosenBrand = document.getElementById('editBrand')?.value || 'Egger';
+          const finalBrand =
+            chosenBrand === 'Other / Custom'
+              ? state.items[idx].brand || 'Custom Brand'
+              : chosenBrand;
+
+          state.items[idx] = {
+            ...state.items[idx],
+            sku: newSku,
+            name: newName,
+            category: document.getElementById('editCategory')?.value || 'Board',
+            brand: finalBrand,
+            supplierId: document.getElementById('editSupplier')?.value || 'sup-potteries',
+            lengthMm: Math.max(0, Number(document.getElementById('editLength')?.value) || 0),
+            widthMm: Math.max(0, Number(document.getElementById('editWidth')?.value) || 0),
+            thicknessMm: Math.max(0, Number(document.getElementById('editThickness')?.value) || 0),
+            rack: (document.getElementById('editRack')?.value || '').trim() || 'Rack A-01',
+            qty: Math.max(0, Math.round(Number(document.getElementById('editQty')?.value) || 0)),
+            minQty: Math.max(0, Math.round(Number(document.getElementById('editMinQty')?.value) || 0)),
+            unitPrice: Math.max(0, Number(document.getElementById('editPrice')?.value) || 0),
+            notes: (document.getElementById('editNotes')?.value || '').trim(),
+            grainLock: Boolean(document.getElementById('editGrainLock')?.checked),
+            isOffcut: Boolean(document.getElementById('editIsOffcut')?.checked),
+          };
+
+          saveState();
+          closeDrawer();
+          renderAll();
+          showBanner(`Saved changes to ${newName}.`, 'success', true);
+        });
+
+        document.getElementById('btnDeleteDrawerItem')?.addEventListener('click', () => {
+          const id = document.getElementById('editItemId')?.value;
+          const idx = state.items.findIndex((it) => it.id === id);
+          if (idx === -1) return;
+          const removedName = state.items[idx].name;
+          pushUndoSnapshot(`Delete ${removedName}`);
+          state.items.splice(idx, 1);
+          saveState();
+          closeDrawer();
+          renderAll();
+          showBanner(`Removed "${removedName}" from stock (Undo available).`, 'warn', true);
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && state.selectedItemId) {
+            closeDrawer();
+          }
+        });
+      }
+
+      // Initialize Application
+      window.addEventListener('DOMContentLoaded', () => {
+        populateSupplierSelects();
+        syncAddCategoryFields('Board');
+        bindEvents();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>

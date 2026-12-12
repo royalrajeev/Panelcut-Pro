@@ -1,0 +1,3025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PanelCut Pro — Sales, Cut-List &amp; UK Delivery Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F4F7FB;
+      color: #0F172A;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .shadow-card {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+    }
+    .shadow-elevated {
+      box-shadow: 0 20px 35px -8px rgba(15, 23, 42, 0.14), 0 8px 14px -6px rgba(15, 23, 42, 0.06);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .swatch-wood {
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.06) 0px,
+        rgba(255, 255, 255, 0.06) 2px,
+        rgba(0, 0, 0, 0.07) 2px,
+        rgba(0, 0, 0, 0.07) 5px
+      );
+    }
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      .printable-label-active,
+      .printable-label-active * {
+        visibility: visible !important;
+      }
+      .printable-label-active {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 102mm !important;
+        min-height: 152mm !important;
+        border: 2px solid #000 !important;
+        background: #fff !important;
+        padding: 12px !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        z-index: 99999 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-blue-600 selection:text-white overflow-x-hidden">
+
+  <!-- ===================================================================== -->
+  <!-- TOP UTILITY & HEADER BAR                                              -->
+  <!-- ===================================================================== -->
+  <header class="w-full px-3 sm:px-5 pt-3 sm:pt-4">
+    <div class="w-full bg-white border border-[#E2E8F0] rounded-[16px] shadow-card px-4 sm:px-6 py-3.5 sm:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+      <div class="min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-wider bg-[#EFF6FF] text-[#1D4ED8] border border-[#DBEAFE] shrink-0">
+              SALES, WORKSHOP &amp; DELIVERY
+            </span>
+            <h1 class="text-[15.5px] sm:text-[17px] font-bold text-[#0F172A] tracking-[-0.015em] truncate">
+              PanelCut Pro — Sales, Cut-List &amp; Delivery Manager
+            </h1>
+          </div>
+
+          <div class="flex sm:hidden items-center gap-1 shrink-0">
+            <button id="undoBtnMobile" type="button" disabled title="Undo (Ctrl+Z)" class="p-2 rounded-full border border-[#CBD5E1] bg-white text-[#0F172A] disabled:opacity-40 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+              </svg>
+            </button>
+            <button id="redoBtnMobile" type="button" disabled title="Redo (Ctrl+Y)" class="p-2 rounded-full border border-[#CBD5E1] bg-white text-[#0F172A] disabled:opacity-40 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l6-6m0 0l-6-6m6 6H9a6 6 0 000 12h3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p class="text-[11px] sm:text-[12px] text-[#64748B] mt-1 leading-relaxed">
+          Active Orders: <span id="headerOrderCount" class="font-semibold text-[#0F172A]">6</span> ·
+          Gross Sales: <span id="headerGrossRevenue" class="font-mono font-bold text-[#1D4ED8]">£8,412.50</span> ·
+          Total Workshop Parts: <span id="headerTotalParts" class="font-mono font-semibold text-[#0F172A]">62</span> pcs ·
+          Edge Banding: <span id="headerTotalEdgeMeters" class="font-mono font-semibold text-[#0F172A]">118.4 m</span> ·
+          In-Transit / Ready: <span id="headerActiveShipments" class="font-mono font-semibold text-emerald-700">4</span>
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 shrink-0">
+        <div class="hidden sm:inline-flex items-center rounded-full border border-[#CBD5E1] bg-white overflow-hidden shadow-2xs">
+          <button
+            id="undoBtn"
+            type="button"
+            disabled
+            title="Undo last change (Ctrl+Z)"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+            </svg>
+            <span>Undo (<span id="undoCount">0</span>)</span>
+          </button>
+          <span class="w-[1px] h-4 bg-[#E2E8F0]"></span>
+          <button
+            id="redoBtn"
+            type="button"
+            disabled
+            title="Redo change (Ctrl+Y)"
+            class="inline-flex items-center gap-1 px-3 py-2 text-[12px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l6-6m0 0l-6-6m6 6H9a6 6 0 000 12h3" />
+            </svg>
+            <span id="redoCount">0</span>
+          </button>
+        </div>
+
+        <button
+          id="openNewOrderBtn"
+          type="button"
+          class="flex-1 sm:flex-none justify-center inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-[11.5px] sm:text-[12px] font-semibold bg-[#1D4ED8] hover:bg-[#1E40AF] text-white shadow-2xs transition cursor-pointer"
+        >
+          <span>+ Create Workshop Order</span>
+        </button>
+
+        <button
+          id="exportOrdersCsvBtn"
+          type="button"
+          class="flex-1 sm:flex-none justify-center inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-[11.5px] sm:text-[12px] font-semibold bg-[#0B1120] hover:bg-[#1E293B] text-white shadow-2xs transition cursor-pointer"
+        >
+          <span>Export Sales CSV (<span id="exportOrderCountBadge">6</span>)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN TWO-COLUMN WORKSPACE                                             -->
+  <!-- ===================================================================== -->
+  <main class="w-full px-3 sm:px-5 py-3.5 flex flex-col lg:flex-row items-start gap-3.5">
+
+    <!-- LEFT SIDEBAR MENU -->
+    <aside class="w-full lg:w-[245px] shrink-0 bg-white border border-[#E2E8F0] rounded-[16px] shadow-card p-3">
+      <div class="relative mb-2.5 hidden lg:block">
+        <svg class="w-3.5 h-3.5 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+        </svg>
+        <input
+          id="sidebarSectionSearch"
+          type="text"
+          placeholder="Find a section..."
+          class="w-full h-[34px] pl-8 pr-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] text-[12px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:bg-white focus:border-[#2563EB] transition"
+        />
+      </div>
+
+      <nav id="salesSidebarNav" aria-label="Sales, Workshop &amp; Delivery Sections" class="flex lg:flex-col gap-1.5 lg:gap-1 overflow-x-auto no-scrollbar"></nav>
+    </aside>
+
+    <!-- RIGHT WORKSPACE COLUMN -->
+    <div class="flex-1 min-w-0 w-full space-y-3.5">
+
+      <!-- 5-CARD KPI METRIC STRIP -->
+      <section class="grid grid-cols-2 md:grid-cols-5 gap-2.5 sm:gap-3">
+        <div class="bg-white border border-[#E2E8F0] rounded-[14px] shadow-card px-4 py-3">
+          <div class="text-[11px] font-semibold text-[#64748B]">Filtered Orders</div>
+          <div id="kpiOrdersCount" class="text-[20px] font-bold text-[#0F172A] mt-0.5 font-mono">6</div>
+          <div id="kpiOrdersSub" class="text-[11px] text-[#64748B] mt-0.5">Active view count</div>
+        </div>
+
+        <div class="bg-white border border-[#E2E8F0] rounded-[14px] shadow-card px-4 py-3">
+          <div class="text-[11px] font-semibold text-[#64748B]">Sheets Required</div>
+          <div id="kpiSheetsCount" class="text-[20px] font-bold text-[#0F172A] mt-0.5 font-mono">29</div>
+          <div class="text-[11px] text-[#16A34A] font-medium mt-0.5">2800×2070 stock</div>
+        </div>
+
+        <div class="bg-white border border-[#E2E8F0] rounded-[14px] shadow-card px-4 py-3">
+          <div class="text-[11px] font-semibold text-[#64748B]">Total Cut Parts</div>
+          <div id="kpiPartsCount" class="text-[20px] font-bold text-[#0F172A] mt-0.5 font-mono">62</div>
+          <div class="text-[11px] text-[#64748B] mt-0.5">CNC &amp; beam saw</div>
+        </div>
+
+        <div class="bg-white border border-[#E2E8F0] rounded-[14px] shadow-card px-4 py-3">
+          <div class="text-[11px] font-semibold text-[#64748B]">Edge Banding</div>
+          <div id="kpiEdgeMeters" class="text-[20px] font-bold text-[#E11D48] mt-0.5 font-mono">118.4 m</div>
+          <div class="text-[11px] text-[#64748B] mt-0.5">0.8mm / 1mm / 2mm ABS</div>
+        </div>
+
+        <div class="col-span-2 md:col-span-1 bg-white border border-[#E2E8F0] rounded-[14px] shadow-card px-4 py-3">
+          <div class="text-[11px] font-semibold text-[#64748B]">Order &amp; Delivery Value</div>
+          <div id="kpiRevenueValue" class="text-[20px] font-bold text-[#1D4ED8] mt-0.5 font-mono">£8,412.50</div>
+          <div class="text-[11px] text-[#64748B] mt-0.5">Incl. sawing, edging &amp; freight</div>
+        </div>
+      </section>
+
+      <!-- SEARCH & FILTER TOOLBAR CARD -->
+      <section id="searchFilterToolbar" class="w-full bg-white border border-[#E2E8F0] rounded-[16px] shadow-card px-3.5 sm:px-5 py-3.5 flex flex-col xl:flex-row xl:items-end justify-between gap-3.5">
+        <div class="w-full xl:w-[340px] 2xl:w-[400px] shrink-0">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="orderSearchInput" class="block text-[11px] font-bold text-[#334155]">
+              Search Order #, Customer, Decor Code or Tracking #
+            </label>
+            <button
+              id="toggleMobileFiltersBtn"
+              type="button"
+              class="md:hidden inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#1D4ED8] bg-[#EFF6FF] px-2.5 py-0.5 rounded-full border border-[#DBEAFE] cursor-pointer"
+            >
+              <span>Filters</span>
+            </button>
+          </div>
+          <div class="relative">
+            <input
+              id="orderSearchInput"
+              type="text"
+              placeholder="e.g. ORD-2048, H3303, DPD, M1 1AE..."
+              class="w-full h-[36px] px-3 pr-8 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] text-[12px] text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:bg-white focus:border-[#2563EB] transition"
+            />
+            <button
+              id="clearOrderSearchBtn"
+              type="button"
+              title="Clear search"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#0F172A] text-xs font-bold p-1 cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div id="filterPillsWrap" class="hidden md:flex flex-wrap items-center gap-x-4 gap-y-2.5 pt-2 md:pt-0 border-t md:border-t-0 border-[#F1F5F9]">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#64748B] mr-0.5">PAYMENT:</span>
+            <button type="button" data-pay="ALL" class="pay-filter-pill px-3 py-1 rounded-full text-[11.5px] font-semibold bg-[#0F172A] text-white transition cursor-pointer">ALL</button>
+            <button type="button" data-pay="Paid" class="pay-filter-pill px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer">Paid</button>
+            <button type="button" data-pay="Pending" class="pay-filter-pill px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer">Pending</button>
+            <button type="button" data-pay="Refunded" class="pay-filter-pill px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer">Refunded</button>
+            <button type="button" data-pay="Failed" class="pay-filter-pill px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer">Failed</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-semibold text-[#64748B] mr-0.5">Stage:</span>
+            <button type="button" data-stage="ALL" class="stage-filter-pill px-3 py-1 rounded-full text-[11.5px] font-semibold bg-[#2563EB] text-white transition cursor-pointer">ALL</button>
+            <button type="button" data-stage="Cutting" class="stage-filter-pill px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer">Cutting</button>
+            <button type="button" data-stage="Edge Banding" class="stage-filter-pill px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer">Edge Banding</button>
+            <button type="button" data-stage="Dispatched" class="stage-filter-pill px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer">Dispatched</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- BULK SELECTION ACTION BAR -->
+      <div id="bulkOrdersBar" class="hidden bg-[#0F172A] text-white rounded-[14px] px-4 py-2.5 flex-wrap items-center justify-between gap-2.5 shadow-card">
+        <div class="flex items-center gap-2.5 text-[12.5px]">
+          <span class="px-2 py-0.5 rounded-full bg-[#2563EB] font-mono text-[11px] font-bold" id="selectedOrdersCountText">0 selected</span>
+          <span class="text-slate-300 hidden sm:inline">Batch Workshop &amp; Dispatch Actions:</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-bulk-stage="Cutting" class="bulk-stage-btn px-2.5 py-1 rounded-[7px] bg-white/10 hover:bg-white/20 text-[11px] font-semibold transition cursor-pointer">Send to Saw (Cutting)</button>
+          <button type="button" data-bulk-stage="Dispatched" class="bulk-stage-btn px-2.5 py-1 rounded-[7px] bg-white/10 hover:bg-white/20 text-[11px] font-semibold transition cursor-pointer">Mark Dispatched</button>
+          <button id="batchGenerateLabelsBtn" type="button" class="px-2.5 py-1 rounded-[7px] bg-emerald-600 hover:bg-emerald-700 text-[11px] font-semibold transition cursor-pointer">Batch Generate Labels</button>
+          <button id="exportSelectedOrdersBtn" type="button" class="px-3 py-1 rounded-[7px] bg-[#2563EB] hover:bg-[#1D4ED8] text-[11px] font-semibold transition cursor-pointer">Export CSV</button>
+          <button id="clearOrderSelectionBtn" type="button" class="px-2.5 py-1 rounded-[7px] text-slate-300 hover:text-white text-[11px] font-medium cursor-pointer">Clear</button>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- VIEW A: DEFAULT ORDERS & DELIVERY TABLE CARD                        -->
+      <!-- =================================================================== -->
+      <section id="ordersTableCard" class="bg-white border border-[#E2E8F0] rounded-[16px] shadow-card overflow-hidden">
+        <div class="px-4 py-3 bg-white border-b border-[#F1F5F9] flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span id="tableSectionTitle" class="text-[13.5px] font-bold text-[#0F172A]">All Orders</span>
+            <span id="tableSectionBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#EFF6FF] text-[#1D4ED8]">6</span>
+          </div>
+          <span class="text-[11px] font-medium text-[#64748B]">Click <strong class="text-[#0F172A]">Cut List</strong>, <strong class="text-[#0F172A]">Label &amp; Track</strong>, or <strong class="text-[#0F172A]">Details</strong></span>
+        </div>
+
+        <div id="mobileOrdersContainer" class="md:hidden divide-y divide-[#F1F5F9]"></div>
+
+        <div class="hidden md:block overflow-x-auto">
+          <table class="w-full border-collapse text-left">
+            <thead>
+              <tr class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[10px] font-bold uppercase tracking-[0.06em] text-[#64748B]">
+                <th class="pl-4 pr-2 py-2.5 w-[38px]">
+                  <input id="selectAllOrdersCheckbox" type="checkbox" class="w-3.5 h-3.5 rounded border-[#CBD5E1] accent-[#2563EB] cursor-pointer align-middle" />
+                </th>
+                <th class="px-3 py-2.5">ORDER / JOB</th>
+                <th class="px-3 py-2.5">CUSTOMER &amp; POSTCODE</th>
+                <th class="px-3 py-2.5">PRIMARY BOARD / DECOR</th>
+                <th class="px-3 py-2.5">CUTTING SUMMARY</th>
+                <th class="px-3 py-2.5">PAYMENT</th>
+                <th class="px-3 py-2.5">WORKSHOP &amp; DELIVERY</th>
+                <th class="px-3 py-2.5">COURIER &amp; TRACKING</th>
+                <th class="px-3 py-2.5 text-right">TOTAL</th>
+                <th class="pl-3 pr-4 py-2.5 text-right">ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="desktopOrdersTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW B: DELIVERY & DISPATCH BOARD VIEW                              -->
+      <!-- =================================================================== -->
+      <section id="deliveryBoardSection" class="hidden bg-white border border-[#E2E8F0] rounded-[16px] shadow-card overflow-hidden">
+        <div class="px-4 py-3.5 bg-white border-b border-[#F1F5F9] flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">ST1 5NS DISPATCH DESK</span>
+              <h2 class="text-[14.5px] font-bold text-[#0F172A]">Delivery &amp; UK Courier Dispatch Board</h2>
+            </div>
+            <p class="text-[11.5px] text-[#64748B] mt-0.5">Origin: PanelCut Pro Workshop, Unit 4 Etruria Trading Estate, Stoke-on-Trent (ST1 5NS)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="boardOpenCalcBtn" class="px-3 py-1.5 rounded-[9px] bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#DBEAFE] text-[11.5px] font-semibold cursor-pointer">
+              Open Rate Calculator
+            </button>
+            <button type="button" id="boardOpenHubBtn" class="px-3 py-1.5 rounded-[9px] bg-[#0F172A] hover:bg-[#1E293B] text-white text-[11.5px] font-semibold cursor-pointer">
+              Open Label &amp; Tracking Hub
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-left">
+            <thead>
+              <tr class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[10px] font-bold uppercase tracking-[0.06em] text-[#64748B]">
+                <th class="px-4 py-2.5">ORDER</th>
+                <th class="px-3 py-2.5">CUSTOMER &amp; DESTINATION</th>
+                <th class="px-3 py-2.5">DISTANCE FROM ST1 5NS</th>
+                <th class="px-3 py-2.5">LOAD / WEIGHT</th>
+                <th class="px-3 py-2.5">ASSIGNED COURIER</th>
+                <th class="px-3 py-2.5">TRACKING NUMBER</th>
+                <th class="px-3 py-2.5">DELIVERY STATUS</th>
+                <th class="px-4 py-2.5 text-right">DISPATCH ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="deliveryBoardTbody" class="divide-y divide-[#F1F5F9]"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW C: LABEL & TRACKING HUB VIEW                                   -->
+      <!-- =================================================================== -->
+      <section id="labelTrackingHubSection" class="hidden space-y-3.5">
+        <div class="bg-white border border-[#E2E8F0] rounded-[16px] shadow-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#EFF6FF] text-[#1D4ED8] border border-[#DBEAFE]">4×6" THERMAL LABELS &amp; LIVE TRACKING</span>
+            <h2 class="text-[16px] font-bold text-[#0F172A] mt-1">UK Courier Shipping Label Generator &amp; Customer Status Notifier</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="hubOrderSelect" class="text-[11.5px] font-bold text-[#475569]">Active Order:</label>
+            <select id="hubOrderSelect" class="h-[36px] px-3 bg-[#F8FAFC] border border-[#CBD5E1] rounded-[10px] text-[12.5px] font-semibold text-[#0F172A]"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5">
+          <!-- Left 6 Cols: 4x6 Thermal Label Configurator & Preview -->
+          <div class="xl:col-span-6 bg-white border border-[#E2E8F0] rounded-[16px] shadow-card p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#F1F5F9] pb-3">
+              <div>
+                <h3 class="text-[14px] font-bold text-[#0F172A]">4×6" Thermal Shipping Label Preview</h3>
+                <p class="text-[11.5px] text-[#64748B]">Select UK courier service, generate barcode, and print thermal label.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="hubNewTrackingBtn" type="button" class="px-3 py-1.5 rounded-[9px] border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[11.5px] font-semibold text-[#0F172A] cursor-pointer">
+                  New Tracking #
+                </button>
+                <button id="hubPrintLabelBtn" type="button" class="px-3.5 py-1.5 rounded-[9px] bg-[#0F172A] hover:bg-[#1E293B] text-white text-[11.5px] font-semibold cursor-pointer">
+                  Print 4×6" Label
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-[#475569] mb-1">UK Courier &amp; Service</label>
+                <select id="hubCourierSelect" class="w-full h-[36px] px-2.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-[9px] text-[12px] font-semibold">
+                  <option value="Royal Mail|Tracked 24® Signature">Royal Mail — Tracked 24® Signature</option>
+                  <option value="Royal Mail|Tracked 48® Parcel">Royal Mail — Tracked 48® Parcel</option>
+                  <option value="DPD|DPD Next Day By 12:00">DPD — Next Day By 12:00</option>
+                  <option value="Evri|Evri Next Day Courier">Evri — Next Day Courier / ParcelShop</option>
+                  <option value="Parcelforce|Express 24 Large">Parcelforce — Express 24 Large</option>
+                  <option value="Palletways|UK Full-Sheet Pallet">Palletways — UK Full-Sheet Pallet</option>
+                  <option value="Workshop Luton Van|Direct Dedicated Run">Workshop Luton Van — Direct Run</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#475569] mb-1">Parcel / Pallet Weight (kg)</label>
+                <input id="hubWeightInput" type="number" step="0.5" min="0.5" class="w-full h-[36px] px-3 bg-[#F8FAFC] border border-[#CBD5E1] rounded-[9px] font-mono text-[12.5px]" />
+              </div>
+            </div>
+
+            <!-- 4x6 Thermal Shipping Label Container -->
+            <div id="hubThermalLabelBox" class="border-2 border-[#0F172A] rounded-[12px] p-4 bg-white text-[#0F172A] space-y-3"></div>
+          </div>
+
+          <!-- Right 6 Cols: 6-Step Live Tracking Timeline & Customer Notification Sender -->
+          <div class="xl:col-span-6 space-y-3.5">
+            <div class="bg-white border border-[#E2E8F0] rounded-[16px] shadow-card p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2 border-b border-[#F1F5F9] pb-3">
+                <div>
+                  <h3 class="text-[14px] font-bold text-[#0F172A]">6-Step Live Shipment Tracking Timeline</h3>
+                  <p id="hubTrackingSub" class="text-[11.5px] font-mono text-[#1D4ED8] font-semibold mt-0.5">Tracking: —</p>
+                </div>
+                <button id="hubAdvanceScanBtn" type="button" class="px-3 py-1.5 rounded-[9px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-[11.5px] font-semibold cursor-pointer">
+                  + Record Next Scan
+                </button>
+              </div>
+              <div id="hubTimelineList" class="space-y-2.5"></div>
+            </div>
+
+            <div class="bg-white border border-[#E2E8F0] rounded-[16px] shadow-card p-4 sm:p-5 space-y-3">
+              <div>
+                <span class="text-[10.5px] font-bold uppercase tracking-wider text-emerald-700">CUSTOMER DELIVERY NOTIFICATIONS</span>
+                <h3 class="text-[14px] font-bold text-[#0F172A]">Send Delivery Status Update to Customer</h3>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-[#475569] mb-1">Status Milestone</label>
+                  <select id="hubNotifyMilestone" class="w-full h-[34px] px-2.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-[9px] text-[12px] font-semibold">
+                    <option value="Label Created">Label Created &amp; Packed</option>
+                    <option value="Collected">Collected from Workshop</option>
+                    <option value="Regional Hub">Sorted at Regional Hub</option>
+                    <option value="Local Depot">Arrived at Local Depot</option>
+                    <option value="Out for Delivery">Out for Delivery Today</option>
+                    <option value="Delivered">Delivered &amp; Signed</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-[#475569] mb-1">Delivery Channels</label>
+                  <div class="flex items-center gap-2 h-[34px]">
+                    <label class="inline-flex items-center gap-1 text-[11.5px] font-semibold bg-[#F8FAFC] px-2.5 py-1 rounded-[8px] border border-[#CBD5E1] cursor-pointer">
+                      <input id="hubChanEmail" type="checkbox" checked class="accent-[#1D4ED8]" /> Email
+                    </label>
+                    <label class="inline-flex items-center gap-1 text-[11.5px] font-semibold bg-[#F8FAFC] px-2.5 py-1 rounded-[8px] border border-[#CBD5E1] cursor-pointer">
+                      <input id="hubChanSms" type="checkbox" checked class="accent-[#1D4ED8]" /> SMS
+                    </label>
+                    <label class="inline-flex items-center gap-1 text-[11.5px] font-semibold bg-[#F8FAFC] px-2.5 py-1 rounded-[8px] border border-[#CBD5E1] cursor-pointer">
+                      <input id="hubChanWa" type="checkbox" class="accent-[#1D4ED8]" /> WhatsApp
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-[#475569] mb-1">Editable Customer Message Preview</label>
+                <textarea id="hubNotifyTextarea" rows="3" class="w-full p-2.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-[10px] text-[12px] leading-relaxed text-[#0F172A] focus:outline-none focus:bg-white focus:border-[#2563EB]"></textarea>
+              </div>
+
+              <button id="hubSendNotifyBtn" type="button" class="w-full py-2 rounded-[10px] bg-emerald-600 hover:bg-emerald-700 text-white text-[12px] font-semibold shadow-2xs transition cursor-pointer">
+                Send Delivery Update Now
+              </button>
+
+              <div id="hubSentLogsContainer" class="space-y-1.5 pt-2 border-t border-[#F1F5F9]"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- VIEW D: SHIPPING RATE & DISTANCE CALCULATOR VIEW                    -->
+      <!-- =================================================================== -->
+      <section id="shippingCalculatorSection" class="hidden bg-white border border-[#E2E8F0] rounded-[16px] shadow-card p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1F5F9] pb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-wider bg-[#EFF6FF] text-[#1D4ED8] border border-[#DBEAFE]">UK DISTANCE &amp; FREIGHT CALCULATOR</span>
+              <span class="font-mono text-[11.5px] text-[#64748B]">Origin: PanelCut Pro Workshop, Stoke-on-Trent (ST1 5NS)</span>
+            </div>
+            <h2 class="text-[17px] font-bold text-[#0F172A] mt-1">Workshop-to-Customer Road Distance &amp; UK Courier Rate Calculator</h2>
+            <p class="text-[12px] text-[#64748B] mt-0.5">Calculate exact road mileage, km, and drive duration from ST1 5NS and compare live quotes across 6 UK carriers.</p>
+          </div>
+          <div class="px-4 py-2.5 rounded-[12px] bg-[#0F172A] text-white font-mono text-[12px]">
+            <div>Road Distance: <strong id="calcMilesDisplay" class="text-[#38BDF8]">38.2 mi</strong> (<span id="calcKmDisplay">61.5 km</span>)</div>
+            <div class="text-[10.5px] text-slate-300 mt-0.5">Est. Drive: <span id="calcDriveDisplay">54 mins</span> · <span id="calcRegionDisplay">Greater Manchester</span></div>
+          </div>
+        </div>
+
+        <!-- Quick-Fill UK Postcode Presets -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold text-[#64748B] mr-1">Quick UK Postcodes:</span>
+          <button type="button" data-preset-pc="ST3 4DL" class="pc-preset-btn px-2.5 py-1 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[11px] font-mono font-semibold text-[#0F172A] cursor-pointer">ST3 4DL (Local Stoke)</button>
+          <button type="button" data-preset-pc="M1 1AE" class="pc-preset-btn px-2.5 py-1 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[11px] font-mono font-semibold text-[#0F172A] cursor-pointer">M1 1AE (Manchester)</button>
+          <button type="button" data-preset-pc="B1 1BB" class="pc-preset-btn px-2.5 py-1 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[11px] font-mono font-semibold text-[#0F172A] cursor-pointer">B1 1BB (Birmingham)</button>
+          <button type="button" data-preset-pc="LS1 4AP" class="pc-preset-btn px-2.5 py-1 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[11px] font-mono font-semibold text-[#0F172A] cursor-pointer">LS1 4AP (Leeds)</button>
+          <button type="button" data-preset-pc="SW1A 1AA" class="pc-preset-btn px-2.5 py-1 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[11px] font-mono font-semibold text-[#0F172A] cursor-pointer">SW1A 1AA (London)</button>
+          <button type="button" data-preset-pc="CF10 1EP" class="pc-preset-btn px-2.5 py-1 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[11px] font-mono font-semibold text-[#0F172A] cursor-pointer">CF10 1EP (Cardiff)</button>
+          <button type="button" data-preset-pc="G1 1XQ" class="pc-preset-btn px-2.5 py-1 rounded-full bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[11px] font-mono font-semibold text-[#0F172A] cursor-pointer">G1 1XQ (Glasgow)</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[14px] p-4">
+          <div>
+            <label class="block text-[11px] font-bold text-[#334155] mb-1">Workshop Origin</label>
+            <input id="calcOriginInput" type="text" value="ST1 5NS" class="w-full h-[36px] px-3 bg-white border border-[#CBD5E1] rounded-[9px] font-mono text-[12.5px] font-semibold uppercase" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#334155] mb-1">Customer UK Postcode</label>
+            <input id="calcDestInput" type="text" value="M1 1AE" placeholder="e.g. B1 1BB" class="w-full h-[36px] px-3 bg-white border border-[#CBD5E1] rounded-[9px] font-mono text-[12.5px] font-bold text-[#1D4ED8] uppercase" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#334155] mb-1">Parcel / Sheet Dimensions</label>
+            <select id="calcDimSelect" class="w-full h-[36px] px-2.5 bg-white border border-[#CBD5E1] rounded-[9px] text-[12px] font-medium">
+              <option value="small">Hardware Box (450×350×200mm)</option>
+              <option value="medium" selected>Cut Panels Box (900×650×250mm)</option>
+              <option value="long">Tall Wardrobe Panels (2400×650×180mm)</option>
+              <option value="pallet">Full Sheet Pallet (2800×2070mm)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#334155] mb-1">Total Weight (kg)</label>
+            <input id="calcWeightInput" type="number" min="0.5" max="1500" step="0.5" value="22.0" class="w-full h-[36px] px-3 bg-white border border-[#CBD5E1] rounded-[9px] font-mono text-[12.5px]" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#334155] mb-1">Apply Quote to Order</label>
+            <select id="calcTargetOrderSelect" class="w-full h-[36px] px-2.5 bg-white border border-[#CBD5E1] rounded-[9px] text-[12px] font-semibold text-[#0F172A]"></select>
+          </div>
+        </div>
+
+        <div id="calcQuotesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+      </section>
+
+      <!-- EMPTY STATE CARD -->
+      <div id="emptyOrdersCard" class="hidden bg-white border border-[#E2E8F0] rounded-[16px] shadow-card p-10 text-center">
+        <h3 class="text-[14px] font-bold text-[#0F172A]">No matching sales or delivery orders found</h3>
+        <p class="text-[12px] text-[#64748B] mt-1">Try switching the left menu section or clearing your search filters.</p>
+        <button id="resetOrderFiltersBtn" type="button" class="mt-4 px-4 py-2 rounded-full bg-[#0F172A] text-white text-[12px] font-semibold hover:bg-[#1E293B] transition cursor-pointer">
+          Reset All Filters
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- DUAL-PURPOSE ORDER, CUT-LIST & LOGISTICS INSPECTOR MODAL              -->
+  <!-- ===================================================================== -->
+  <div id="orderDetailModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-0 sm:p-4 overflow-y-auto">
+    <div class="bg-white border border-[#E2E8F0] rounded-t-[20px] sm:rounded-[18px] shadow-elevated w-full max-w-[1060px] overflow-hidden my-0 sm:my-auto">
+      <!-- Modal Top Header -->
+      <div class="px-5 sm:px-6 py-4 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 bg-[#F8FAFC]">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="detailOrderIdBadge" class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#0F172A] text-white">ORD-2048</span>
+            <span id="detailPaymentBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Paid</span>
+            <span id="detailDeliveryBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">Label Created</span>
+            <span id="detailDateText" class="text-[11.5px] text-[#64748B] font-mono">11 Dec 2026 · 14:22</span>
+          </div>
+          <h2 id="detailJobTitle" class="text-[17px] sm:text-[19px] font-bold text-[#0F172A] mt-1 truncate">
+            Kitchen Base &amp; Tall Cabinets — Oakridge Joinery Ltd
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="inline-flex flex-wrap rounded-[10px] border border-[#CBD5E1] bg-white p-0.5 gap-0.5">
+            <button id="tabBtnCutList" type="button" class="px-3 py-1.5 rounded-[8px] text-[12px] font-semibold bg-[#1D4ED8] text-white transition cursor-pointer">
+              Cutting List (<span id="detailTabPartsCount">6</span>)
+            </button>
+            <button id="tabBtnLogistics" type="button" class="px-3 py-1.5 rounded-[8px] text-[12px] font-semibold text-[#475569] hover:text-[#0F172A] transition cursor-pointer">
+              Shipping Label, Tracking &amp; Updates
+            </button>
+            <button id="tabBtnOrderInfo" type="button" class="px-3 py-1.5 rounded-[8px] text-[12px] font-semibold text-[#475569] hover:text-[#0F172A] transition cursor-pointer">
+              Order, Billing &amp; Rate Calc
+            </button>
+          </div>
+
+          <button id="closeDetailModalBtn" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-[10px] border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] text-[12.5px] font-semibold text-[#0F172A] cursor-pointer">
+            <span>Close</span>
+            <span>✕</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-6 max-h-[82vh] overflow-y-auto space-y-5">
+
+        <!-- Summary Metrics Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[14px] p-3.5">
+          <div>
+            <div class="text-[10.5px] font-bold uppercase text-[#64748B]">Customer &amp; Postcode</div>
+            <div id="detailCustomerName" class="text-[13px] font-bold text-[#0F172A] mt-0.5 truncate">Oakridge Joinery Ltd</div>
+            <div id="detailCustomerPostcode" class="text-[11px] font-mono text-[#1D4ED8] font-semibold truncate">ST1 5NS · 2.1 mi</div>
+          </div>
+          <div>
+            <div class="text-[10.5px] font-bold uppercase text-[#64748B]">Sheets &amp; Yield</div>
+            <div id="detailSheetsYield" class="font-mono text-[13px] font-bold text-[#0F172A] mt-0.5">5 sheets · 88.7%</div>
+            <div class="text-[11px] text-[#16A34A] font-medium">3mm blade kerf</div>
+          </div>
+          <div>
+            <div class="text-[10.5px] font-bold uppercase text-[#64748B]">Edge Banding</div>
+            <div id="detailEdgeTotal" class="font-mono text-[13px] font-bold text-[#E11D48] mt-0.5">13.70 m</div>
+            <div class="text-[11px] text-[#64748B]">Matched ABS tape</div>
+          </div>
+          <div>
+            <div class="text-[10.5px] font-bold uppercase text-[#64748B]">Workshop Stage</div>
+            <select id="detailWorkshopStageSelect" class="mt-1 w-full h-[30px] px-2 bg-white border border-[#CBD5E1] rounded-[8px] text-[12px] font-semibold text-[#0F172A] focus:outline-none focus:border-[#2563EB]">
+              <option value="Queued">Queued</option>
+              <option value="Cutting">Cutting</option>
+              <option value="Edge Banding">Edge Banding</option>
+              <option value="CNC Drilling">CNC Drilling</option>
+              <option value="Dispatched">Dispatched</option>
+              <option value="On Hold">On Hold</option>
+            </select>
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <div class="text-[10.5px] font-bold uppercase text-[#64748B]">Order Total</div>
+            <div id="detailGrandTotal" class="font-mono text-[16px] font-bold text-[#1D4ED8] mt-0.5">£1,482.70</div>
+            <div class="text-[10.5px] text-[#64748B]">Incl. shipping &amp; VAT</div>
+          </div>
+        </div>
+
+        <!-- TAB 1: CUTTING LIST -->
+        <div id="panelCutListView" class="space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-[14px] font-bold text-[#0F172A]">Parts List, Edge Banding &amp; Cut Specs</h3>
+              <p class="text-[11.5px] text-[#64748B]">Edit dimensions, quantities, grain lock, and edge banding (<span class="font-mono font-bold text-[#E11D48]">T B L R</span>) with live meter &amp; total recalculation.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="exportOrderCutListCsvBtn" type="button" class="px-3 py-1.5 rounded-[9px] border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[11.5px] font-semibold text-[#0F172A] cursor-pointer">
+                Export Cut List CSV
+              </button>
+              <button id="addCutPartRowBtn" type="button" class="px-3.5 py-1.5 rounded-[9px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-[11.5px] font-semibold shadow-2xs cursor-pointer">
+                + Add Part
+              </button>
+            </div>
+          </div>
+
+          <div class="border border-[#E2E8F0] rounded-[14px] overflow-x-auto">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+                  <th class="px-3 py-2.5">CODE</th>
+                  <th class="px-3 py-2.5">PART NAME &amp; NOTES</th>
+                  <th class="px-3 py-2.5">BOARD / DECOR</th>
+                  <th class="px-3 py-2.5">LENGTH (MM)</th>
+                  <th class="px-3 py-2.5">WIDTH (MM)</th>
+                  <th class="px-3 py-2.5">QTY</th>
+                  <th class="px-3 py-2.5">GRAIN</th>
+                  <th class="px-3 py-2.5">EDGES (T/B/L/R) &amp; TAPE</th>
+                  <th class="px-3 py-2.5">SIZE MODE</th>
+                  <th class="px-3 py-2.5 text-right">DEL</th>
+                </tr>
+              </thead>
+              <tbody id="detailCutListTbody" class="divide-y divide-[#F1F5F9]"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: SHIPPING LABEL, TRACKING & CUSTOMER UPDATES -->
+        <div id="panelLogisticsView" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <!-- Left 6 Cols: Inline 4x6 Thermal Label Preview & Print -->
+          <div class="lg:col-span-6 border border-[#E2E8F0] rounded-[14px] p-4 bg-white space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-[10.5px] font-bold uppercase tracking-wider text-emerald-700">4×6" THERMAL SHIPPING LABEL</span>
+                <h4 class="text-[14px] font-bold text-[#0F172A]">Courier Label &amp; Barcode Generator</h4>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="modalRegenTrackBtn" type="button" class="px-2.5 py-1.5 rounded-[8px] border border-[#CBD5E1] hover:bg-[#F8FAFC] text-[11px] font-semibold text-[#0F172A] cursor-pointer">
+                  New Tracking #
+                </button>
+                <button id="modalPrintLabelBtn" type="button" class="px-3 py-1.5 rounded-[8px] bg-[#0F172A] hover:bg-[#1E293B] text-white text-[11px] font-semibold cursor-pointer">
+                  Print 4×6" Label
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10.5px] font-bold text-[#475569] mb-1">Courier Service</label>
+                <select id="modalCourierSelect" class="w-full h-[32px] px-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-[8px] text-[11.5px] font-semibold">
+                  <option value="Royal Mail|Tracked 24® Signature">Royal Mail — Tracked 24®</option>
+                  <option value="Royal Mail|Tracked 48® Parcel">Royal Mail — Tracked 48®</option>
+                  <option value="DPD|DPD Next Day By 12:00">DPD — Next Day By 12:00</option>
+                  <option value="Evri|Evri Next Day Courier">Evri — Next Day Courier</option>
+                  <option value="Parcelforce|Express 24 Large">Parcelforce — Express 24</option>
+                  <option value="Palletways|UK Full-Sheet Pallet">Palletways — Full Pallet</option>
+                  <option value="Workshop Luton Van|Direct Dedicated Run">Workshop Luton Van</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10.5px] font-bold text-[#475569] mb-1">Delivery Status</label>
+                <select id="modalDeliveryStatusSelect" class="w-full h-[32px] px-2 bg-[#F8FAFC] border border-[#CBD5E1] rounded-[8px] text-[11.5px] font-semibold">
+                  <option value="Label Created">Label Created</option>
+                  <option value="Collected">Collected</option>
+                  <option value="Regional Hub">Regional Hub</option>
+                  <option value="Local Depot">Local Depot</option>
+                  <option value="Out for Delivery">Out for Delivery</option>
+                  <option value="Delivered">Delivered</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="modalThermalLabelBox" class="border-2 border-[#0F172A] rounded-[10px] p-3.5 bg-white text-[#0F172A] space-y-2.5"></div>
+          </div>
+
+          <!-- Right 6 Cols: Tracking Timeline & Customer Notification Sender -->
+          <div class="lg:col-span-6 space-y-3.5">
+            <div class="border border-[#E2E8F0] rounded-[14px] p-4 bg-white space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h4 class="text-[13.5px] font-bold text-[#0F172A]">Live Shipment Tracking Progress</h4>
+                <button id="modalNextMilestoneBtn" type="button" class="px-2.5 py-1 rounded-[7px] bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#DBEAFE] text-[11px] font-semibold cursor-pointer">
+                  + Advance Milestone
+                </button>
+              </div>
+              <div id="modalTimelineList" class="space-y-2"></div>
+            </div>
+
+            <div class="border border-[#E2E8F0] rounded-[14px] p-4 bg-[#F8FAFC] space-y-2.5">
+              <div class="text-[12.5px] font-bold text-[#0F172A]">Send Delivery Status Update to Customer</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="inline-flex items-center gap-1 text-[11px] font-semibold bg-white px-2.5 py-1 rounded-[7px] border border-[#CBD5E1] cursor-pointer">
+                  <input id="modalChanEmail" type="checkbox" checked class="accent-[#1D4ED8]" /> Email
+                </label>
+                <label class="inline-flex items-center gap-1 text-[11px] font-semibold bg-white px-2.5 py-1 rounded-[7px] border border-[#CBD5E1] cursor-pointer">
+                  <input id="modalChanSms" type="checkbox" checked class="accent-[#1D4ED8]" /> SMS
+                </label>
+                <label class="inline-flex items-center gap-1 text-[11px] font-semibold bg-white px-2.5 py-1 rounded-[7px] border border-[#CBD5E1] cursor-pointer">
+                  <input id="modalChanWa" type="checkbox" class="accent-[#1D4ED8]" /> WhatsApp
+                </label>
+              </div>
+              <textarea id="modalNotifyTextarea" rows="3" class="w-full p-2.5 bg-white border border-[#CBD5E1] rounded-[9px] text-[11.5px] leading-relaxed text-[#0F172A]"></textarea>
+              <button id="modalSendNotifyBtn" type="button" class="w-full py-2 rounded-[9px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-[12px] font-semibold cursor-pointer">
+                Send Customer Status Update
+              </button>
+              <div id="modalSentLogsList" class="space-y-1.5 pt-1.5 border-t border-[#E2E8F0]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: ORDER, BILLING & INLINE DISTANCE RATE CALCULATOR -->
+        <div id="panelOrderInfoView" class="hidden space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Customer & Inline Distance Rate Calculator -->
+            <div class="border border-[#E2E8F0] rounded-[14px] p-4 space-y-3">
+              <div class="text-[12px] font-bold uppercase tracking-wider text-[#1D4ED8]">Customer &amp; UK Distance Rate Calculator</div>
+              <div class="grid grid-cols-2 gap-2 text-[12.5px]">
+                <div class="text-[#64748B]">Company / Client:</div>
+                <div id="infoCustomer" class="font-semibold text-[#0F172A]">Oakridge Joinery Ltd</div>
+                <div class="text-[#64748B]">Contact Phone:</div>
+                <div id="infoPhone" class="font-mono text-[#0F172A]">+44 1782 554 910</div>
+                <div class="text-[#64748B]">Delivery Address:</div>
+                <div id="infoAddress" class="text-[#0F172A]">Unit 4, Etruria Trading Estate, Stoke-on-Trent</div>
+              </div>
+
+              <div class="pt-2.5 border-t border-[#F1F5F9] bg-[#F8FAFC] rounded-[10px] p-3 space-y-2.5">
+                <div class="flex items-center justify-between text-[11.5px]">
+                  <span class="font-bold text-[#0F172A]">Distance from ST1 5NS:</span>
+                  <span id="infoCalcDistanceBadge" class="font-mono font-bold text-[#1D4ED8]">2.1 mi (3.4 km)</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] font-bold text-[#64748B] mb-0.5">Destination Postcode</label>
+                    <input id="infoPostcodeInput" type="text" class="w-full h-[30px] px-2 bg-white border border-[#CBD5E1] rounded-[7px] font-mono text-[12px] font-bold uppercase" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-bold text-[#64748B] mb-0.5">Consignment Weight (kg)</label>
+                    <input id="infoWeightInput" type="number" step="0.5" min="0.5" class="w-full h-[30px] px-2 bg-white border border-[#CBD5E1] rounded-[7px] font-mono text-[12px]" />
+                  </div>
+                </div>
+                <div id="infoInlineQuotesList" class="grid grid-cols-2 gap-1.5"></div>
+              </div>
+            </div>
+
+            <!-- Cost Breakdown & Payment Controls -->
+            <div class="border border-[#E2E8F0] rounded-[14px] p-4 space-y-2.5">
+              <div class="text-[12px] font-bold uppercase tracking-wider text-[#1D4ED8]">Workshop Pricing &amp; Payment Status</div>
+              <div class="space-y-1.5 text-[12.5px]">
+                <div class="flex justify-between">
+                  <span class="text-[#64748B]">Full Boards &amp; Offcuts:</span>
+                  <span id="infoCostBoards" class="font-mono font-semibold text-[#0F172A]">£840.00</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-[#64748B]">Beam Saw Cutting &amp; CNC:</span>
+                  <span id="infoCostCutting" class="font-mono font-semibold text-[#0F172A]">£215.50</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-[#64748B]">ABS Edge Banding Application:</span>
+                  <span id="infoCostEdging" class="font-mono font-semibold text-[#0F172A]">£180.08</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-[#64748B]">UK Courier / Freight (<span id="infoCourierLabel">Palletways</span>):</span>
+                  <span id="infoCostShipping" class="font-mono font-semibold text-[#0F172A]">£45.00</span>
+                </div>
+                <div class="flex justify-between pt-2 border-t border-[#F1F5F9] font-bold text-[14px]">
+                  <span>Total (incl. 20% VAT):</span>
+                  <span id="infoCostGrand" class="font-mono text-[#1D4ED8]">£1,482.70</span>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-[#F1F5F9] flex flex-wrap items-center gap-2">
+                <button id="markOrderPaidBtn" type="button" class="px-3 py-1.5 rounded-[8px] bg-emerald-600 hover:bg-emerald-700 text-white text-[11.5px] font-semibold cursor-pointer">
+                  Mark as Paid
+                </button>
+                <button id="issueOrderRefundBtn" type="button" class="px-3 py-1.5 rounded-[8px] bg-amber-600 hover:bg-amber-700 text-white text-[11.5px] font-semibold cursor-pointer">
+                  Issue Full Refund
+                </button>
+                <button id="markOrderFailedBtn" type="button" class="px-3 py-1.5 rounded-[8px] bg-rose-600 hover:bg-rose-700 text-white text-[11.5px] font-semibold cursor-pointer">
+                  Flag Payment Failed
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="infoStatusNoteBox" class="hidden bg-amber-50 border border-amber-200 rounded-[12px] p-3.5 text-[12.5px] text-amber-900">
+            <strong class="font-bold">Status Note:</strong> <span id="infoStatusNoteText"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 sm:px-6 py-3.5 border-t border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between gap-3">
+        <button id="modalUndoOrderBtn" type="button" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-[10px] text-[12px] font-semibold border border-[#CBD5E1] bg-white text-[#0F172A] hover:bg-[#F1F5F9] cursor-pointer">
+          <span>Undo Last Edit</span>
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="doneDetailModalBtn" type="button" class="px-5 py-2 rounded-[10px] bg-[#0F172A] hover:bg-[#1E293B] text-white text-[12.5px] font-semibold cursor-pointer">
+            Done &amp; Save
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CREATE NEW WORKSHOP ORDER MODAL                                       -->
+  <!-- ===================================================================== -->
+  <div id="newOrderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-[2px] p-4">
+    <div class="bg-white border border-[#E2E8F0] rounded-[18px] shadow-elevated w-full max-w-[540px] overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
+        <div>
+          <div class="text-[10.5px] font-bold uppercase tracking-wider text-[#1D4ED8]">NEW WORKSHOP &amp; DISPATCH JOB</div>
+          <h2 class="text-[16px] font-bold text-[#0F172A]">Create Sales, Cut-List &amp; Delivery Order</h2>
+        </div>
+        <button id="closeNewOrderModalBtn" type="button" class="text-[#64748B] hover:text-[#0F172A] p-1 cursor-pointer">✕</button>
+      </div>
+      <form id="newOrderForm" class="p-5 space-y-3.5">
+        <div>
+          <label class="block text-[12px] font-bold text-[#0F172A] mb-1">Active Job / Project Title</label>
+          <input id="newOrderJob" type="text" required placeholder="e.g. Bespoke Utility &amp; Pantry Units" class="w-full h-[38px] px-3 border border-[#CBD5E1] rounded-[10px] text-[13px]" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[12px] font-bold text-[#0F172A] mb-1">Customer / Trade Account</label>
+            <input id="newOrderCustomer" type="text" required placeholder="e.g. Trent Valley Kitchens" class="w-full h-[38px] px-3 border border-[#CBD5E1] rounded-[10px] text-[13px]" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-bold text-[#0F172A] mb-1">Customer UK Postcode</label>
+            <input id="newOrderPostcode" type="text" required value="DE1 2AB" placeholder="e.g. M1 1AE, B1 1BB" class="w-full h-[38px] px-3 border border-[#CBD5E1] rounded-[10px] font-mono text-[13px] uppercase" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[12px] font-bold text-[#0F172A] mb-1">Primary Egger Board</label>
+            <select id="newOrderBoard" class="w-full h-[38px] px-3 border border-[#CBD5E1] rounded-[10px] text-[12.5px] font-medium">
+              <option value="Egger H3303 Natural Hamilton Oak 18mm|#B98C5A">Egger H3303 Natural Hamilton Oak 18mm</option>
+              <option value="Egger U104 Alabaster White 18mm|#F3EFE6">Egger U104 Alabaster White 18mm</option>
+              <option value="Egger U999 PM Matt Black 18mm|#1E2022">Egger U999 PM Matt Black 18mm</option>
+              <option value="Egger H1180 Natural Halifax Oak 18mm|#B48858">Egger H1180 Natural Halifax Oak 18mm</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[12px] font-bold text-[#0F172A] mb-1">UK Courier Service</label>
+            <select id="newOrderCourier" class="w-full h-[38px] px-3 border border-[#CBD5E1] rounded-[10px] text-[12.5px] font-medium">
+              <option value="Royal Mail|Tracked 24® Signature">Royal Mail — Tracked 24®</option>
+              <option value="DPD|DPD Next Day By 12:00">DPD — Next Day By 12:00</option>
+              <option value="Evri|Evri Next Day Courier">Evri — Next Day Courier</option>
+              <option value="Parcelforce|Express 24 Large">Parcelforce — Express 24</option>
+              <option value="Palletways|UK Full-Sheet Pallet">Palletways — Full Pallet</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[12px] font-bold text-[#0F172A] mb-1">Payment Status</label>
+            <select id="newOrderPayment" class="w-full h-[38px] px-3 border border-[#CBD5E1] rounded-[10px] text-[12.5px]">
+              <option value="Paid">Paid</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[12px] font-bold text-[#0F172A] mb-1">Estimated Board &amp; Cut Subtotal (£)</label>
+            <input id="newOrderAmount" type="number" step="0.01" min="50" value="520.00" required class="w-full h-[38px] px-3 border border-[#CBD5E1] rounded-[10px] font-mono text-[13px]" />
+          </div>
+        </div>
+        <div class="pt-3 border-t border-[#E2E8F0] flex justify-end gap-2">
+          <button id="cancelNewOrderBtn" type="button" class="px-4 py-2 rounded-[10px] border border-[#CBD5E1] text-[12.5px] font-semibold cursor-pointer">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-[10px] bg-[#1D4ED8] text-white text-[12.5px] font-semibold cursor-pointer">Create Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION BANNER WITH UNDO -->
+  <div id="toastBanner" class="fixed bottom-4 right-4 z-50 hidden items-center gap-3 bg-[#0F172A] text-white px-4 py-2.5 rounded-full shadow-elevated text-[12.5px] font-medium">
+    <span class="w-2 h-2 rounded-full bg-[#38BDF8]"></span>
+    <span id="toastMessage">Updated order</span>
+    <button id="toastUndoBtn" type="button" class="hidden ml-1 px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[#38BDF8] font-semibold text-[11.5px] cursor-pointer">
+      Undo
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ENGINE (CLEAN, ZERO NESTED BACKTICKS, DELEGATED EVENTS)    -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      var SIDEBAR_SECTIONS = [
+        {
+          group: 'SALES & ORDERS',
+          items: [
+            { key: 'ALL', label: 'All Orders' },
+            { key: 'Paid', label: 'Paid Orders' },
+            { key: 'Pending', label: 'Pending / Quotes' },
+            { key: 'Refunded', label: 'Refunds' },
+            { key: 'Failed', label: 'Failed Payments' }
+          ]
+        },
+        {
+          group: 'CUTTING & WORKSHOP',
+          items: [
+            { key: 'STAGE_Cutting', label: 'In Cutting Queue' },
+            { key: 'STAGE_Edge Banding', label: 'Edge Banding' },
+            { key: 'STAGE_Dispatched', label: 'Dispatched Jobs' }
+          ]
+        },
+        {
+          group: 'DELIVERY & LOGISTICS',
+          items: [
+            { key: 'DELIV_BOARD', label: 'Delivery & Dispatch Board' },
+            { key: 'DELIV_HUB', label: 'Label & Tracking Hub' },
+            { key: 'DELIV_CALC', label: 'Shipping Rate Calculator' },
+            { key: 'DELIV_TRANSIT', label: 'In Transit & Out for Delivery' },
+            { key: 'DELIV_DELIVERED', label: 'Delivered' }
+          ]
+        }
+      ];
+
+      var TRACKING_MILESTONES = [
+        'Label Created',
+        'Collected',
+        'Regional Hub',
+        'Local Depot',
+        'Out for Delivery',
+        'Delivered'
+      ];
+
+      var UK_POSTCODE_DB = {
+        ST: { lat: 53.0258, lng: -2.1794, region: 'Stoke-on-Trent & Staffordshire' },
+        CW: { lat: 53.0992, lng: -2.4412, region: 'Crewe & South Cheshire' },
+        M:  { lat: 53.4808, lng: -2.2426, region: 'Greater Manchester' },
+        SK: { lat: 53.4084, lng: -2.1494, region: 'Stockport & Cheshire East' },
+        WA: { lat: 53.3900, lng: -2.5970, region: 'Warrington & Halton' },
+        CH: { lat: 53.1930, lng: -2.8931, region: 'Chester & Wirral' },
+        L:  { lat: 53.4084, lng: -2.9916, region: 'Liverpool & Merseyside' },
+        B:  { lat: 52.4862, lng: -1.8904, region: 'Birmingham & West Midlands' },
+        WS: { lat: 52.5862, lng: -1.9829, region: 'Walsall & South Staffs' },
+        WV: { lat: 52.5870, lng: -2.1288, region: 'Wolverhampton & Black Country' },
+        DE: { lat: 52.9225, lng: -1.4746, region: 'Derby & Derbyshire' },
+        NG: { lat: 52.9548, lng: -1.1581, region: 'Nottingham & Notts' },
+        LE: { lat: 52.6369, lng: -1.1398, region: 'Leicester & Leicestershire' },
+        S:  { lat: 53.3811, lng: -1.4701, region: 'Sheffield & South Yorkshire' },
+        LS: { lat: 53.8008, lng: -1.5491, region: 'Leeds & West Yorkshire' },
+        YO: { lat: 53.9600, lng: -1.0873, region: 'York & North Yorkshire' },
+        NE: { lat: 54.9783, lng: -1.6178, region: 'Newcastle & Tyne and Wear' },
+        BS: { lat: 51.4545, lng: -2.5879, region: 'Bristol & Bath' },
+        CF: { lat: 51.4816, lng: -3.1791, region: 'Cardiff & South Wales' },
+        SW: { lat: 51.4613, lng: -0.1695, region: 'South West London' },
+        SE: { lat: 51.4740, lng: -0.0560, region: 'South East London' },
+        E:  { lat: 51.5450, lng: -0.0553, region: 'East London' },
+        W:  { lat: 51.5150, lng: -0.2050, region: 'West London' },
+        N:  { lat: 51.5650, lng: -0.1050, region: 'North London' },
+        EH: { lat: 55.9533, lng: -3.1883, region: 'Edinburgh & Lothians' },
+        G:  { lat: 55.8642, lng: -4.2518, region: 'Glasgow & Strathclyde' }
+      };
+
+      var INITIAL_ORDERS = [
+        {
+          id: 'ORD-2048',
+          date: '11 Dec 2026 · 14:22',
+          jobName: 'Kitchen Base & Tall Cabinets',
+          customer: 'Oakridge Joinery Ltd',
+          email: 'orders@oakridgejoinery.co.uk',
+          phone: '+44 1782 554 910',
+          address: 'Unit 4, Etruria Trading Estate, Stoke-on-Trent',
+          postcode: 'ST1 5NS',
+          distanceMiles: 1.4,
+          weightKg: 138.0,
+          courier: 'Palletways',
+          courierService: 'UK Full-Sheet Pallet',
+          trackingNumber: 'PLT-ST1-204891',
+          deliveryStatus: 'Label Created',
+          shippingCost: 45.00,
+          trackingHistory: [
+            { step: 'Label Created', time: '11 Dec 2026 · 15:25', detail: 'Palletways 2800×2070 pallet label PLT-ST1-204891 printed at ST1 5NS' }
+          ],
+          notificationsLog: [
+            { time: '11 Dec 2026 · 15:26', channels: 'Email + SMS', milestone: 'Label Created', summary: 'Dispatched tracking PLT-ST1-204891 to orders@oakridgejoinery.co.uk' }
+          ],
+          primaryBoard: 'Egger H3303 Natural Hamilton Oak 18mm',
+          boardColor: '#B98C5A',
+          isWood: true,
+          sheetsRequired: 5,
+          yieldPct: 88.7,
+          edgeMeters: 13.70,
+          paymentStatus: 'Paid',
+          workshopStage: 'Cutting',
+          costBoards: 840.00,
+          costCutting: 215.50,
+          costEdging: 180.08,
+          totalAmount: 1536.70,
+          statusNote: '',
+          parts: [
+            { code: 'K-101', name: 'Base Carcass Side', note: 'Front edge only', board: 'Egger H3303 Natural Hamilton Oak 18mm', length: 720, width: 560, qty: 4, grainLock: true, edges: { T: false, B: false, L: true, R: false }, tape: '0.8mm Matched ABS', mode: 'Cut Size' },
+            { code: 'K-102', name: 'Base Top / Bottom Rail', note: 'Dowel joinery', board: 'Egger H3303 Natural Hamilton Oak 18mm', length: 564, width: 560, qty: 4, grainLock: true, edges: { T: false, B: false, L: true, R: false }, tape: '0.8mm Matched ABS', mode: 'Cut Size' },
+            { code: 'K-103', name: 'Adjustable Shelf', note: '5mm shelf pins', board: 'Egger H3303 Natural Hamilton Oak 18mm', length: 560, width: 520, qty: 4, grainLock: true, edges: { T: false, B: false, L: true, R: false }, tape: '0.8mm Matched ABS', mode: 'Finished' },
+            { code: 'K-104', name: 'Base Door Front', note: '35mm hinge cups x2', board: 'Egger H3303 Natural Hamilton Oak 18mm', length: 715, width: 595, qty: 2, grainLock: true, edges: { T: true, B: true, L: true, R: true }, tape: '2.0mm Matched ABS', mode: 'Finished' },
+            { code: 'K-105', name: 'Drawer Box Side', note: 'Top edge tape', board: 'Egger H3303 Natural Hamilton Oak 18mm', length: 450, width: 140, qty: 4, grainLock: false, edges: { T: true, B: false, L: false, R: false }, tape: '0.8mm Matched ABS', mode: 'Cut Size' },
+            { code: 'K-106', name: 'Cabinet Back Panel', note: 'Groove fit', board: 'White Faced HDF Backboard 8mm', length: 706, width: 586, qty: 2, grainLock: false, edges: { T: false, B: false, L: false, R: false }, tape: 'None', mode: 'Cut Size' }
+          ]
+        },
+        {
+          id: 'ORD-2047',
+          date: '11 Dec 2026 · 11:05',
+          jobName: 'Master Bedroom Fitted Wardrobes',
+          customer: 'Staffordshire Interiors',
+          email: 'purchasing@staffsinteriors.co.uk',
+          phone: '+44 1785 410 228',
+          address: '18 Beacon Business Park, Stafford',
+          postcode: 'ST18 0WL',
+          distanceMiles: 16.8,
+          weightKg: 24.5,
+          courier: 'DPD',
+          courierService: 'DPD Next Day By 12:00',
+          trackingNumber: 'DPD 1550 8921 4401',
+          deliveryStatus: 'Regional Hub',
+          shippingCost: 14.95,
+          trackingHistory: [
+            { step: 'Label Created', time: '11 Dec 2026 · 12:42', detail: 'DPD label DPD 1550 8921 4401 generated' },
+            { step: 'Collected', time: '11 Dec 2026 · 16:15', detail: 'Collected by DPD Stoke-on-Trent driver' },
+            { step: 'Regional Hub', time: '11 Dec 2026 · 19:40', detail: 'Sorted at DPD Hub 4 Midlands' }
+          ],
+          notificationsLog: [
+            { time: '11 Dec 2026 · 16:20', channels: 'Email + SMS', milestone: 'Collected', summary: 'Sent DPD tracking DPD 1550 8921 4401 to purchasing@staffsinteriors.co.uk' }
+          ],
+          primaryBoard: 'Egger U702 ST9 Cashmere Grey 18mm',
+          boardColor: '#C8C1B8',
+          isWood: false,
+          sheetsRequired: 7,
+          yieldPct: 91.2,
+          edgeMeters: 28.40,
+          paymentStatus: 'Paid',
+          workshopStage: 'Edge Banding',
+          costBoards: 1120.00,
+          costCutting: 310.00,
+          costEdging: 245.00,
+          totalAmount: 2027.94,
+          statusNote: '',
+          parts: [
+            { code: 'W-201', name: 'Tall Wardrobe Gable End', note: 'Full height', board: 'Egger U702 ST9 Cashmere Grey 18mm', length: 2360, width: 600, qty: 6, grainLock: false, edges: { T: true, B: false, L: true, R: false }, tape: '1.0mm Cashmere ABS', mode: 'Finished' },
+            { code: 'W-202', name: 'Shaker Wardrobe Door', note: 'CNC 35mm bore', board: 'Egger U702 ST9 Cashmere Grey 18mm', length: 2290, width: 496, qty: 6, grainLock: false, edges: { T: true, B: true, L: true, R: true }, tape: '2.0mm Cashmere ABS', mode: 'Finished' },
+            { code: 'W-203', name: 'Internal Hanging Shelf', note: 'Front edge only', board: 'Egger U104 Alabaster White 18mm', length: 964, width: 540, qty: 12, grainLock: false, edges: { T: false, B: false, L: true, R: false }, tape: '0.8mm White ABS', mode: 'Cut Size' }
+          ]
+        },
+        {
+          id: 'ORD-2046',
+          date: '10 Dec 2026 · 16:48',
+          jobName: 'Reception Feature Wall & Desk',
+          customer: 'Apex Commercial Fitouts',
+          email: 'accounts@apexfitouts.com',
+          phone: '+44 161 882 3901',
+          address: 'Trafford Park Way, Manchester',
+          postcode: 'M1 1AE',
+          distanceMiles: 38.2,
+          weightKg: 38.0,
+          courier: 'Parcelforce',
+          courierService: 'Express 24 Large',
+          trackingNumber: 'PFW 9821 7740 GB',
+          deliveryStatus: 'Label Created',
+          shippingCost: 24.50,
+          trackingHistory: [
+            { step: 'Label Created', time: '10 Dec 2026 · 17:15', detail: 'Parcelforce consignment held pending board revision' }
+          ],
+          notificationsLog: [],
+          primaryBoard: 'Egger U999 PM PerfectSense Matt Black 18mm',
+          boardColor: '#1E2022',
+          isWood: false,
+          sheetsRequired: 4,
+          yieldPct: 84.5,
+          edgeMeters: 19.20,
+          paymentStatus: 'Refunded',
+          workshopStage: 'On Hold',
+          costBoards: 780.00,
+          costCutting: 190.00,
+          costEdging: 155.00,
+          totalAmount: 1379.40,
+          statusNote: 'Full refund (£1,379.40) issued via Stripe: client revised architect specification to Walnut.',
+          parts: [
+            { code: 'R-301', name: 'Acoustic Slat Backing Panel', note: 'Matt Black', board: 'Egger U999 PM Matt Black 18mm', length: 2400, width: 600, qty: 4, grainLock: false, edges: { T: true, B: true, L: true, R: true }, tape: '1.0mm Matt Black ABS', mode: 'Finished' },
+            { code: 'R-302', name: 'Reception Counter Apron', note: 'Mitre prep', board: 'Egger U999 PM Matt Black 18mm', length: 2200, width: 1050, qty: 2, grainLock: false, edges: { T: true, B: false, L: true, R: true }, tape: '2.0mm Matt Black ABS', mode: 'Finished' }
+          ]
+        },
+        {
+          id: 'ORD-2045',
+          date: '10 Dec 2026 · 13:15',
+          jobName: 'Media Wall & Floating Alcove Units',
+          customer: 'M. Henderson Bespoke',
+          email: 'mark@hendersonbespoke.co.uk',
+          phone: '+44 7700 900 412',
+          address: '42 Trentham Road, Stoke-on-Trent',
+          postcode: 'ST3 4DL',
+          distanceMiles: 4.3,
+          weightKg: 14.0,
+          courier: 'Evri',
+          courierService: 'Evri Next Day Courier',
+          trackingNumber: 'EVR H0094A008124',
+          deliveryStatus: 'Label Created',
+          shippingCost: 6.95,
+          trackingHistory: [
+            { step: 'Label Created', time: '10 Dec 2026 · 14:00', detail: 'Evri label prepared — awaiting payment retry clearance' }
+          ],
+          notificationsLog: [],
+          primaryBoard: 'Egger H1180 ST37 Natural Halifax Oak 18mm',
+          boardColor: '#B48858',
+          isWood: true,
+          sheetsRequired: 3,
+          yieldPct: 89.4,
+          edgeMeters: 16.50,
+          paymentStatus: 'Failed',
+          workshopStage: 'Queued',
+          costBoards: 510.00,
+          costCutting: 145.00,
+          costEdging: 115.00,
+          totalAmount: 932.34,
+          statusNote: 'Card authorization declined (Insufficient funds / 3DS timeout). Awaiting retry link.',
+          parts: [
+            { code: 'M-401', name: 'Floating Console Top', note: 'Grain matched', board: 'Egger H1180 ST37 Natural Halifax Oak 18mm', length: 2100, width: 420, qty: 2, grainLock: true, edges: { T: true, B: true, L: true, R: true }, tape: '2.0mm Halifax Oak ABS', mode: 'Finished' },
+            { code: 'M-402', name: 'Alcove Vertical Divider', note: 'Concealed fixings', board: 'Egger H1180 ST37 Natural Halifax Oak 18mm', length: 1850, width: 320, qty: 4, grainLock: true, edges: { T: false, B: false, L: true, R: false }, tape: '0.8mm Halifax Oak ABS', mode: 'Cut Size' }
+          ]
+        },
+        {
+          id: 'ORD-2044',
+          date: '09 Dec 2026 · 17:30',
+          jobName: 'Island Waterfall & Pantry Carcasses',
+          customer: 'Cheshire Kitchen Studio',
+          email: 'studio@cheshirekitchens.co.uk',
+          phone: '+44 1270 619 800',
+          address: 'Nantwich Road, Crewe',
+          postcode: 'CW2 6AD',
+          distanceMiles: 14.9,
+          weightKg: 18.2,
+          courier: 'Royal Mail',
+          courierService: 'Tracked 24® Signature',
+          trackingNumber: 'RM 4829 1044 2GB',
+          deliveryStatus: 'Out for Delivery',
+          shippingCost: 9.85,
+          trackingHistory: [
+            { step: 'Label Created', time: '10 Dec 2026 · 08:15', detail: 'Royal Mail Tracked 24 label RM 4829 1044 2GB created' },
+            { step: 'Collected', time: '10 Dec 2026 · 15:30', detail: 'Accepted at Royal Mail Stoke Mail Centre' },
+            { step: 'Regional Hub', time: '10 Dec 2026 · 22:10', detail: 'Processed at North West Super Hub' },
+            { step: 'Local Depot', time: '11 Dec 2026 · 05:18', detail: 'Arrived at Crewe Delivery Office' },
+            { step: 'Out for Delivery', time: '11 Dec 2026 · 08:45', detail: 'Out for delivery today (ETA 11:30–14:30)' }
+          ],
+          notificationsLog: [
+            { time: '11 Dec 2026 · 08:50', channels: 'Email + SMS', milestone: 'Out for Delivery', summary: 'Notified studio@cheshirekitchens.co.uk of Royal Mail delivery slot' }
+          ],
+          primaryBoard: 'Egger F204 ST75 White Carrara Marble 18mm',
+          boardColor: '#ECECEB',
+          isWood: false,
+          sheetsRequired: 4,
+          yieldPct: 86.1,
+          edgeMeters: 18.80,
+          paymentStatus: 'Pending',
+          workshopStage: 'Queued',
+          costBoards: 690.00,
+          costCutting: 185.00,
+          costEdging: 140.00,
+          totalAmount: 1229.82,
+          statusNote: 'Pro-forma BACS invoice sent; sample waterfall doors dispatched ahead of main run.',
+          parts: [
+            { code: 'C-501', name: 'Island End Panel', note: 'Carrara vein vertical', board: 'Egger F204 ST75 White Carrara Marble 18mm', length: 900, width: 980, qty: 2, grainLock: true, edges: { T: true, B: true, L: true, R: true }, tape: '2.0mm Carrara ABS', mode: 'Finished' },
+            { code: 'C-502', name: 'Pantry Larder Shelf', note: 'Bullnose front', board: 'Egger W1000 ST9 Premium White 18mm', length: 864, width: 540, qty: 8, grainLock: false, edges: { T: false, B: false, L: true, R: false }, tape: '1.0mm White ABS', mode: 'Cut Size' }
+          ]
+        },
+        {
+          id: 'ORD-2043',
+          date: '08 Dec 2026 · 09:40',
+          jobName: 'Home Office Built-In Bookcase',
+          customer: 'D. Whitaker Carpentry',
+          email: 'dan@whitakercarpentry.co.uk',
+          phone: '+44 121 496 0821',
+          address: 'Colmore Row, Birmingham',
+          postcode: 'B1 1BB',
+          distanceMiles: 44.6,
+          weightKg: 11.4,
+          courier: 'Royal Mail',
+          courierService: 'Tracked 24® Signature',
+          trackingNumber: 'RM 7710 3391 8GB',
+          deliveryStatus: 'Delivered',
+          shippingCost: 8.95,
+          trackingHistory: [
+            { step: 'Label Created', time: '08 Dec 2026 · 13:40', detail: 'Royal Mail label RM 7710 3391 8GB generated' },
+            { step: 'Collected', time: '08 Dec 2026 · 16:50', detail: 'Collected from ST1 5NS workshop' },
+            { step: 'Regional Hub', time: '08 Dec 2026 · 23:15', detail: 'Processed at Birmingham Mail Centre' },
+            { step: 'Local Depot', time: '09 Dec 2026 · 05:10', detail: 'Sorted at Birmingham Central DO' },
+            { step: 'Out for Delivery', time: '09 Dec 2026 · 08:20', detail: 'Out for delivery' },
+            { step: 'Delivered', time: '09 Dec 2026 · 10:42', detail: 'Delivered & signed by D. WHITAKER' }
+          ],
+          notificationsLog: [
+            { time: '09 Dec 2026 · 10:45', channels: 'Email + SMS', milestone: 'Delivered', summary: 'Delivered confirmation sent to dan@whitakercarpentry.co.uk' }
+          ],
+          primaryBoard: 'Egger U599 ST9 Indigo Blue 18mm',
+          boardColor: '#24364C',
+          isWood: false,
+          sheetsRequired: 6,
+          yieldPct: 90.5,
+          edgeMeters: 21.80,
+          paymentStatus: 'Paid',
+          workshopStage: 'Dispatched',
+          costBoards: 720.00,
+          costCutting: 260.00,
+          costEdging: 210.00,
+          totalAmount: 1438.74,
+          statusNote: '',
+          parts: [
+            { code: 'B-601', name: 'Bookcase Side Upright', note: 'Indigo Blue', board: 'Egger U599 ST9 Indigo Blue 18mm', length: 2150, width: 350, qty: 6, grainLock: false, edges: { T: true, B: false, L: true, R: false }, tape: '1.0mm Indigo Blue ABS', mode: 'Finished' },
+            { code: 'B-602', name: 'Lower Cupboard Door', note: 'Soft-close hinge bore', board: 'Egger U599 ST9 Indigo Blue 18mm', length: 740, width: 446, qty: 4, grainLock: false, edges: { T: true, B: true, L: true, R: true }, tape: '2.0mm Indigo Blue ABS', mode: 'Finished' }
+          ]
+        }
+      ];
+
+      var state = {
+        orders: JSON.parse(JSON.stringify(INITIAL_ORDERS)),
+        activeSidebarKey: 'ALL',
+        sidebarFilterText: '',
+        searchQuery: '',
+        paymentFilter: 'ALL',
+        stageFilter: 'ALL',
+        selectedOrderIds: new Set(),
+        activeDetailOrderId: null,
+        activeDetailTab: 'cutlist',
+        hubSelectedOrderId: 'ORD-2048',
+        undoStack: [],
+        redoStack: [],
+        mobileFiltersOpen: false
+      };
+
+      var toastTimer = null;
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatGBP(num) {
+        return '£' + Number(num || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      // =====================================================================
+      // UNDO / REDO & TOAST NOTIFICATIONS
+      // =====================================================================
+      function pushUndoSnapshot() {
+        state.undoStack.push(JSON.parse(JSON.stringify(state.orders)));
+        if (state.undoStack.length > 30) {
+          state.undoStack.shift();
+        }
+        state.redoStack = [];
+        updateUndoRedoUI();
+      }
+
+      function updateUndoRedoUI() {
+        var hasUndo = state.undoStack.length > 0;
+        var hasRedo = state.redoStack.length > 0;
+
+        ['undoBtn', 'undoBtnMobile'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.disabled = !hasUndo;
+        });
+        ['redoBtn', 'redoBtnMobile'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.disabled = !hasRedo;
+        });
+
+        var uEl = document.getElementById('undoCount');
+        if (uEl) uEl.textContent = String(state.undoStack.length);
+        var rEl = document.getElementById('redoCount');
+        if (rEl) rEl.textContent = String(state.redoStack.length);
+
+        var modalUndo = document.getElementById('modalUndoOrderBtn');
+        if (modalUndo) {
+          if (hasUndo) {
+            modalUndo.classList.remove('hidden');
+            modalUndo.classList.add('inline-flex');
+          } else {
+            modalUndo.classList.add('hidden');
+            modalUndo.classList.remove('inline-flex');
+          }
+        }
+      }
+
+      function undoLastChange() {
+        if (state.undoStack.length === 0) return;
+        state.redoStack.push(JSON.parse(JSON.stringify(state.orders)));
+        state.orders = state.undoStack.pop();
+        updateUndoRedoUI();
+        renderAll();
+        if (state.activeDetailOrderId) {
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (ord) renderOrderDetailModal(ord);
+          else closeOrderDetailModal();
+        }
+        showToast('Reverted last change', false);
+      }
+
+      function redoLastChange() {
+        if (state.redoStack.length === 0) return;
+        state.undoStack.push(JSON.parse(JSON.stringify(state.orders)));
+        state.orders = state.redoStack.pop();
+        updateUndoRedoUI();
+        renderAll();
+        if (state.activeDetailOrderId) {
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (ord) renderOrderDetailModal(ord);
+        }
+        showToast('Restored undone change', true);
+      }
+
+      function showToast(msg, allowUndo) {
+        var banner = document.getElementById('toastBanner');
+        var msgEl = document.getElementById('toastMessage');
+        var btn = document.getElementById('toastUndoBtn');
+        if (!banner || !msgEl || !btn) return;
+        msgEl.textContent = msg;
+        if (allowUndo && state.undoStack.length > 0) btn.classList.remove('hidden');
+        else btn.classList.add('hidden');
+
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          banner.classList.add('hidden');
+          banner.classList.remove('flex');
+        }, 4000);
+      }
+
+      // =====================================================================
+      // UK DISTANCE & COURIER RATE CALCULATOR ENGINE
+      // =====================================================================
+      function extractPostcodeArea(pc) {
+        var clean = String(pc || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        var match = clean.match(/^([A-Z]{1,2})/);
+        return match ? match[1] : 'ST';
+      }
+
+      function computeWorkshopDistance(originPc, destPc) {
+        var origArea = extractPostcodeArea(originPc || 'ST1 5NS');
+        var destArea = extractPostcodeArea(destPc || 'ST1 5NS');
+        var origCoord = UK_POSTCODE_DB[origArea] || UK_POSTCODE_DB.ST;
+        var destCoord = UK_POSTCODE_DB[destArea] || { lat: 52.85, lng: -1.65, region: 'UK (' + destArea + ' Area)' };
+
+        var cleanOrig = String(originPc || '').trim().toUpperCase().replace(/\s+/g, '');
+        var cleanDest = String(destPc || '').trim().toUpperCase().replace(/\s+/g, '');
+
+        if (cleanOrig === cleanDest) {
+          return { miles: 1.4, km: 2.3, driveMins: 6, region: destCoord.region };
+        }
+        if (origArea === destArea) {
+          var hash = 0;
+          for (var i = 0; i < cleanDest.length; i++) {
+            hash += cleanDest.charCodeAt(i);
+          }
+          var localMiles = Math.round((2.6 + (hash % 15) * 0.85) * 10) / 10;
+          return {
+            miles: localMiles,
+            km: Math.round(localMiles * 1.60934 * 10) / 10,
+            driveMins: Math.max(9, Math.round(localMiles * 2.1)),
+            region: destCoord.region
+          };
+        }
+
+        var R = 3958.8;
+        var dLat = ((destCoord.lat - origCoord.lat) * Math.PI) / 180;
+        var dLon = ((destCoord.lng - origCoord.lng) * Math.PI) / 180;
+        var a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos((origCoord.lat * Math.PI) / 180) *
+            Math.cos((destCoord.lat * Math.PI) / 180) *
+            Math.sin(dLon / 2) *
+            Math.sin(dLon / 2);
+        var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        var roadMiles = Math.max(2.5, Math.round(R * c * 1.24 * 10) / 10);
+        var km = Math.round(roadMiles * 1.60934 * 10) / 10;
+        var driveMins = Math.max(14, Math.round((roadMiles / 46) * 60));
+        return { miles: roadMiles, km: km, driveMins: driveMins, region: destCoord.region };
+      }
+
+      function getCourierQuotes(miles, weightKg, dimCategory) {
+        var w = Math.max(0.5, Number(weightKg) || 12);
+        var distZone = miles > 180 ? 6.5 : miles > 90 ? 3.25 : 0;
+
+        var carriers = [
+          {
+            courier: 'Royal Mail',
+            service: 'Tracked 24® Signature',
+            eta: 'Next Working Day (1–2pm)',
+            maxKg: 20,
+            badgeCls: 'bg-red-600 text-white',
+            note: w > 20 ? 'Exceeds 20kg Royal Mail weight limit' : 'Best for hardware packs & sample boards',
+            priceExVat: Math.round((5.85 + Math.max(0, w - 2) * 0.35 + distZone * 0.4) * 100) / 100
+          },
+          {
+            courier: 'DPD',
+            service: 'DPD Next Day By 12:00',
+            eta: 'Tomorrow before 12:00 (1-hr SMS slot)',
+            maxKg: 30,
+            badgeCls: 'bg-rose-700 text-white',
+            note: w > 30 ? 'Exceeds 30kg DPD single parcel limit' : '1-hour Predict delivery slot for cut cabinets',
+            priceExVat: Math.round((10.95 + Math.max(0, w - 5) * 0.42 + distZone * 0.6) * 100) / 100
+          },
+          {
+            courier: 'Evri',
+            service: 'Evri Next Day Courier',
+            eta: 'Next Working Day / ParcelShop',
+            maxKg: 15,
+            badgeCls: 'bg-sky-600 text-white',
+            note: w > 15 ? 'Exceeds 15kg Evri parcel cap' : 'Economical tracked parcel delivery',
+            priceExVat: Math.round((4.95 + Math.max(0, w - 1) * 0.32 + distZone * 0.35) * 100) / 100
+          },
+          {
+            courier: 'Parcelforce',
+            service: 'Express 24 Large',
+            eta: 'Next Working Day',
+            maxKg: 50,
+            badgeCls: 'bg-amber-600 text-white',
+            note: w > 50 ? 'Use Palletways for >50kg loads' : 'Handles tall wardrobe doors up to 2.4m',
+            priceExVat: Math.round((16.50 + Math.max(0, w - 10) * 0.45 + distZone * 0.8) * 100) / 100
+          },
+          {
+            courier: 'Palletways',
+            service: 'UK Full-Sheet Pallet',
+            eta: 'Next Day Tail-Lift Kerbside',
+            maxKg: 1200,
+            badgeCls: 'bg-[#0F172A] text-white',
+            note: dimCategory === 'pallet' ? 'Recommended for 2800×2070mm sheets' : 'Full-size palletised board delivery',
+            priceExVat: Math.round((42.00 + miles * 0.48 + Math.max(0, w - 100) * 0.06) * 100) / 100
+          },
+          {
+            courier: 'Workshop Luton Van',
+            service: 'Direct Dedicated Run',
+            eta: miles <= 45 ? 'Same / Next Day Direct' : 'Scheduled Trunk Run',
+            maxKg: 1400,
+            badgeCls: 'bg-[#1D4ED8] text-white',
+            note: 'Direct from ST1 5NS (' + miles.toFixed(1) + ' mi @ £1.15/mi + £18 base)',
+            priceExVat: Math.round((18.00 + miles * 1.15) * 100) / 100
+          }
+        ];
+
+        return carriers.map(function (c) {
+          c.priceIncVat = Math.round(c.priceExVat * 1.2 * 100) / 100;
+          return c;
+        });
+      }
+
+      function generateTrackingNumber(courier, orderId) {
+        var digits = String(orderId || '2048').replace(/\D/g, '') || '2048';
+        var rand = Math.floor(1000 + Math.random() * 9000);
+        var c = String(courier || '').toLowerCase();
+        if (c.indexOf('royal') !== -1) return 'RM ' + rand + ' ' + digits + ' 2GB';
+        if (c.indexOf('dpd') !== -1) return 'DPD 1550 ' + rand + ' ' + digits;
+        if (c.indexOf('evri') !== -1) return 'EVR H0094A' + rand + digits.slice(-2);
+        if (c.indexOf('parcel') !== -1) return 'PFW ' + rand + ' ' + digits + ' GB';
+        if (c.indexOf('van') !== -1) return 'PC-VAN-' + digits + '-' + String(rand).slice(0, 2);
+        return 'PLT-ST1-' + digits + String(rand).slice(0, 2);
+      }
+
+      function buildThermalLabelHtml(ord) {
+        var totalQty = ord.parts.reduce(function (s, p) { return s + Number(p.qty || 0); }, 0);
+        var pc = ord.postcode || 'ST1 5NS';
+        var area = extractPostcodeArea(pc);
+        return (
+          '<div class="flex items-center justify-between border-b-2 border-[#0F172A] pb-2">' +
+            '<div>' +
+              '<div class="text-[18px] font-black tracking-tight uppercase">' + escapeHtml(ord.courier || 'ROYAL MAIL') + '</div>' +
+              '<div class="text-[11px] font-bold uppercase tracking-wider text-[#334155]">' + escapeHtml(ord.courierService || 'Tracked 24® Signature') + '</div>' +
+            '</div>' +
+            '<div class="text-right">' +
+              '<span class="inline-block px-2.5 py-1 bg-[#0F172A] text-white font-mono text-[14px] font-bold">ST1 → ' + escapeHtml(area) + '</span>' +
+              '<div class="font-mono text-[10px] mt-0.5">WT: <strong>' + Number(ord.weightKg || 18).toFixed(1) + ' kg</strong> · PCS: <strong>' + totalQty + '</strong></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="grid grid-cols-3 gap-2 border-b border-[#0F172A] pb-2.5">' +
+            '<div class="col-span-2">' +
+              '<div class="text-[9.5px] font-bold uppercase text-[#475569]">DELIVER TO:</div>' +
+              '<div class="text-[13.5px] font-bold leading-tight mt-0.5">' + escapeHtml(ord.customer) + '</div>' +
+              '<div class="text-[11.5px] leading-snug mt-0.5">' + escapeHtml(ord.address) + '</div>' +
+              '<div class="font-mono text-[17px] font-black tracking-wider mt-1">' + escapeHtml(pc) + '</div>' +
+            '</div>' +
+            '<div class="flex flex-col items-end justify-between">' +
+              '<svg class="w-16 h-16 border border-[#0F172A] p-1" viewBox="0 0 36 36" fill="#0F172A">' +
+                '<rect x="2" y="2" width="10" height="10" />' +
+                '<rect x="4" y="4" width="6" height="6" fill="#fff" />' +
+                '<rect x="5" y="5" width="4" height="4" />' +
+                '<rect x="24" y="2" width="10" height="10" />' +
+                '<rect x="26" y="4" width="6" height="6" fill="#fff" />' +
+                '<rect x="27" y="5" width="4" height="4" />' +
+                '<rect x="2" y="24" width="10" height="10" />' +
+                '<rect x="4" y="26" width="6" height="6" fill="#fff" />' +
+                '<rect x="5" y="27" width="4" height="4" />' +
+                '<rect x="15" y="4" width="4" height="4" />' +
+                '<rect x="15" y="12" width="6" height="6" />' +
+                '<rect x="24" y="15" width="4" height="8" />' +
+                '<rect x="14" y="24" width="8" height="4" />' +
+                '<rect x="26" y="26" width="6" height="6" />' +
+              '</svg>' +
+              '<span class="font-mono text-[9.5px] font-bold">ORD: ' + escapeHtml(ord.id) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="text-center pt-0.5">' +
+            '<svg class="w-full h-11" viewBox="0 0 260 42" preserveAspectRatio="none">' +
+              '<g fill="#0F172A">' +
+                '<rect x="4" y="0" width="3" height="42" /><rect x="9" y="0" width="1" height="42" /><rect x="13" y="0" width="4" height="42" />' +
+                '<rect x="20" y="0" width="2" height="42" /><rect x="25" y="0" width="1" height="42" /><rect x="29" y="0" width="3" height="42" />' +
+                '<rect x="35" y="0" width="2" height="42" /><rect x="40" y="0" width="4" height="42" /><rect x="47" y="0" width="1" height="42" />' +
+                '<rect x="51" y="0" width="3" height="42" /><rect x="57" y="0" width="2" height="42" /><rect x="62" y="0" width="1" height="42" />' +
+                '<rect x="66" y="0" width="4" height="42" /><rect x="73" y="0" width="2" height="42" /><rect x="78" y="0" width="3" height="42" />' +
+                '<rect x="84" y="0" width="1" height="42" /><rect x="88" y="0" width="3" height="42" /><rect x="94" y="0" width="2" height="42" />' +
+                '<rect x="99" y="0" width="4" height="42" /><rect x="106" y="0" width="1" height="42" /><rect x="110" y="0" width="2" height="42" />' +
+                '<rect x="115" y="0" width="3" height="42" /><rect x="121" y="0" width="2" height="42" /><rect x="126" y="0" width="4" height="42" />' +
+                '<rect x="133" y="0" width="1" height="42" /><rect x="137" y="0" width="3" height="42" /><rect x="143" y="0" width="2" height="42" />' +
+                '<rect x="148" y="0" width="1" height="42" /><rect x="152" y="0" width="4" height="42" /><rect x="159" y="0" width="2" height="42" />' +
+                '<rect x="164" y="0" width="3" height="42" /><rect x="170" y="0" width="1" height="42" /><rect x="174" y="0" width="4" height="42" />' +
+                '<rect x="181" y="0" width="2" height="42" /><rect x="186" y="0" width="3" height="42" /><rect x="192" y="0" width="1" height="42" />' +
+                '<rect x="196" y="0" width="2" height="42" /><rect x="201" y="0" width="4" height="42" /><rect x="208" y="0" width="1" height="42" />' +
+                '<rect x="212" y="0" width="3" height="42" /><rect x="218" y="0" width="2" height="42" /><rect x="223" y="0" width="1" height="42" />' +
+                '<rect x="227" y="0" width="4" height="42" /><rect x="234" y="0" width="2" height="42" /><rect x="239" y="0" width="3" height="42" />' +
+                '<rect x="245" y="0" width="1" height="42" /><rect x="249" y="0" width="4" height="42" /><rect x="255" y="0" width="2" height="42" />' +
+              '</g>' +
+            '</svg>' +
+            '<div class="font-mono text-[13px] font-bold tracking-[0.14em] mt-1">' + escapeHtml(ord.trackingNumber || 'RM 4829 1044 2GB') + '</div>' +
+          '</div>' +
+          '<div class="flex items-center justify-between border-t border-[#CBD5E1] pt-1.5 text-[9.5px] text-[#475569]">' +
+            '<span>FROM: PanelCut Pro Workshop, Unit 4 Etruria, ST1 5NS</span>' +
+            '<span class="font-semibold truncate max-w-[170px]">' + escapeHtml(ord.jobName) + '</span>' +
+          '</div>'
+        );
+      }
+
+      function buildCustomerMessageDraft(ord, milestone) {
+        var m = milestone || ord.deliveryStatus || 'Label Created';
+        var trk = ord.trackingNumber || 'PENDING';
+        var courier = ord.courier || 'Royal Mail';
+        if (m === 'Label Created') {
+          return 'Hi ' + ord.customer + ', your PanelCut Pro order ' + ord.id + ' (' + ord.jobName + ') has been cut, edged, and packed at our Stoke-on-Trent workshop (ST1 5NS). Your ' + courier + ' tracking number is ' + trk + '.';
+        }
+        if (m === 'Collected') {
+          return 'Hi ' + ord.customer + ', your PanelCut Pro consignment ' + ord.id + ' has been collected by ' + courier + ' (' + trk + ') and is heading into the UK courier network.';
+        }
+        if (m === 'Regional Hub' || m === 'Local Depot') {
+          return 'Hi ' + ord.customer + ', update on order ' + ord.id + ': your ' + courier + ' parcel (' + trk + ') has been scanned at ' + m + ' en route to ' + ord.postcode + '.';
+        }
+        if (m === 'Out for Delivery') {
+          return 'Hi ' + ord.customer + ', your PanelCut Pro order ' + ord.id + ' is OUT FOR DELIVERY today via ' + courier + ' (' + trk + ') to ' + ord.postcode + '. Please ensure someone is available to sign.';
+        }
+        return 'Hi ' + ord.customer + ', your PanelCut Pro order ' + ord.id + ' (' + ord.jobName + ') has been DELIVERED by ' + courier + ' (' + trk + '). Thank you for choosing PanelCut Pro!';
+      }
+
+      // =====================================================================
+      // FILTERING & BADGE HELPERS
+      // =====================================================================
+      function getFilteredOrders() {
+        var q = String(state.searchQuery || '').trim().toLowerCase();
+        return state.orders.filter(function (ord) {
+          var key = String(state.activeSidebarKey || 'ALL');
+          if (key.indexOf('STAGE_') === 0) {
+            if (ord.workshopStage !== key.replace('STAGE_', '')) return false;
+          } else if (key === 'DELIV_TRANSIT') {
+            var inTransit = ['Collected', 'Regional Hub', 'Local Depot', 'Out for Delivery'].indexOf(ord.deliveryStatus) !== -1;
+            if (!inTransit) return false;
+          } else if (key === 'DELIV_DELIVERED') {
+            if (ord.deliveryStatus !== 'Delivered') return false;
+          } else if (key === 'DELIV_BOARD' || key === 'DELIV_HUB' || key === 'DELIV_CALC') {
+            // Show all
+          } else if (key !== 'ALL') {
+            if (ord.paymentStatus !== key) return false;
+          }
+
+          if (state.paymentFilter !== 'ALL' && ord.paymentStatus !== state.paymentFilter) return false;
+          if (state.stageFilter !== 'ALL' && ord.workshopStage !== state.stageFilter) return false;
+
+          if (q) {
+            var partsHay = (ord.parts || []).map(function (p) { return p.code + ' ' + p.name + ' ' + p.board; }).join(' ');
+            var hay = (ord.id + ' ' + ord.jobName + ' ' + ord.customer + ' ' + ord.postcode + ' ' + ord.courier + ' ' + ord.trackingNumber + ' ' + ord.primaryBoard + ' ' + partsHay).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function countForSidebarKey(key) {
+        if (key === 'ALL' || key === 'DELIV_BOARD' || key === 'DELIV_HUB') return state.orders.length;
+        if (key === 'DELIV_CALC') return 6;
+        if (key === 'DELIV_TRANSIT') {
+          return state.orders.filter(function (o) {
+            return ['Collected', 'Regional Hub', 'Local Depot', 'Out for Delivery'].indexOf(o.deliveryStatus) !== -1;
+          }).length;
+        }
+        if (key === 'DELIV_DELIVERED') {
+          return state.orders.filter(function (o) { return o.deliveryStatus === 'Delivered'; }).length;
+        }
+        if (key.indexOf('STAGE_') === 0) {
+          var st = key.replace('STAGE_', '');
+          return state.orders.filter(function (o) { return o.workshopStage === st; }).length;
+        }
+        return state.orders.filter(function (o) { return o.paymentStatus === key; }).length;
+      }
+
+      function getPaymentBadgeHtml(status) {
+        if (status === 'Paid') {
+          return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Paid</span>';
+        }
+        if (status === 'Pending') {
+          return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>Pending</span>';
+        }
+        if (status === 'Refunded') {
+          return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Refunded</span>';
+        }
+        return '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Failed</span>';
+      }
+
+      function getStageBadgeHtml(stage) {
+        var styles = {
+          Cutting: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#DBEAFE]',
+          'Edge Banding': 'bg-purple-50 text-purple-700 border-purple-200',
+          'CNC Drilling': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+          Dispatched: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+          'On Hold': 'bg-amber-50 text-amber-800 border-amber-200',
+          Queued: 'bg-[#F1F5F9] text-[#475569] border-[#E2E8F0]'
+        };
+        var cls = styles[stage] || styles.Queued;
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded-[6px] text-[10.5px] font-semibold border ' + cls + '">' + escapeHtml(stage) + '</span>';
+      }
+
+      function getDeliveryBadgeHtml(status) {
+        var styles = {
+          'Label Created': 'bg-blue-50 text-blue-700 border-blue-200',
+          Collected: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+          'Regional Hub': 'bg-sky-50 text-sky-700 border-sky-200',
+          'Local Depot': 'bg-cyan-50 text-cyan-700 border-cyan-200',
+          'Out for Delivery': 'bg-amber-50 text-amber-800 border-amber-200',
+          Delivered: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        };
+        var cls = styles[status] || styles['Label Created'];
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded-[6px] text-[10.5px] font-semibold border ' + cls + '">' + escapeHtml(status || 'Label Created') + '</span>';
+      }
+
+      // =====================================================================
+      // RENDER SIDEBAR & MAIN VIEWS
+      // =====================================================================
+      function renderSidebar() {
+        var nav = document.getElementById('salesSidebarNav');
+        if (!nav) return;
+        var q = String(state.sidebarFilterText || '').trim().toLowerCase();
+
+        var html = SIDEBAR_SECTIONS.map(function (sec) {
+          var filteredItems = sec.items.filter(function (it) {
+            return String(it.label || '').toLowerCase().indexOf(q) !== -1;
+          });
+          if (filteredItems.length === 0) return '';
+
+          var groupHeader = '<div class="hidden lg:block px-3 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.07em] text-[#94A3B8]">' + escapeHtml(sec.group) + '</div>';
+          var buttons = filteredItems.map(function (item) {
+            var active = state.activeSidebarKey === item.key;
+            var cnt = countForSidebarKey(item.key);
+            var badgeColor =
+              item.key === 'Refunded'
+                ? 'bg-amber-100 text-amber-800'
+                : item.key === 'Failed'
+                ? 'bg-rose-100 text-rose-700'
+                : active
+                ? 'bg-white/15 text-white'
+                : 'bg-[#F1F5F9] text-[#475569]';
+
+            var btnClass = active
+              ? 'bg-[#0B1120] text-white font-semibold shadow-2xs'
+              : 'text-[#334155] bg-[#F8FAFC] lg:bg-transparent hover:bg-[#F1F5F9] hover:text-[#0F172A] font-medium';
+
+            return (
+              '<button type="button" data-sidebar-key="' + escapeHtml(item.key) + '" class="sidebar-nav-btn shrink-0 lg:w-full text-left px-3.5 py-2 lg:py-2.5 rounded-full lg:rounded-[11px] text-[12.5px] lg:text-[13px] transition flex items-center justify-between gap-2 cursor-pointer ' + btnClass + '">' +
+                '<span class="truncate">' + escapeHtml(item.label) + '</span>' +
+                '<span class="px-2 py-0.5 rounded-full font-mono text-[10.5px] font-bold ' + badgeColor + '">' + cnt + '</span>' +
+              '</button>'
+            );
+          }).join('');
+
+          return groupHeader + buttons;
+        }).join('');
+
+        nav.innerHTML = html || '<div class="px-3 py-4 text-[12px] text-[#94A3B8] text-center">No matching section</div>';
+      }
+
+      function renderMainWorkspace() {
+        var filtered = getFilteredOrders();
+
+        // Update Header Totals
+        var allParts = state.orders.reduce(function (acc, o) {
+          return acc + o.parts.reduce(function (s, p) { return s + Number(p.qty || 0); }, 0);
+        }, 0);
+        var allRevenue = state.orders
+          .filter(function (o) { return o.paymentStatus !== 'Refunded' && o.paymentStatus !== 'Failed'; })
+          .reduce(function (acc, o) { return acc + o.totalAmount; }, 0);
+        var allEdge = state.orders.reduce(function (acc, o) { return acc + Number(o.edgeMeters || 0); }, 0);
+        var activeShipments = state.orders.filter(function (o) { return o.deliveryStatus !== 'Delivered'; }).length;
+
+        document.getElementById('headerOrderCount').textContent = String(state.orders.length);
+        document.getElementById('headerGrossRevenue').textContent = formatGBP(allRevenue);
+        document.getElementById('headerTotalParts').textContent = String(allParts);
+        document.getElementById('headerTotalEdgeMeters').textContent = allEdge.toFixed(1) + ' m';
+        document.getElementById('headerActiveShipments').textContent = String(activeShipments);
+        document.getElementById('exportOrderCountBadge').textContent = String(filtered.length);
+
+        // Update KPI Cards
+        var fSheets = filtered.reduce(function (acc, o) { return acc + Number(o.sheetsRequired || 0); }, 0);
+        var fParts = filtered.reduce(function (acc, o) {
+          return acc + o.parts.reduce(function (s, p) { return s + Number(p.qty || 0); }, 0);
+        }, 0);
+        var fEdge = filtered.reduce(function (acc, o) { return acc + Number(o.edgeMeters || 0); }, 0);
+        var fValue = filtered.reduce(function (acc, o) { return acc + Number(o.totalAmount || 0); }, 0);
+
+        document.getElementById('kpiOrdersCount').textContent = String(filtered.length);
+        document.getElementById('kpiSheetsCount').textContent = String(fSheets);
+        document.getElementById('kpiPartsCount').textContent = String(fParts);
+        document.getElementById('kpiEdgeMeters').textContent = fEdge.toFixed(1) + ' m';
+        document.getElementById('kpiRevenueValue').textContent = formatGBP(fValue);
+
+        // Bulk Selection Bar
+        var bulkBar = document.getElementById('bulkOrdersBar');
+        if (state.selectedOrderIds.size > 0) {
+          bulkBar.classList.remove('hidden');
+          bulkBar.classList.add('flex');
+          document.getElementById('selectedOrdersCountText').textContent = state.selectedOrderIds.size + ' order(s) selected';
+        } else {
+          bulkBar.classList.add('hidden');
+          bulkBar.classList.remove('flex');
+        }
+
+        // View Containers
+        var tableCard = document.getElementById('ordersTableCard');
+        var boardSec = document.getElementById('deliveryBoardSection');
+        var hubSec = document.getElementById('labelTrackingHubSection');
+        var calcSec = document.getElementById('shippingCalculatorSection');
+        var emptyCard = document.getElementById('emptyOrdersCard');
+
+        tableCard.classList.add('hidden');
+        boardSec.classList.add('hidden');
+        hubSec.classList.add('hidden');
+        calcSec.classList.add('hidden');
+        emptyCard.classList.add('hidden');
+
+        if (state.activeSidebarKey === 'DELIV_BOARD') {
+          boardSec.classList.remove('hidden');
+          renderDeliveryBoard(filtered);
+          return;
+        }
+        if (state.activeSidebarKey === 'DELIV_HUB') {
+          hubSec.classList.remove('hidden');
+          renderLabelTrackingHub();
+          return;
+        }
+        if (state.activeSidebarKey === 'DELIV_CALC') {
+          calcSec.classList.remove('hidden');
+          renderShippingCalculator();
+          return;
+        }
+
+        // Default Orders Table View
+        var activeNavLabel = 'All Orders';
+        SIDEBAR_SECTIONS.forEach(function (sec) {
+          sec.items.forEach(function (it) {
+            if (it.key === state.activeSidebarKey) activeNavLabel = it.label;
+          });
+        });
+        document.getElementById('tableSectionTitle').textContent = activeNavLabel;
+        document.getElementById('tableSectionBadge').textContent = String(filtered.length);
+
+        if (filtered.length === 0) {
+          emptyCard.classList.remove('hidden');
+          return;
+        }
+        tableCard.classList.remove('hidden');
+
+        var selectAllCb = document.getElementById('selectAllOrdersCheckbox');
+        if (selectAllCb) {
+          selectAllCb.checked = filtered.length > 0 && filtered.every(function (o) { return state.selectedOrderIds.has(o.id); });
+        }
+
+        var tbody = document.getElementById('desktopOrdersTbody');
+        tbody.innerHTML = filtered.map(function (ord) {
+          var isSel = state.selectedOrderIds.has(ord.id);
+          var totalQty = ord.parts.reduce(function (s, p) { return s + Number(p.qty || 0); }, 0);
+          var rowBg = isSel ? 'bg-[#EFF6FF]/65' : 'hover:bg-[#F8FAFC]';
+          var woodCls = ord.isWood ? ' swatch-wood' : '';
+
+          return (
+            '<tr class="border-b border-[#F1F5F9] last:border-b-0 transition ' + rowBg + '">' +
+              '<td class="pl-4 pr-2 py-2.5">' +
+                '<input type="checkbox" data-action="select-order" data-id="' + escapeHtml(ord.id) + '" ' + (isSel ? 'checked' : '') + ' class="w-3.5 h-3.5 rounded border-[#CBD5E1] accent-[#2563EB] cursor-pointer" />' +
+              '</td>' +
+              '<td class="px-3 py-2.5">' +
+                '<button type="button" data-action="open-details" data-id="' + escapeHtml(ord.id) + '" class="font-mono text-[12px] font-bold text-[#1D4ED8] hover:underline cursor-pointer">' + escapeHtml(ord.id) + '</button>' +
+                '<div class="text-[12.5px] font-semibold text-[#0F172A]">' + escapeHtml(ord.jobName) + '</div>' +
+                '<div class="text-[10.5px] font-mono text-[#64748B]">' + escapeHtml(ord.date) + '</div>' +
+              '</td>' +
+              '<td class="px-3 py-2.5">' +
+                '<div class="text-[12.5px] font-semibold text-[#1E293B]">' + escapeHtml(ord.customer) + '</div>' +
+                '<div class="text-[11px] font-mono text-[#64748B]">' + escapeHtml(ord.postcode) + ' · <span class="text-[#1D4ED8] font-semibold">' + Number(ord.distanceMiles || 2).toFixed(1) + ' mi</span></div>' +
+              '</td>' +
+              '<td class="px-3 py-2.5">' +
+                '<div class="flex items-center gap-2">' +
+                  '<span style="background-color:' + escapeHtml(ord.boardColor) + ';" class="w-6 h-6 rounded-[6px] border border-black/15 shrink-0' + woodCls + '"></span>' +
+                  '<span class="text-[12px] font-medium text-[#334155] max-w-[180px] truncate" title="' + escapeHtml(ord.primaryBoard) + '">' + escapeHtml(ord.primaryBoard) + '</span>' +
+                '</div>' +
+              '</td>' +
+              '<td class="px-3 py-2.5 font-mono text-[11.5px] text-[#334155] whitespace-nowrap">' +
+                '<div><strong>' + ord.sheetsRequired + '</strong> sheets · <strong>' + totalQty + '</strong> parts</div>' +
+                '<div class="text-[10.5px] text-[#64748B]">' + ord.edgeMeters.toFixed(1) + 'm edge · ' + ord.yieldPct + '% yield</div>' +
+              '</td>' +
+              '<td class="px-3 py-2.5 whitespace-nowrap">' + getPaymentBadgeHtml(ord.paymentStatus) + '</td>' +
+              '<td class="px-3 py-2.5 whitespace-nowrap space-y-1">' +
+                '<div>' + getStageBadgeHtml(ord.workshopStage) + '</div>' +
+                '<div>' + getDeliveryBadgeHtml(ord.deliveryStatus) + '</div>' +
+              '</td>' +
+              '<td class="px-3 py-2.5 whitespace-nowrap">' +
+                '<div class="text-[11.5px] font-bold text-[#0F172A]">' + escapeHtml(ord.courier) + '</div>' +
+                '<button type="button" data-action="open-logistics" data-id="' + escapeHtml(ord.id) + '" class="font-mono text-[10.5px] text-[#1D4ED8] hover:underline cursor-pointer">' + escapeHtml(ord.trackingNumber) + '</button>' +
+              '</td>' +
+              '<td class="px-3 py-2.5 text-right font-mono text-[13px] font-bold text-[#0F172A] whitespace-nowrap">' + formatGBP(ord.totalAmount) + '</td>' +
+              '<td class="pl-3 pr-4 py-2.5 text-right whitespace-nowrap">' +
+                '<div class="inline-flex items-center gap-1">' +
+                  '<button type="button" data-action="open-cutlist" data-id="' + escapeHtml(ord.id) + '" class="px-2 py-1 rounded-[7px] bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#1D4ED8] border border-[#DBEAFE] text-[11px] font-semibold transition cursor-pointer">Cut List</button>' +
+                  '<button type="button" data-action="open-logistics" data-id="' + escapeHtml(ord.id) + '" class="px-2 py-1 rounded-[7px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold transition cursor-pointer">Label &amp; Track</button>' +
+                  '<button type="button" data-action="open-details" data-id="' + escapeHtml(ord.id) + '" class="px-2.5 py-1 rounded-[7px] bg-[#0F172A] hover:bg-[#1E293B] text-white text-[11px] font-semibold shadow-2xs transition cursor-pointer">Details</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        var mobileWrap = document.getElementById('mobileOrdersContainer');
+        mobileWrap.innerHTML = filtered.map(function (ord) {
+          var totalQty = ord.parts.reduce(function (s, p) { return s + Number(p.qty || 0); }, 0);
+          return (
+            '<div class="p-3.5 space-y-2.5">' +
+              '<div class="flex items-start justify-between gap-2">' +
+                '<div>' +
+                  '<div class="flex items-center gap-2">' +
+                    '<span class="font-mono text-[12px] font-bold text-[#1D4ED8]">' + escapeHtml(ord.id) + '</span>' +
+                    getPaymentBadgeHtml(ord.paymentStatus) +
+                  '</div>' +
+                  '<div class="text-[13.5px] font-bold text-[#0F172A] mt-0.5">' + escapeHtml(ord.jobName) + '</div>' +
+                  '<div class="text-[11.5px] text-[#64748B]">' + escapeHtml(ord.customer) + ' · <span class="font-mono">' + escapeHtml(ord.postcode) + '</span></div>' +
+                '</div>' +
+                '<div class="text-right space-y-1">' +
+                  '<div class="font-mono text-[14px] font-bold text-[#0F172A]">' + formatGBP(ord.totalAmount) + '</div>' +
+                  '<div>' + getDeliveryBadgeHtml(ord.deliveryStatus) + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center justify-between text-[11px] font-mono text-[#475569] bg-[#F8FAFC] px-2.5 py-1.5 rounded-[8px]">' +
+                '<span>' + escapeHtml(ord.courier) + ' · ' + escapeHtml(ord.trackingNumber) + '</span>' +
+                '<span>' + totalQty + ' parts · ' + ord.edgeMeters.toFixed(1) + 'm</span>' +
+              '</div>' +
+              '<div class="flex items-center gap-1.5">' +
+                '<button type="button" data-action="open-cutlist" data-id="' + escapeHtml(ord.id) + '" class="flex-1 py-1.5 rounded-[8px] bg-[#EFF6FF] text-[#1D4ED8] border border-[#DBEAFE] text-[11px] font-semibold cursor-pointer">Cut List</button>' +
+                '<button type="button" data-action="open-logistics" data-id="' + escapeHtml(ord.id) + '" class="flex-1 py-1.5 rounded-[8px] bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold cursor-pointer">Label &amp; Track</button>' +
+                '<button type="button" data-action="open-details" data-id="' + escapeHtml(ord.id) + '" class="flex-1 py-1.5 rounded-[8px] bg-[#0F172A] text-white text-[11px] font-semibold cursor-pointer">Details</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      // =====================================================================
+      // RENDER DELIVERY & DISPATCH BOARD (VIEW B)
+      // =====================================================================
+      function renderDeliveryBoard(filtered) {
+        var tbody = document.getElementById('deliveryBoardTbody');
+        tbody.innerHTML = filtered.map(function (ord) {
+          var totalQty = ord.parts.reduce(function (s, p) { return s + Number(p.qty || 0); }, 0);
+          return (
+            '<tr class="hover:bg-[#F8FAFC] text-[12px]">' +
+              '<td class="px-4 py-3">' +
+                '<div class="font-mono font-bold text-[#1D4ED8]">' + escapeHtml(ord.id) + '</div>' +
+                '<div class="font-semibold text-[#0F172A]">' + escapeHtml(ord.jobName) + '</div>' +
+              '</td>' +
+              '<td class="px-3 py-3">' +
+                '<div class="font-semibold text-[#0F172A]">' + escapeHtml(ord.customer) + '</div>' +
+                '<div class="text-[11px] text-[#64748B]">' + escapeHtml(ord.address) + ', <strong class="font-mono text-[#0F172A]">' + escapeHtml(ord.postcode) + '</strong></div>' +
+              '</td>' +
+              '<td class="px-3 py-3 font-mono font-bold text-[#0F172A] whitespace-nowrap">' + Number(ord.distanceMiles || 2).toFixed(1) + ' mi</td>' +
+              '<td class="px-3 py-3 font-mono text-[11.5px] text-[#334155] whitespace-nowrap">' + ord.sheetsRequired + ' sheets · ' + totalQty + ' pcs · ' + Number(ord.weightKg || 18).toFixed(1) + ' kg</td>' +
+              '<td class="px-3 py-3 whitespace-nowrap">' +
+                '<div class="font-bold text-[#0F172A]">' + escapeHtml(ord.courier) + '</div>' +
+                '<div class="text-[11px] text-[#64748B]">' + escapeHtml(ord.courierService) + ' (' + formatGBP(ord.shippingCost) + ')</div>' +
+              '</td>' +
+              '<td class="px-3 py-3 font-mono text-[11.5px] font-semibold text-[#1D4ED8] whitespace-nowrap">' + escapeHtml(ord.trackingNumber) + '</td>' +
+              '<td class="px-3 py-3 whitespace-nowrap">' + getDeliveryBadgeHtml(ord.deliveryStatus) + '</td>' +
+              '<td class="px-4 py-3 text-right whitespace-nowrap">' +
+                '<div class="inline-flex items-center gap-1.5">' +
+                  '<button type="button" data-board-action="label" data-id="' + escapeHtml(ord.id) + '" class="px-2.5 py-1 rounded-[7px] bg-[#0F172A] text-white text-[11px] font-semibold cursor-pointer">Create Label</button>' +
+                  '<button type="button" data-board-action="notify" data-id="' + escapeHtml(ord.id) + '" class="px-2.5 py-1 rounded-[7px] bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold cursor-pointer">Track &amp; Notify</button>' +
+                  '<button type="button" data-board-action="calc" data-id="' + escapeHtml(ord.id) + '" class="px-2.5 py-1 rounded-[7px] bg-[#EFF6FF] text-[#1D4ED8] border border-[#DBEAFE] text-[11px] font-semibold cursor-pointer">Rate Calc</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      // =====================================================================
+      // RENDER LABEL & TRACKING HUB (VIEW C)
+      // =====================================================================
+      function renderLabelTrackingHub() {
+        var sel = document.getElementById('hubOrderSelect');
+        var optionsHtml = state.orders.map(function (o) {
+          var selectedAttr = o.id === state.hubSelectedOrderId ? ' selected' : '';
+          return '<option value="' + escapeHtml(o.id) + '"' + selectedAttr + '>' + escapeHtml(o.id) + ' — ' + escapeHtml(o.customer) + ' (' + escapeHtml(o.postcode) + ')</option>';
+        }).join('');
+        sel.innerHTML = optionsHtml;
+
+        var ord = state.orders.find(function (o) { return o.id === state.hubSelectedOrderId; }) || state.orders[0];
+        if (!ord) return;
+        state.hubSelectedOrderId = ord.id;
+
+        var courierVal = ord.courier + '|' + ord.courierService;
+        var courierSel = document.getElementById('hubCourierSelect');
+        var foundOpt = false;
+        for (var i = 0; i < courierSel.options.length; i++) {
+          if (courierSel.options[i].value === courierVal) {
+            courierSel.selectedIndex = i;
+            foundOpt = true;
+            break;
+          }
+        }
+        if (!foundOpt) courierSel.selectedIndex = 0;
+
+        document.getElementById('hubWeightInput').value = Number(ord.weightKg || 18);
+        document.getElementById('hubThermalLabelBox').innerHTML = buildThermalLabelHtml(ord);
+        document.getElementById('hubTrackingSub').textContent = 'Tracking: ' + (ord.trackingNumber || '—') + ' · ' + ord.courier + ' (' + ord.postcode + ')';
+
+        var history = ord.trackingHistory || [];
+        var currentStepIdx = TRACKING_MILESTONES.indexOf(ord.deliveryStatus);
+        document.getElementById('hubTimelineList').innerHTML = TRACKING_MILESTONES.map(function (stepName, idx) {
+          var ev = history.find(function (h) { return h.step === stepName; });
+          var done = idx <= currentStepIdx || !!ev;
+          var circleCls = done ? 'bg-emerald-600 text-white' : 'bg-[#F1F5F9] text-[#94A3B8] border border-[#CBD5E1]';
+          var titleCls = done ? 'text-[#0F172A]' : 'text-[#94A3B8]';
+          return (
+            '<div class="flex items-start gap-2.5">' +
+              '<div class="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[9.5px] font-bold shrink-0 ' + circleCls + '">' + (done ? '✓' : idx + 1) + '</div>' +
+              '<div class="flex-1 min-w-0">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="text-[12px] font-bold ' + titleCls + '">' + escapeHtml(stepName) + '</span>' +
+                  '<span class="font-mono text-[10px] text-[#64748B]">' + (ev ? escapeHtml(ev.time) : '') + '</span>' +
+                '</div>' +
+                (ev ? '<div class="text-[11px] text-[#475569]">' + escapeHtml(ev.detail) + '</div>' : '') +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        var milestoneSel = document.getElementById('hubNotifyMilestone');
+        if (TRACKING_MILESTONES.indexOf(ord.deliveryStatus) !== -1) {
+          milestoneSel.value = ord.deliveryStatus;
+        }
+        document.getElementById('hubNotifyTextarea').value = buildCustomerMessageDraft(ord, milestoneSel.value);
+
+        var logs = ord.notificationsLog || [];
+        document.getElementById('hubSentLogsContainer').innerHTML = logs.length === 0
+          ? '<div class="text-[11px] text-[#94A3B8]">No customer status alerts sent yet for ' + escapeHtml(ord.id) + '.</div>'
+          : logs.map(function (l) {
+              return (
+                '<div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[8px] px-2.5 py-1.5 text-[11px]">' +
+                  '<div class="flex items-center justify-between font-mono text-[10px] text-[#64748B]">' +
+                    '<span class="font-bold text-emerald-700">' + escapeHtml(l.channels) + ' · ' + escapeHtml(l.milestone) + '</span>' +
+                    '<span>' + escapeHtml(l.time) + '</span>' +
+                  '</div>' +
+                  '<div class="text-[#334155] mt-0.5">' + escapeHtml(l.summary) + '</div>' +
+                '</div>'
+              );
+            }).join('');
+      }
+
+      // =====================================================================
+      // RENDER SHIPPING RATE & DISTANCE CALCULATOR (VIEW D)
+      // =====================================================================
+      function renderShippingCalculator() {
+        var originPc = document.getElementById('calcOriginInput').value || 'ST1 5NS';
+        var destPc = document.getElementById('calcDestInput').value || 'M1 1AE';
+        var dimCat = document.getElementById('calcDimSelect').value;
+        var weightKg = parseFloat(document.getElementById('calcWeightInput').value) || 22.0;
+
+        var dist = computeWorkshopDistance(originPc, destPc);
+        document.getElementById('calcMilesDisplay').textContent = dist.miles.toFixed(1) + ' mi';
+        document.getElementById('calcKmDisplay').textContent = dist.km.toFixed(1) + ' km';
+        document.getElementById('calcDriveDisplay').textContent = dist.driveMins + ' mins';
+        document.getElementById('calcRegionDisplay').textContent = dist.region;
+
+        var targetSel = document.getElementById('calcTargetOrderSelect');
+        var prevVal = targetSel.value;
+        targetSel.innerHTML = state.orders.map(function (o) {
+          var selAttr = o.id === prevVal ? ' selected' : '';
+          return '<option value="' + escapeHtml(o.id) + '"' + selAttr + '>' + escapeHtml(o.id) + ' — ' + escapeHtml(o.customer) + '</option>';
+        }).join('');
+
+        var quotes = getCourierQuotes(dist.miles, weightKg, dimCat);
+        document.getElementById('calcQuotesGrid').innerHTML = quotes.map(function (q) {
+          return (
+            '<div class="border border-[#CBD5E1] bg-white rounded-[14px] p-4 flex flex-col justify-between gap-3 shadow-2xs">' +
+              '<div>' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="px-2.5 py-0.5 rounded-[6px] text-[11px] font-bold uppercase ' + q.badgeCls + '">' + escapeHtml(q.courier) + '</span>' +
+                  '<span class="font-mono text-[10.5px] text-[#64748B]">Max ' + q.maxKg + 'kg</span>' +
+                '</div>' +
+                '<div class="text-[14px] font-bold text-[#0F172A] mt-2">' + escapeHtml(q.service) + '</div>' +
+                '<div class="text-[11.5px] text-[#16A34A] font-medium mt-0.5">' + escapeHtml(q.eta) + '</div>' +
+                '<div class="text-[11px] text-[#64748B] mt-1">' + escapeHtml(q.note) + '</div>' +
+              '</div>' +
+              '<div class="pt-3 border-t border-[#F1F5F9] flex items-center justify-between gap-2">' +
+                '<div>' +
+                  '<div class="font-mono text-[17px] font-bold text-[#0F172A]">' + formatGBP(q.priceExVat) + ' <span class="text-[10.5px] font-normal text-[#64748B]">ex VAT</span></div>' +
+                  '<div class="font-mono text-[11px] text-[#64748B]">' + formatGBP(q.priceIncVat) + ' inc. VAT</div>' +
+                '</div>' +
+                '<button type="button" data-apply-quote-courier="' + escapeHtml(q.courier) + '" data-apply-quote-service="' + escapeHtml(q.service) + '" data-apply-quote-price="' + q.priceExVat + '" class="px-3 py-1.5 rounded-[9px] bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-[11.5px] font-semibold cursor-pointer">Apply Courier &amp; Rate to Order</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function updateToolbarFilterStyles() {
+        document.querySelectorAll('.pay-filter-pill').forEach(function (btn) {
+          var active = state.paymentFilter === btn.dataset.pay;
+          btn.className = active
+            ? 'pay-filter-pill px-3 py-1 rounded-full text-[11.5px] font-semibold bg-[#0F172A] text-white transition cursor-pointer'
+            : 'pay-filter-pill px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer';
+        });
+        document.querySelectorAll('.stage-filter-pill').forEach(function (btn) {
+          var active = state.stageFilter === btn.dataset.stage;
+          btn.className = active
+            ? 'stage-filter-pill px-3 py-1 rounded-full text-[11.5px] font-semibold bg-[#2563EB] text-white transition cursor-pointer'
+            : 'stage-filter-pill px-2.5 py-1 rounded-full text-[11.5px] font-medium bg-[#F1F5F9] text-[#475569] hover:bg-[#E2E8F0] transition cursor-pointer';
+        });
+      }
+
+      function renderAll() {
+        renderSidebar();
+        updateToolbarFilterStyles();
+        renderMainWorkspace();
+      }
+
+      // =====================================================================
+      // DUAL-PURPOSE ORDER, CUT-LIST & LOGISTICS INSPECTOR MODAL
+      // =====================================================================
+      function openOrderDetailModal(orderId, tabName) {
+        var ord = state.orders.find(function (o) { return o.id === orderId; });
+        if (!ord) return;
+        state.activeDetailOrderId = orderId;
+        state.activeDetailTab = tabName || 'cutlist';
+        renderOrderDetailModal(ord);
+        var modal = document.getElementById('orderDetailModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeOrderDetailModal() {
+        state.activeDetailOrderId = null;
+        var modal = document.getElementById('orderDetailModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function renderOrderDetailModal(ord) {
+        document.getElementById('detailOrderIdBadge').textContent = ord.id;
+        document.getElementById('detailDateText').textContent = ord.date;
+        document.getElementById('detailJobTitle').textContent = ord.jobName + ' — ' + ord.customer;
+        document.getElementById('detailTabPartsCount').textContent = String(ord.parts.length);
+
+        var payBadge = document.getElementById('detailPaymentBadge');
+        payBadge.textContent = ord.paymentStatus;
+        payBadge.className =
+          ord.paymentStatus === 'Paid'
+            ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200'
+            : ord.paymentStatus === 'Refunded'
+            ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200'
+            : ord.paymentStatus === 'Failed'
+            ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200'
+            : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200';
+
+        document.getElementById('detailDeliveryBadge').textContent = ord.deliveryStatus;
+        document.getElementById('detailCustomerName').textContent = ord.customer;
+        document.getElementById('detailCustomerPostcode').textContent = ord.postcode + ' · ' + Number(ord.distanceMiles || 2).toFixed(1) + ' mi';
+        document.getElementById('detailSheetsYield').textContent = ord.sheetsRequired + ' sheets · ' + ord.yieldPct + '%';
+        document.getElementById('detailEdgeTotal').textContent = ord.edgeMeters.toFixed(2) + ' m';
+        document.getElementById('detailWorkshopStageSelect').value = ord.workshopStage;
+        document.getElementById('detailGrandTotal').textContent = formatGBP(ord.totalAmount);
+
+        var cutView = document.getElementById('panelCutListView');
+        var logView = document.getElementById('panelLogisticsView');
+        var infoView = document.getElementById('panelOrderInfoView');
+        var btnCut = document.getElementById('tabBtnCutList');
+        var btnLog = document.getElementById('tabBtnLogistics');
+        var btnInfo = document.getElementById('tabBtnOrderInfo');
+
+        var activeTabCls = 'px-3 py-1.5 rounded-[8px] text-[12px] font-semibold bg-[#1D4ED8] text-white transition cursor-pointer';
+        var idleTabCls = 'px-3 py-1.5 rounded-[8px] text-[12px] font-semibold text-[#475569] hover:text-[#0F172A] transition cursor-pointer';
+
+        cutView.classList.add('hidden');
+        logView.classList.add('hidden');
+        infoView.classList.add('hidden');
+        btnCut.className = idleTabCls;
+        btnLog.className = idleTabCls;
+        btnInfo.className = idleTabCls;
+
+        if (state.activeDetailTab === 'cutlist') {
+          cutView.classList.remove('hidden');
+          btnCut.className = activeTabCls;
+        } else if (state.activeDetailTab === 'logistics') {
+          logView.classList.remove('hidden');
+          btnLog.className = activeTabCls;
+        } else {
+          infoView.classList.remove('hidden');
+          btnInfo.className = activeTabCls;
+        }
+
+        // Tab 1: Cutting List Rows
+        document.getElementById('detailCutListTbody').innerHTML = ord.parts.map(function (part, idx) {
+          var areaM2 = ((part.length * part.width * part.qty) / 1000000).toFixed(2);
+          var edgeBtns = ['T', 'B', 'L', 'R'].map(function (side) {
+            var active = !!part.edges[side];
+            var cls = active ? 'bg-[#E11D48] text-white' : 'bg-[#F1F5F9] text-[#94A3B8] hover:bg-[#E2E8F0]';
+            return '<button type="button" data-part-action="toggle-edge" data-idx="' + idx + '" data-side="' + side + '" class="w-5 h-5 rounded-[4px] font-mono text-[10px] font-bold transition cursor-pointer ' + cls + '">' + side + '</button>';
+          }).join('');
+          var grainCls = part.grainLock ? 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1D4ED8]' : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#64748B]';
+
+          return (
+            '<tr class="hover:bg-[#F8FAFC] text-[12px]">' +
+              '<td class="px-3 py-2.5 font-mono font-bold text-[#0F172A] whitespace-nowrap">' + escapeHtml(part.code) + '</td>' +
+              '<td class="px-3 py-2.5">' +
+                '<div class="font-semibold text-[#0F172A]">' + escapeHtml(part.name) + '</div>' +
+                '<div class="text-[11px] text-[#64748B]">' + escapeHtml(part.note) + ' · <span class="font-mono">' + areaM2 + ' m²</span></div>' +
+              '</td>' +
+              '<td class="px-3 py-2.5 text-[11.5px] text-[#334155] max-w-[185px] truncate" title="' + escapeHtml(part.board) + '">' + escapeHtml(part.board) + '</td>' +
+              '<td class="px-3 py-2.5"><input type="number" data-part-action="edit-dim" data-field="length" data-idx="' + idx + '" value="' + part.length + '" class="w-[74px] h-[30px] px-2 border border-[#CBD5E1] rounded-[7px] font-mono text-[12px]" /></td>' +
+              '<td class="px-3 py-2.5"><input type="number" data-part-action="edit-dim" data-field="width" data-idx="' + idx + '" value="' + part.width + '" class="w-[74px] h-[30px] px-2 border border-[#CBD5E1] rounded-[7px] font-mono text-[12px]" /></td>' +
+              '<td class="px-3 py-2.5"><input type="number" min="1" max="200" data-part-action="edit-dim" data-field="qty" data-idx="' + idx + '" value="' + part.qty + '" class="w-[54px] h-[30px] px-2 border border-[#CBD5E1] rounded-[7px] font-mono text-[12px]" /></td>' +
+              '<td class="px-3 py-2.5 whitespace-nowrap"><button type="button" data-part-action="toggle-grain" data-idx="' + idx + '" class="px-2 py-1 rounded-[7px] border text-[11px] font-semibold cursor-pointer ' + grainCls + '">' + (part.grainLock ? '🔒 Lock' : '🔓 Free') + '</button></td>' +
+              '<td class="px-3 py-2.5 whitespace-nowrap"><div class="flex items-center gap-1">' + edgeBtns + '</div><div class="text-[10px] font-mono text-[#64748B] mt-0.5">' + escapeHtml(part.tape) + '</div></td>' +
+              '<td class="px-3 py-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-[6px] bg-[#F1F5F9] text-[#334155] text-[11px] font-medium">' + escapeHtml(part.mode) + '</span></td>' +
+              '<td class="px-3 py-2.5 text-right"><button type="button" data-part-action="delete-part" data-idx="' + idx + '" class="text-rose-500 hover:text-rose-700 font-bold text-xs px-1.5 py-1 cursor-pointer">✕</button></td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        // Tab 2: Shipping Label, Tracking & Customer Updates
+        var courierSel = document.getElementById('modalCourierSelect');
+        var targetVal = ord.courier + '|' + ord.courierService;
+        for (var i = 0; i < courierSel.options.length; i++) {
+          if (courierSel.options[i].value === targetVal) {
+            courierSel.selectedIndex = i;
+            break;
+          }
+        }
+        document.getElementById('modalDeliveryStatusSelect').value = ord.deliveryStatus;
+        document.getElementById('modalThermalLabelBox').innerHTML = buildThermalLabelHtml(ord);
+
+        var history = ord.trackingHistory || [];
+        var curStepIdx = TRACKING_MILESTONES.indexOf(ord.deliveryStatus);
+        document.getElementById('modalTimelineList').innerHTML = TRACKING_MILESTONES.map(function (stepName, idx) {
+          var ev = history.find(function (h) { return h.step === stepName; });
+          var done = idx <= curStepIdx || !!ev;
+          var circleCls = done ? 'bg-emerald-600 text-white' : 'bg-[#F1F5F9] text-[#94A3B8] border border-[#CBD5E1]';
+          var titleCls = done ? 'text-[#0F172A]' : 'text-[#94A3B8]';
+          return (
+            '<div class="flex items-start gap-2">' +
+              '<div class="mt-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold shrink-0 ' + circleCls + '">' + (done ? '✓' : idx + 1) + '</div>' +
+              '<div class="flex-1 min-w-0">' +
+                '<div class="flex items-center justify-between gap-2">' +
+                  '<span class="text-[11.5px] font-bold ' + titleCls + '">' + escapeHtml(stepName) + '</span>' +
+                  '<span class="font-mono text-[10px] text-[#64748B]">' + (ev ? escapeHtml(ev.time) : '') + '</span>' +
+                '</div>' +
+                (ev ? '<div class="text-[10.5px] text-[#475569]">' + escapeHtml(ev.detail) + '</div>' : '') +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        document.getElementById('modalNotifyTextarea').value = buildCustomerMessageDraft(ord, ord.deliveryStatus);
+        var logs = ord.notificationsLog || [];
+        document.getElementById('modalSentLogsList').innerHTML = logs.length === 0
+          ? '<div class="text-[10.5px] text-[#94A3B8]">No customer alerts sent yet.</div>'
+          : logs.map(function (l) {
+              return (
+                '<div class="bg-white border border-[#E2E8F0] rounded-[7px] px-2 py-1 text-[10.5px]">' +
+                  '<div class="flex justify-between font-mono text-[9.5px] text-[#64748B]">' +
+                    '<span class="font-bold text-emerald-700">' + escapeHtml(l.channels) + ' · ' + escapeHtml(l.milestone) + '</span>' +
+                    '<span>' + escapeHtml(l.time) + '</span>' +
+                  '</div>' +
+                  '<div class="text-[#334155]">' + escapeHtml(l.summary) + '</div>' +
+                '</div>'
+              );
+            }).join('');
+
+        // Tab 3: Order, Billing & Inline Distance Rate Calculator
+        document.getElementById('infoCustomer').textContent = ord.customer;
+        document.getElementById('infoPhone').textContent = ord.phone;
+        document.getElementById('infoAddress').textContent = ord.address + ', ' + ord.postcode;
+        document.getElementById('infoPostcodeInput').value = ord.postcode;
+        document.getElementById('infoWeightInput').value = Number(ord.weightKg || 18);
+
+        var dist = computeWorkshopDistance('ST1 5NS', ord.postcode);
+        ord.distanceMiles = dist.miles;
+        document.getElementById('infoCalcDistanceBadge').textContent = dist.miles.toFixed(1) + ' mi (' + dist.km.toFixed(1) + ' km)';
+
+        var inlineQuotes = getCourierQuotes(dist.miles, ord.weightKg, ord.weightKg > 50 ? 'pallet' : 'medium');
+        document.getElementById('infoInlineQuotesList').innerHTML = inlineQuotes.map(function (q) {
+          var isCur = String(ord.courier || '').toLowerCase() === q.courier.toLowerCase();
+          var cls = isCur ? 'border-[#1D4ED8] bg-[#EFF6FF]' : 'border-[#E2E8F0] bg-white hover:border-[#94A3B8]';
+          return (
+            '<button type="button" data-inline-quote-courier="' + escapeHtml(q.courier) + '" data-inline-quote-service="' + escapeHtml(q.service) + '" data-inline-quote-price="' + q.priceExVat + '" class="text-left p-2 rounded-[8px] border transition cursor-pointer ' + cls + '">' +
+              '<div class="flex items-center justify-between">' +
+                '<span class="text-[10.5px] font-bold text-[#0F172A]">' + escapeHtml(q.courier) + '</span>' +
+                '<span class="font-mono text-[11px] font-bold text-[#1D4ED8]">' + formatGBP(q.priceExVat) + '</span>' +
+              '</div>' +
+              '<div class="text-[9.5px] text-[#64748B] truncate">' + escapeHtml(q.service) + '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        document.getElementById('infoCostBoards').textContent = formatGBP(ord.costBoards);
+        document.getElementById('infoCostCutting').textContent = formatGBP(ord.costCutting);
+        document.getElementById('infoCostEdging').textContent = formatGBP(ord.costEdging);
+        document.getElementById('infoCourierLabel').textContent = ord.courier;
+        document.getElementById('infoCostShipping').textContent = formatGBP(ord.shippingCost);
+        document.getElementById('infoCostGrand').textContent = formatGBP(ord.totalAmount);
+
+        var noteBox = document.getElementById('infoStatusNoteBox');
+        if (ord.statusNote) {
+          noteBox.classList.remove('hidden');
+          document.getElementById('infoStatusNoteText').textContent = ord.statusNote;
+        } else {
+          noteBox.classList.add('hidden');
+        }
+      }
+
+      function recalculateOrderMetrics(ord) {
+        var meters = 0;
+        var totalAreaM2 = 0;
+        ord.parts.forEach(function (p) {
+          var qty = Number(p.qty || 1);
+          var l = Number(p.length || 0) / 1000;
+          var w = Number(p.width || 0) / 1000;
+          totalAreaM2 += l * w * qty;
+          if (p.edges.T) meters += l * qty;
+          if (p.edges.B) meters += l * qty;
+          if (p.edges.L) meters += w * qty;
+          if (p.edges.R) meters += w * qty;
+        });
+        ord.edgeMeters = Math.round(meters * 100) / 100;
+        ord.costEdging = Math.round(ord.edgeMeters * 2.15 * 100) / 100;
+        ord.weightKg = Math.max(2.5, Math.round(totalAreaM2 * 12.6 * 10) / 10);
+        ord.totalAmount = Math.round((ord.costBoards + ord.costCutting + ord.costEdging + Number(ord.shippingCost || 0)) * 1.2 * 100) / 100;
+      }
+
+      function downloadCsv(rows, filename) {
+        var blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function printSpecificLabelElement(el) {
+        if (!el) return;
+        document.querySelectorAll('.printable-label-active').forEach(function (node) {
+          node.classList.remove('printable-label-active');
+        });
+        el.classList.add('printable-label-active');
+        window.print();
+      }
+
+      // =====================================================================
+      // DELEGATED EVENT LISTENERS
+      // =====================================================================
+      function bindEvents() {
+        document.getElementById('undoBtn').addEventListener('click', undoLastChange);
+        document.getElementById('redoBtn').addEventListener('click', redoLastChange);
+        document.getElementById('undoBtnMobile').addEventListener('click', undoLastChange);
+        document.getElementById('redoBtnMobile').addEventListener('click', redoLastChange);
+        document.getElementById('toastUndoBtn').addEventListener('click', undoLastChange);
+        document.getElementById('modalUndoOrderBtn').addEventListener('click', undoLastChange);
+
+        document.getElementById('toggleMobileFiltersBtn').addEventListener('click', function () {
+          state.mobileFiltersOpen = !state.mobileFiltersOpen;
+          var wrap = document.getElementById('filterPillsWrap');
+          if (state.mobileFiltersOpen) {
+            wrap.classList.remove('hidden');
+            wrap.classList.add('flex');
+          } else {
+            wrap.classList.add('hidden');
+            wrap.classList.remove('flex');
+          }
+        });
+
+        document.getElementById('sidebarSectionSearch').addEventListener('input', function (e) {
+          state.sidebarFilterText = e.target.value;
+          renderSidebar();
+        });
+
+        document.getElementById('salesSidebarNav').addEventListener('click', function (e) {
+          var btn = e.target.closest('.sidebar-nav-btn');
+          if (!btn) return;
+          state.activeSidebarKey = btn.dataset.sidebarKey;
+          state.selectedOrderIds.clear();
+          renderAll();
+        });
+
+        document.getElementById('orderSearchInput').addEventListener('input', function (e) {
+          state.searchQuery = e.target.value;
+          var clr = document.getElementById('clearOrderSearchBtn');
+          if (state.searchQuery.trim()) clr.classList.remove('hidden');
+          else clr.classList.add('hidden');
+          renderMainWorkspace();
+        });
+
+        document.getElementById('clearOrderSearchBtn').addEventListener('click', function () {
+          state.searchQuery = '';
+          document.getElementById('orderSearchInput').value = '';
+          document.getElementById('clearOrderSearchBtn').classList.add('hidden');
+          renderMainWorkspace();
+        });
+
+        document.querySelectorAll('.pay-filter-pill').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.paymentFilter = btn.dataset.pay;
+            updateToolbarFilterStyles();
+            renderMainWorkspace();
+          });
+        });
+
+        document.querySelectorAll('.stage-filter-pill').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.stageFilter = btn.dataset.stage;
+            updateToolbarFilterStyles();
+            renderMainWorkspace();
+          });
+        });
+
+        document.getElementById('resetOrderFiltersBtn').addEventListener('click', function () {
+          state.activeSidebarKey = 'ALL';
+          state.paymentFilter = 'ALL';
+          state.stageFilter = 'ALL';
+          state.searchQuery = '';
+          document.getElementById('orderSearchInput').value = '';
+          document.getElementById('clearOrderSearchBtn').classList.add('hidden');
+          renderAll();
+        });
+
+        // Main Orders Table Actions
+        var ordersCard = document.getElementById('ordersTableCard');
+        ordersCard.addEventListener('click', function (e) {
+          var el = e.target.closest('[data-action]');
+          if (!el) return;
+          var action = el.dataset.action;
+          var id = el.dataset.id;
+          if (action === 'open-cutlist') openOrderDetailModal(id, 'cutlist');
+          else if (action === 'open-logistics') openOrderDetailModal(id, 'logistics');
+          else if (action === 'open-details') openOrderDetailModal(id, 'info');
+        });
+
+        ordersCard.addEventListener('change', function (e) {
+          if (e.target.id === 'selectAllOrdersCheckbox') {
+            var filtered = getFilteredOrders();
+            filtered.forEach(function (o) {
+              if (e.target.checked) state.selectedOrderIds.add(o.id);
+              else state.selectedOrderIds.delete(o.id);
+            });
+            renderMainWorkspace();
+            return;
+          }
+          var el = e.target.closest('[data-action="select-order"]');
+          if (!el) return;
+          if (el.checked) state.selectedOrderIds.add(el.dataset.id);
+          else state.selectedOrderIds.delete(el.dataset.id);
+          renderMainWorkspace();
+        });
+
+        // Bulk Actions
+        document.querySelectorAll('.bulk-stage-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var newStage = btn.dataset.bulkStage;
+            if (state.selectedOrderIds.size === 0) return;
+            pushUndoSnapshot();
+            state.orders.forEach(function (o) {
+              if (state.selectedOrderIds.has(o.id)) o.workshopStage = newStage;
+            });
+            renderAll();
+            showToast('Updated ' + state.selectedOrderIds.size + ' order(s) to ' + newStage, true);
+          });
+        });
+
+        document.getElementById('batchGenerateLabelsBtn').addEventListener('click', function () {
+          if (state.selectedOrderIds.size === 0) return;
+          pushUndoSnapshot();
+          state.orders.forEach(function (o) {
+            if (state.selectedOrderIds.has(o.id)) {
+              o.trackingNumber = generateTrackingNumber(o.courier, o.id);
+              if (!o.trackingHistory.some(function (h) { return h.step === 'Label Created'; })) {
+                o.trackingHistory.push({
+                  step: 'Label Created',
+                  time: '11 Dec 2026 · Just now',
+                  detail: o.courier + ' batch thermal label generated'
+                });
+              }
+            }
+          });
+          renderAll();
+          showToast('Generated thermal labels for ' + state.selectedOrderIds.size + ' order(s)', true);
+        });
+
+        document.getElementById('clearOrderSelectionBtn').addEventListener('click', function () {
+          state.selectedOrderIds.clear();
+          renderMainWorkspace();
+        });
+
+        document.getElementById('exportOrdersCsvBtn').addEventListener('click', function () {
+          var filtered = getFilteredOrders();
+          var lines = ['Order ID,Date,Job Name,Customer,Postcode,Distance Miles,Courier,Tracking,Delivery Status,Payment Status,Workshop Stage,Total GBP'];
+          filtered.forEach(function (o) {
+            lines.push(o.id + ',"' + o.date + '","' + o.jobName + '","' + o.customer + '",' + o.postcode + ',' + o.distanceMiles + ',"' + o.courier + '","' + o.trackingNumber + '","' + o.deliveryStatus + '",' + o.paymentStatus + ',' + o.workshopStage + ',' + o.totalAmount.toFixed(2));
+          });
+          downloadCsv(lines, 'panelcut-sales-delivery-orders.csv');
+          showToast('Exported ' + filtered.length + ' orders to CSV', false);
+        });
+
+        document.getElementById('exportSelectedOrdersBtn').addEventListener('click', function () {
+          var selected = state.orders.filter(function (o) { return state.selectedOrderIds.has(o.id); });
+          if (!selected.length) return;
+          var lines = ['Order ID,Job Name,Customer,Postcode,Courier,Tracking,Total GBP'];
+          selected.forEach(function (o) {
+            lines.push(o.id + ',"' + o.jobName + '","' + o.customer + '",' + o.postcode + ',"' + o.courier + '","' + o.trackingNumber + '",' + o.totalAmount.toFixed(2));
+          });
+          downloadCsv(lines, 'panelcut-selected-orders.csv');
+          showToast('Exported ' + selected.length + ' selected order(s)', false);
+        });
+
+        // Delivery Board Events
+        document.getElementById('boardOpenCalcBtn').addEventListener('click', function () {
+          state.activeSidebarKey = 'DELIV_CALC';
+          renderAll();
+        });
+        document.getElementById('boardOpenHubBtn').addEventListener('click', function () {
+          state.activeSidebarKey = 'DELIV_HUB';
+          renderAll();
+        });
+        document.getElementById('deliveryBoardTbody').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-board-action]');
+          if (!btn) return;
+          var id = btn.dataset.id;
+          var act = btn.dataset.boardAction;
+          if (act === 'label' || act === 'notify') {
+            state.hubSelectedOrderId = id;
+            state.activeSidebarKey = 'DELIV_HUB';
+            renderAll();
+          } else if (act === 'calc') {
+            var ord = state.orders.find(function (o) { return o.id === id; });
+            if (ord) {
+              document.getElementById('calcDestInput').value = ord.postcode;
+              document.getElementById('calcWeightInput').value = ord.weightKg;
+            }
+            state.activeSidebarKey = 'DELIV_CALC';
+            renderAll();
+            if (ord) document.getElementById('calcTargetOrderSelect').value = ord.id;
+          }
+        });
+
+        // Label & Tracking Hub Events
+        document.getElementById('hubOrderSelect').addEventListener('change', function (e) {
+          state.hubSelectedOrderId = e.target.value;
+          renderLabelTrackingHub();
+        });
+        document.getElementById('hubCourierSelect').addEventListener('change', function (e) {
+          var ord = state.orders.find(function (o) { return o.id === state.hubSelectedOrderId; });
+          if (!ord) return;
+          pushUndoSnapshot();
+          var parts = e.target.value.split('|');
+          ord.courier = parts[0];
+          ord.courierService = parts[1] || '';
+          ord.trackingNumber = generateTrackingNumber(ord.courier, ord.id);
+          renderLabelTrackingHub();
+          renderSidebar();
+          showToast('Updated ' + ord.id + ' courier to ' + ord.courier, true);
+        });
+        document.getElementById('hubWeightInput').addEventListener('change', function (e) {
+          var ord = state.orders.find(function (o) { return o.id === state.hubSelectedOrderId; });
+          if (!ord) return;
+          pushUndoSnapshot();
+          ord.weightKg = Math.max(0.5, parseFloat(e.target.value) || 10);
+          renderLabelTrackingHub();
+        });
+        document.getElementById('hubNewTrackingBtn').addEventListener('click', function () {
+          var ord = state.orders.find(function (o) { return o.id === state.hubSelectedOrderId; });
+          if (!ord) return;
+          pushUndoSnapshot();
+          ord.trackingNumber = generateTrackingNumber(ord.courier, ord.id);
+          renderLabelTrackingHub();
+          showToast('Generated new tracking ' + ord.trackingNumber, true);
+        });
+        document.getElementById('hubPrintLabelBtn').addEventListener('click', function () {
+          printSpecificLabelElement(document.getElementById('hubThermalLabelBox'));
+        });
+        document.getElementById('hubAdvanceScanBtn').addEventListener('click', function () {
+          var ord = state.orders.find(function (o) { return o.id === state.hubSelectedOrderId; });
+          if (!ord) return;
+          var idx = TRACKING_MILESTONES.indexOf(ord.deliveryStatus);
+          if (idx >= TRACKING_MILESTONES.length - 1) {
+            showToast(ord.id + ' is already Delivered', false);
+            return;
+          }
+          pushUndoSnapshot();
+          var nextStep = TRACKING_MILESTONES[idx + 1];
+          ord.deliveryStatus = nextStep;
+          if (nextStep === 'Collected' || nextStep === 'Regional Hub') ord.workshopStage = 'Dispatched';
+          ord.trackingHistory.push({
+            step: nextStep,
+            time: '11 Dec 2026 · Just now',
+            detail: ord.courier + ' scan recorded: ' + nextStep + ' (' + ord.postcode + ')'
+          });
+          renderLabelTrackingHub();
+          renderSidebar();
+          showToast(ord.id + ' tracking updated to ' + nextStep, true);
+        });
+        document.getElementById('hubNotifyMilestone').addEventListener('change', function (e) {
+          var ord = state.orders.find(function (o) { return o.id === state.hubSelectedOrderId; });
+          if (!ord) return;
+          document.getElementById('hubNotifyTextarea').value = buildCustomerMessageDraft(ord, e.target.value);
+        });
+        document.getElementById('hubSendNotifyBtn').addEventListener('click', function () {
+          var ord = state.orders.find(function (o) { return o.id === state.hubSelectedOrderId; });
+          if (!ord) return;
+          var channels = [];
+          if (document.getElementById('hubChanEmail').checked) channels.push('Email');
+          if (document.getElementById('hubChanSms').checked) channels.push('SMS');
+          if (document.getElementById('hubChanWa').checked) channels.push('WhatsApp');
+          if (channels.length === 0) {
+            showToast('Select at least one notification channel', false);
+            return;
+          }
+          pushUndoSnapshot();
+          var milestone = document.getElementById('hubNotifyMilestone').value;
+          var body = document.getElementById('hubNotifyTextarea').value.trim();
+          ord.deliveryStatus = milestone;
+          if (!ord.trackingHistory.some(function (h) { return h.step === milestone; })) {
+            ord.trackingHistory.push({
+              step: milestone,
+              time: '11 Dec 2026 · Just now',
+              detail: 'Customer notified via ' + channels.join(' + ')
+            });
+          }
+          ord.notificationsLog.unshift({
+            time: '11 Dec 2026 · Just now',
+            channels: channels.join(' + '),
+            milestone: milestone,
+            summary: body.slice(0, 115) + (body.length > 115 ? '…' : '')
+          });
+          renderLabelTrackingHub();
+          renderSidebar();
+          showToast('Sent ' + milestone + ' alert via ' + channels.join(' + '), true);
+        });
+
+        // Shipping Rate Calculator Events
+        document.querySelectorAll('.pc-preset-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.getElementById('calcDestInput').value = btn.dataset.presetPc;
+            renderShippingCalculator();
+          });
+        });
+        ['calcOriginInput', 'calcDestInput', 'calcWeightInput'].forEach(function (id) {
+          document.getElementById(id).addEventListener('input', renderShippingCalculator);
+        });
+        document.getElementById('calcDimSelect').addEventListener('change', renderShippingCalculator);
+        document.getElementById('calcQuotesGrid').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-apply-quote-courier]');
+          if (!btn) return;
+          var targetId = document.getElementById('calcTargetOrderSelect').value;
+          var ord = state.orders.find(function (o) { return o.id === targetId; });
+          if (!ord) return;
+          pushUndoSnapshot();
+          var courier = btn.dataset.applyQuoteCourier;
+          var service = btn.dataset.applyQuoteService;
+          var price = parseFloat(btn.dataset.applyQuotePrice) || 0;
+          var destPc = document.getElementById('calcDestInput').value.trim().toUpperCase() || ord.postcode;
+          var dist = computeWorkshopDistance(document.getElementById('calcOriginInput').value, destPc);
+
+          ord.postcode = destPc;
+          ord.distanceMiles = dist.miles;
+          ord.weightKg = parseFloat(document.getElementById('calcWeightInput').value) || ord.weightKg;
+          ord.courier = courier;
+          ord.courierService = service;
+          ord.shippingCost = price;
+          ord.trackingNumber = generateTrackingNumber(courier, ord.id);
+          ord.totalAmount = Math.round((ord.costBoards + ord.costCutting + ord.costEdging + price) * 1.2 * 100) / 100;
+
+          renderAll();
+          showToast('Applied ' + courier + ' (' + formatGBP(price) + ') to ' + ord.id, true);
+        });
+
+        // Order Detail Modal Events
+        document.getElementById('closeDetailModalBtn').addEventListener('click', closeOrderDetailModal);
+        document.getElementById('doneDetailModalBtn').addEventListener('click', closeOrderDetailModal);
+        document.getElementById('tabBtnCutList').addEventListener('click', function () {
+          state.activeDetailTab = 'cutlist';
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (ord) renderOrderDetailModal(ord);
+        });
+        document.getElementById('tabBtnLogistics').addEventListener('click', function () {
+          state.activeDetailTab = 'logistics';
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (ord) renderOrderDetailModal(ord);
+        });
+        document.getElementById('tabBtnOrderInfo').addEventListener('click', function () {
+          state.activeDetailTab = 'info';
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (ord) renderOrderDetailModal(ord);
+        });
+
+        document.getElementById('detailWorkshopStageSelect').addEventListener('change', function (e) {
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (!ord) return;
+          pushUndoSnapshot();
+          ord.workshopStage = e.target.value;
+          renderAll();
+          showToast(ord.id + ' stage set to ' + ord.workshopStage, true);
+        });
+
+        document.getElementById('addCutPartRowBtn').addEventListener('click', function () {
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (!ord) return;
+          pushUndoSnapshot();
+          var nextNum = 101 + ord.parts.length;
+          ord.parts.push({
+            code: 'P-' + nextNum,
+            name: 'Custom Cut Panel',
+            note: 'Workshop addition',
+            board: ord.primaryBoard,
+            length: 600,
+            width: 400,
+            qty: 1,
+            grainLock: true,
+            edges: { T: false, B: false, L: true, R: false },
+            tape: '0.8mm Matched ABS',
+            mode: 'Cut Size'
+          });
+          recalculateOrderMetrics(ord);
+          renderOrderDetailModal(ord);
+          renderAll();
+          showToast('Added part P-' + nextNum + ' to ' + ord.id, true);
+        });
+
+        document.getElementById('exportOrderCutListCsvBtn').addEventListener('click', function () {
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (!ord) return;
+          var lines = ['Code,Part Name,Board / Decor,Length (mm),Width (mm),Qty,Grain Lock,Edges,Tape,Mode'];
+          ord.parts.forEach(function (p) {
+            var activeEdges = ['T', 'B', 'L', 'R'].filter(function (s) { return p.edges[s]; }).join('') || 'None';
+            lines.push(p.code + ',"' + p.name + '","' + p.board + '",' + p.length + ',' + p.width + ',' + p.qty + ',' + (p.grainLock ? 'Locked' : 'Free') + ',' + activeEdges + ',"' + p.tape + '",' + p.mode);
+          });
+          downloadCsv(lines, ord.id.toLowerCase() + '-cutting-list.csv');
+          showToast('Exported ' + ord.id + ' cutting list CSV', false);
+        });
+
+        var cutTbody = document.getElementById('detailCutListTbody');
+        cutTbody.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-part-action]');
+          if (!btn) return;
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (!ord) return;
+          var idx = Number(btn.dataset.idx);
+          var part = ord.parts[idx];
+          if (!part) return;
+
+          var action = btn.dataset.partAction;
+          if (action === 'toggle-edge') {
+            pushUndoSnapshot();
+            var side = btn.dataset.side;
+            part.edges[side] = !part.edges[side];
+            recalculateOrderMetrics(ord);
+            renderOrderDetailModal(ord);
+            renderAll();
+          } else if (action === 'toggle-grain') {
+            pushUndoSnapshot();
+            part.grainLock = !part.grainLock;
+            renderOrderDetailModal(ord);
+          } else if (action === 'delete-part') {
+            pushUndoSnapshot();
+            ord.parts.splice(idx, 1);
+            recalculateOrderMetrics(ord);
+            renderOrderDetailModal(ord);
+            renderAll();
+            showToast('Removed part from ' + ord.id, true);
+          }
+        });
+
+        cutTbody.addEventListener('change', function (e) {
+          var inp = e.target.closest('[data-part-action="edit-dim"]');
+          if (!inp) return;
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (!ord) return;
+          var idx = Number(inp.dataset.idx);
+          var field = inp.dataset.field;
+          var part = ord.parts[idx];
+          if (!part) return;
+          pushUndoSnapshot();
+          part[field] = Math.max(1, Number(inp.value) || 1);
+          recalculateOrderMetrics(ord);
+          renderOrderDetailModal(ord);
+          renderAll();
+        });
+
+        // Modal Tab 2: Logistics Controls
+        document.getElementById('modalCourierSelect').addEventListener('change', function (e) {
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (!ord) return;
+          pushUndoSnapshot();
+          var parts = e.target.value.split('|');
+          ord.courier = parts[0];
+          ord.courierService = parts[1] || '';
+          ord.trackingNumber = generateTrackingNumber(ord.courier, ord.id);
+          renderOrderDetailModal(ord);
+          renderAll();
+        });
+        document.getElementById('modalDeliveryStatusSelect').addEventListener('change', function (e) {
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (!ord) return;
+          pushUndoSnapshot();
+          ord.deliveryStatus = e.target.value;
+          if (!ord.trackingHistory.some(function (h) { return h.step === ord.deliveryStatus; })) {
+            ord.trackingHistory.push({
+              step: ord.deliveryStatus,
+              time: '11 Dec 2026 · Just now',
+              detail: ord.courier + ' status updated to ' + ord.deliveryStatus
+            });
+          }
+          renderOrderDetailModal(ord);
+          renderAll();
+        });
+        document.getElementById('modalRegenTrackBtn').addEventListener('click', function () {
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (!ord) return;
+          pushUndoSnapshot();
+          ord.trackingNumber = generateTrackingNumber(ord.courier, ord.id);
+          renderOrderDetailModal(ord);
+          renderAll();
+          showToast('Generated new tracking ' + ord.trackingNumber, true);
+        });
+        document.getElementById('modalPrintLabelBtn').addEventListener('click', function () {
+          printSpecificLabelElement(document.getElementById('modalThermalLabelBox'));
+        });
+        document.getElementById('modalNextMilestoneBtn').addEventListener('click', function () {
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (!ord) return;
+          var idx = TRACKING_MILESTONES.indexOf(ord.deliveryStatus);
+          if (idx >= TRACKING_MILESTONES.length - 1) return;
+          pushUndoSnapshot();
+          var nextStep = TRACKING_MILESTONES[idx + 1];
+          ord.deliveryStatus = nextStep;
+          ord.trackingHistory.push({
+            step: nextStep,
+            time: '11 Dec 2026 · Just now',
+            detail: ord.courier + ' scan: ' + nextStep
+          });
+          renderOrderDetailModal(ord);
+          renderAll();
+          showToast(ord.id + ' advanced to ' + nextStep, true);
+        });
+        document.getElementById('modalSendNotifyBtn').addEventListener('click', function () {
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (!ord) return;
+          var channels = [];
+          if (document.getElementById('modalChanEmail').checked) channels.push('Email');
+          if (document.getElementById('modalChanSms').checked) channels.push('SMS');
+          if (document.getElementById('modalChanWa').checked) channels.push('WhatsApp');
+          if (channels.length === 0) {
+            showToast('Select at least one channel', false);
+            return;
+          }
+          pushUndoSnapshot();
+          var body = document.getElementById('modalNotifyTextarea').value.trim();
+          ord.notificationsLog.unshift({
+            time: '11 Dec 2026 · Just now',
+            channels: channels.join(' + '),
+            milestone: ord.deliveryStatus,
+            summary: body.slice(0, 105) + (body.length > 105 ? '…' : '')
+          });
+          renderOrderDetailModal(ord);
+          showToast('Sent status update via ' + channels.join(' + '), true);
+        });
+
+        // Modal Tab 3: Inline Postcode / Weight / Quote & Payment Actions
+        document.getElementById('infoPostcodeInput').addEventListener('change', function (e) {
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (!ord) return;
+          pushUndoSnapshot();
+          ord.postcode = e.target.value.trim().toUpperCase() || 'ST1 5NS';
+          ord.distanceMiles = computeWorkshopDistance('ST1 5NS', ord.postcode).miles;
+          renderOrderDetailModal(ord);
+          renderAll();
+        });
+        document.getElementById('infoWeightInput').addEventListener('change', function (e) {
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (!ord) return;
+          pushUndoSnapshot();
+          ord.weightKg = Math.max(0.5, parseFloat(e.target.value) || 10);
+          renderOrderDetailModal(ord);
+          renderAll();
+        });
+        document.getElementById('infoInlineQuotesList').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-inline-quote-courier]');
+          if (!btn) return;
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (!ord) return;
+          pushUndoSnapshot();
+          ord.courier = btn.dataset.inlineQuoteCourier;
+          ord.courierService = btn.dataset.inlineQuoteService;
+          ord.shippingCost = parseFloat(btn.dataset.inlineQuotePrice) || 0;
+          ord.trackingNumber = generateTrackingNumber(ord.courier, ord.id);
+          ord.totalAmount = Math.round((ord.costBoards + ord.costCutting + ord.costEdging + ord.shippingCost) * 1.2 * 100) / 100;
+          renderOrderDetailModal(ord);
+          renderAll();
+          showToast('Applied ' + ord.courier + ' (' + formatGBP(ord.shippingCost) + ') to ' + ord.id, true);
+        });
+
+        document.getElementById('markOrderPaidBtn').addEventListener('click', function () {
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (!ord) return;
+          pushUndoSnapshot();
+          ord.paymentStatus = 'Paid';
+          ord.statusNote = '';
+          renderOrderDetailModal(ord);
+          renderAll();
+          showToast(ord.id + ' marked as Paid', true);
+        });
+        document.getElementById('issueOrderRefundBtn').addEventListener('click', function () {
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (!ord) return;
+          pushUndoSnapshot();
+          ord.paymentStatus = 'Refunded';
+          ord.workshopStage = 'On Hold';
+          ord.statusNote = 'Full refund (' + formatGBP(ord.totalAmount) + ') processed by Sales Manager.';
+          renderOrderDetailModal(ord);
+          renderAll();
+          showToast('Issued refund for ' + ord.id, true);
+        });
+        document.getElementById('markOrderFailedBtn').addEventListener('click', function () {
+          var ord = state.orders.find(function (o) { return o.id === state.activeDetailOrderId; });
+          if (!ord) return;
+          pushUndoSnapshot();
+          ord.paymentStatus = 'Failed';
+          ord.statusNote = 'Payment gateway authorization failed — retry link sent to customer.';
+          renderOrderDetailModal(ord);
+          renderAll();
+          showToast(ord.id + ' flagged as Payment Failed', true);
+        });
+
+        // Create New Workshop Order Modal
+        document.getElementById('openNewOrderBtn').addEventListener('click', function () {
+          var m = document.getElementById('newOrderModal');
+          m.classList.remove('hidden');
+          m.classList.add('flex');
+        });
+        function closeNewOrderModal() {
+          var m = document.getElementById('newOrderModal');
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+        }
+        document.getElementById('closeNewOrderModalBtn').addEventListener('click', closeNewOrderModal);
+        document.getElementById('cancelNewOrderBtn').addEventListener('click', closeNewOrderModal);
+        document.getElementById('newOrderForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          pushUndoSnapshot();
+          var boardParts = document.getElementById('newOrderBoard').value.split('|');
+          var boardName = boardParts[0];
+          var boardHex = boardParts[1] || '#B98C5A';
+          var courierParts = document.getElementById('newOrderCourier').value.split('|');
+          var courier = courierParts[0];
+          var courierService = courierParts[1] || '';
+          var pc = document.getElementById('newOrderPostcode').value.trim().toUpperCase() || 'DE1 2AB';
+          var dist = computeWorkshopDistance('ST1 5NS', pc);
+          var sub = parseFloat(document.getElementById('newOrderAmount').value) || 520.00;
+          var quotes = getCourierQuotes(dist.miles, 18.0, 'medium');
+          var matchedQ = quotes.find(function (q) { return q.courier === courier; }) || quotes[0];
+          var shipCost = matchedQ ? matchedQ.priceExVat : 12.50;
+          var nextNum = 2049 + state.orders.length;
+          var newId = 'ORD-' + nextNum;
+
+          var newOrd = {
+            id: newId,
+            date: '11 Dec 2026 · Just now',
+            jobName: document.getElementById('newOrderJob').value.trim(),
+            customer: document.getElementById('newOrderCustomer').value.trim(),
+            email: 'trade@customer.co.uk',
+            phone: '+44 1782 500 100',
+            address: 'Workshop Dispatch Destination',
+            postcode: pc,
+            distanceMiles: dist.miles,
+            weightKg: 18.0,
+            courier: courier,
+            courierService: courierService,
+            trackingNumber: generateTrackingNumber(courier, newId),
+            deliveryStatus: 'Label Created',
+            shippingCost: shipCost,
+            trackingHistory: [
+              { step: 'Label Created', time: '11 Dec 2026 · Just now', detail: courier + ' label generated for ' + pc }
+            ],
+            notificationsLog: [],
+            primaryBoard: boardName,
+            boardColor: boardHex,
+            isWood: boardName.indexOf('Oak') !== -1,
+            sheetsRequired: 3,
+            yieldPct: 89.2,
+            edgeMeters: 11.40,
+            paymentStatus: document.getElementById('newOrderPayment').value,
+            workshopStage: 'Queued',
+            costBoards: Math.round(sub * 0.65 * 100) / 100,
+            costCutting: Math.round(sub * 0.20 * 100) / 100,
+            costEdging: Math.round(sub * 0.15 * 100) / 100,
+            totalAmount: Math.round((sub + shipCost) * 1.2 * 100) / 100,
+            statusNote: '',
+            parts: [
+              { code: 'N-101', name: 'Cabinet Side Panel', note: 'Standard cut', board: boardName, length: 720, width: 560, qty: 4, grainLock: true, edges: { T: false, B: false, L: true, R: false }, tape: '0.8mm Matched ABS', mode: 'Cut Size' },
+              { code: 'N-102', name: 'Door Front', note: '35mm hinge holes', board: boardName, length: 715, width: 595, qty: 2, grainLock: true, edges: { T: true, B: true, L: true, R: true }, tape: '2.0mm Matched ABS', mode: 'Finished' }
+            ]
+          };
+
+          state.orders.unshift(newOrd);
+          e.target.reset();
+          closeNewOrderModal();
+          renderAll();
+          showToast('Created order ' + newOrd.id + ' (' + newOrd.jobName + ')', true);
+        });
+
+        // Global Keyboard Shortcuts
+        document.addEventListener('keydown', function (e) {
+          var tag = document.activeElement ? document.activeElement.tagName : '';
+          var isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+          if ((e.ctrlKey || e.metaKey) && !isTyping) {
+            if (e.key.toLowerCase() === 'z' && !e.shiftKey) {
+              e.preventDefault();
+              undoLastChange();
+            } else if (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey)) {
+              e.preventDefault();
+              redoLastChange();
+            }
+          } else if (e.key === 'Escape') {
+            closeOrderDetailModal();
+            closeNewOrderModal();
+          }
+        });
+      }
+
+      function init() {
+        bindEvents();
+        renderAll();
+        updateUndoRedoUI();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

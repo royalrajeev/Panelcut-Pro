@@ -1,0 +1,3408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appointments, Net Meetings &amp; Dedicated Mail Studio — Panel Cutting Workshop</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            card: '0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03)',
+            drawer: '-12px 0 32px rgba(15, 23, 42, 0.14)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: #F4F6F9;
+      color: #0F172A;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #FFFFFF !important;
+      }
+    }
+  </style>
+</head>
+<body class="w-full min-h-screen bg-[#F4F6F9] text-[#0F172A]">
+  <!-- Top Header Bar -->
+  <header class="w-full bg-white border-b border-[#E5E9F0] sticky top-0 z-30 no-print">
+    <div class="w-full px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+      <!-- Left Title & Breadcrumb -->
+      <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+        <div class="w-11 h-11 rounded-xl border border-[#DCE3EE] bg-[#F8FAFC] flex items-center justify-center shrink-0 text-[#2563EB] shadow-xs">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"></path>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A] leading-tight">
+            Appointments, Net Meetings &amp; Mail Studio
+          </h1>
+          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs text-[#64748B] mt-0.5">
+            <span>Home</span>
+            <span>&rsaquo;</span>
+            <span>Workshop Desk</span>
+            <span>&rsaquo;</span>
+            <span class="font-semibold text-[#2563EB]">Appointments &amp; Communications</span>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Right Status Pills & Quick Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] text-xs tabular-nums">
+          <span class="text-[#64748B] font-medium">Today's Bookings:</span>
+          <span id="hdrTodayBookingsCount" class="font-mono font-bold text-[#0F172A]">0</span>
+          <span class="text-[#CBD5E1]">|</span>
+          <span class="text-[#64748B] font-medium">Net Meetings:</span>
+          <span id="hdrNetMeetingsCount" class="font-mono font-bold text-[#2563EB]">0</span>
+        </div>
+
+        <button
+          id="btnHeaderSmtpBadge"
+          type="button"
+          class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/80 hover:bg-emerald-100 text-xs transition cursor-pointer"
+        >
+          <span id="hdrSmtpDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="hdrSmtpText" class="font-mono font-semibold text-emerald-900">SMTP Ready (TLS 587)</span>
+        </button>
+
+        <button
+          id="btnHeaderNewAppt"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold transition cursor-pointer"
+        >
+          <span>+ New Appointment</span>
+        </button>
+
+        <button
+          id="btnHeaderLaunchNet"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition cursor-pointer"
+        >
+          <span>Net Meeting Room</span>
+        </button>
+
+        <button
+          id="btnHeaderComposeMail"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-50 text-[#0F172A] text-xs font-semibold transition cursor-pointer"
+        >
+          <span>New Email</span>
+        </button>
+
+        <button
+          id="btnHeaderPrint"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold transition cursor-pointer"
+        >
+          <span id="hdrPrintLabel">Print Schedule</span>
+        </button>
+
+        <button
+          id="btnHeaderUndo"
+          type="button"
+          disabled
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed text-[#0F172A] text-xs font-semibold transition cursor-pointer"
+        >
+          <span>Undo</span>
+          <span id="hdrUndoCount" class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">0</span>
+        </button>
+
+        <button
+          id="btnHeaderResetDemo"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer"
+        >
+          <span>Reset Demo</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Inline Feedback Toast Banner (Zero alert()/confirm()) -->
+  <div id="appBannerContainer" class="w-full px-4 sm:px-6 lg:px-8 pt-3 no-print hidden">
+    <div id="appBanner" class="w-full rounded-xl border px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm font-medium bg-white border-[#E5E9F0] text-[#0F172A] shadow-xs">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="appBannerDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+        <span id="appBannerText" class="truncate">Ready</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="appBannerUndoBtn"
+          type="button"
+          class="hidden px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition cursor-pointer"
+        >
+          Undo Last
+        </button>
+        <button
+          id="appBannerCloseBtn"
+          type="button"
+          aria-label="Close notification"
+          class="px-2 py-0.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 text-xs font-semibold transition cursor-pointer"
+        >
+          &times;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Width Two-Column Layout -->
+  <main class="w-full px-4 sm:px-6 lg:px-8 py-5">
+    <div class="w-full flex flex-col lg:flex-row items-start gap-5">
+      <!-- Left Side Menu Card -->
+      <aside class="w-full lg:w-[285px] xl:w-[300px] shrink-0 bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-3.5 space-y-4 no-print">
+        <!-- Menu Search -->
+        <div class="relative">
+          <svg class="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="sideNavSearchInput"
+            type="text"
+            placeholder="Find a menu item..."
+            aria-label="Find a menu item"
+            class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition"
+          />
+        </div>
+
+        <!-- Grouped Side Navigation -->
+        <nav id="sideNavContainer" aria-label="Appointments and Mail Sections" class="space-y-4"></nav>
+
+        <!-- Compact Live Telemetry Card -->
+        <div class="rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] p-3 space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-[#475569]">Unread Inbox Mail</span>
+            <span id="sideUnreadMailBadge" class="font-mono font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 tabular-nums">0</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-[#475569]">Active Net Room</span>
+            <span id="sideNetRoomCode" class="font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">pc-cad-884</span>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-[#E5E9F0]">
+            <span class="text-[#64748B]">SMTP Relay</span>
+            <span id="sideSmtpHostLabel" class="font-mono text-[11px] text-[#334155] truncate max-w-[145px]">smtp.panelcraft.co.uk</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Dynamic Main Workspace -->
+      <section id="mainDynamicWorkspace" class="w-full flex-1 min-w-0 space-y-5"></section>
+    </div>
+  </main>
+
+  <!-- Slide-Over Appointment Inspector & Reschedule Drawer -->
+  <div id="apptDrawerBackdrop" class="fixed inset-0 bg-slate-900/40 z-40 hidden no-print" aria-hidden="true"></div>
+  <aside
+    id="apptInspectorDrawer"
+    aria-label="Appointment Details and Reschedule Drawer"
+    class="fixed top-0 right-0 h-full w-full max-w-xl bg-white border-l border-[#E5E9F0] shadow-drawer z-50 transform translate-x-full transition-transform duration-200 flex flex-col no-print"
+  >
+    <div class="px-5 py-4 border-b border-[#E5E9F0] bg-[#FAFBFD] flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span id="drwApptIdBadge" class="px-2 py-0.5 rounded bg-slate-900 text-white font-mono text-xs font-bold">APT-201</span>
+          <span id="drwApptChannelBadge" class="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold">Net Meeting</span>
+          <span id="drwApptStatusBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-semibold">Confirmed</span>
+        </div>
+        <h2 id="drwApptHeading" class="text-base sm:text-lg font-bold text-[#0F172A] truncate">Appointment Details</h2>
+      </div>
+      <button
+        id="btnCloseApptDrawer"
+        type="button"
+        aria-label="Close appointment drawer"
+        class="w-8 h-8 rounded-lg border border-[#E5E9F0] bg-white hover:bg-slate-100 text-slate-600 flex items-center justify-center text-base font-bold cursor-pointer"
+      >
+        &times;
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-5 space-y-4">
+      <input type="hidden" id="drwApptIdInput" />
+
+      <!-- Quick Action Strip inside Drawer -->
+      <div class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs">
+          <span class="text-[#64748B] block">Net Meeting / Room Link</span>
+          <span id="drwMeetingLinkText" class="font-mono font-bold text-blue-700">https://meet.panelcraft.co.uk/pc-cad-884</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btnDrwCopyMeetLink" type="button" class="px-3 py-1.5 rounded-xl border border-[#DCE3EE] bg-white hover:bg-slate-100 text-xs font-semibold text-[#0F172A] cursor-pointer">
+            Copy Link
+          </button>
+          <button id="btnDrwJoinNetRoom" type="button" class="px-3 py-1.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold cursor-pointer">
+            Join Net Room
+          </button>
+          <button id="btnDrwSendSmtpInvite" type="button" class="px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+            Send SMTP Invite
+          </button>
+        </div>
+      </div>
+
+      <!-- Editable Booking Fields -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="sm:col-span-2">
+          <label for="drwTitle" class="block font-semibold text-[#334155] mb-1">Appointment Subject / Purpose</label>
+          <input id="drwTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-sm text-[#0F172A]" />
+        </div>
+        <div>
+          <label for="drwCustomerName" class="block font-semibold text-[#334155] mb-1">Customer Full Name</label>
+          <input id="drwCustomerName" type="text" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-sm text-[#0F172A]" />
+        </div>
+        <div>
+          <label for="drwCompany" class="block font-semibold text-[#334155] mb-1">Company / Trade Account</label>
+          <input id="drwCompany" type="text" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-sm text-[#0F172A]" />
+        </div>
+        <div>
+          <label for="drwEmail" class="block font-semibold text-[#334155] mb-1">Customer Email</label>
+          <input id="drwEmail" type="email" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-sm text-[#0F172A]" />
+        </div>
+        <div>
+          <label for="drwPhone" class="block font-semibold text-[#334155] mb-1">Phone / WhatsApp</label>
+          <input id="drwPhone" type="text" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white font-mono text-sm text-[#0F172A]" />
+        </div>
+        <div>
+          <label for="drwChannel" class="block font-semibold text-[#334155] mb-1">Meeting Channel</label>
+          <select id="drwChannel" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-sm font-medium text-[#0F172A]">
+            <option value="Net Meeting">Net Meeting</option>
+            <option value="Showroom Visit">Showroom Visit</option>
+            <option value="Site Measure">Site Measure</option>
+            <option value="Phone / Trade Desk">Phone / Trade Desk</option>
+          </select>
+        </div>
+        <div>
+          <label for="drwStatus" class="block font-semibold text-[#334155] mb-1">Booking Status</label>
+          <select id="drwStatus" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-sm font-medium text-[#0F172A]">
+            <option value="Confirmed">Confirmed</option>
+            <option value="Pending">Pending</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div>
+          <label for="drwDate" class="block font-semibold text-[#334155] mb-1">Appointment Date</label>
+          <input id="drwDate" type="date" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="drwTime" class="block font-semibold text-[#334155] mb-1">Start Time</label>
+            <input id="drwTime" type="time" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]" />
+          </div>
+          <div>
+            <label for="drwDuration" class="block font-semibold text-[#334155] mb-1">Mins</label>
+            <select id="drwDuration" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]">
+              <option value="30">30m</option>
+              <option value="45">45m</option>
+              <option value="60">60m</option>
+              <option value="90">90m</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="drwOrderRef" class="block font-semibold text-[#334155] mb-1">Linked Cutlist / Order Ref</label>
+          <input id="drwOrderRef" type="text" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]" />
+        </div>
+        <div>
+          <label for="drwBoardSwatch" class="block font-semibold text-[#334155] mb-1">Board Decor / Edge Spec</label>
+          <input id="drwBoardSwatch" type="text" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-sm text-[#0F172A]" />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="drwNotes" class="block font-semibold text-[#334155] mb-1">CAD Sign-Off &amp; Workshop Notes</label>
+          <textarea id="drwNotes" rows="3" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-sm text-[#0F172A]"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-5 py-3.5 border-t border-[#E5E9F0] bg-[#FAFBFD] flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnDeleteDrawerAppt" type="button" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer">
+          Delete Booking
+        </button>
+        <button id="btnDownloadDrawerIcs" type="button" class="px-3 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-semibold transition cursor-pointer">
+          Download .ICS
+        </button>
+        <a id="btnDrawerGoogleCal" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-100 text-[#0F172A] text-xs font-semibold transition">
+          Google Calendar
+        </a>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btnCancelDrawerAppt" type="button" class="px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-100 text-xs font-semibold text-[#0F172A] transition cursor-pointer">
+          Close
+        </button>
+        <button id="btnSaveDrawerAppt" type="button" class="px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] text-white text-xs font-semibold transition cursor-pointer">
+          Save Changes
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Quick Add Appointment on Calendar Date Modal -->
+  <div id="calendarQuickBookBackdrop" class="fixed inset-0 bg-slate-900/45 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="w-full max-w-xl bg-white rounded-2xl border border-[#E5E9F0] shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[#E5E9F0] bg-[#FAFBFD] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span id="calModalDateBadge" class="px-2.5 py-0.5 rounded-lg bg-[#2563EB] text-white font-mono text-xs font-bold">2026-12-12</span>
+          <h3 class="text-sm sm:text-base font-bold text-[#0F172A]">Add Appointment on Calendar</h3>
+        </div>
+        <button id="btnCloseCalQuickBook" type="button" class="w-8 h-8 rounded-lg border border-[#E5E9F0] bg-white hover:bg-slate-100 text-slate-600 font-bold cursor-pointer">&times;</button>
+      </div>
+      <form id="calendarQuickBookForm" class="p-5 space-y-3 text-xs">
+        <input type="hidden" id="calModalDateInput" value="2026-12-12" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label for="calModalTitle" class="block font-semibold text-[#334155] mb-1">Appointment Title *</label>
+            <input id="calModalTitle" type="text" required value="Cutlist & CAD Sign-Off Session" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-sm text-[#0F172A]" />
+          </div>
+          <div>
+            <label for="calModalCustomer" class="block font-semibold text-[#334155] mb-1">Customer Full Name *</label>
+            <input id="calModalCustomer" type="text" required placeholder="e.g. Sophie Thornton" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-sm text-[#0F172A]" />
+          </div>
+          <div>
+            <label for="calModalEmail" class="block font-semibold text-[#334155] mb-1">Customer Email *</label>
+            <input id="calModalEmail" type="email" required placeholder="sophie@thorntonjoinery.co.uk" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-sm text-[#0F172A]" />
+          </div>
+          <div>
+            <label for="calModalChannel" class="block font-semibold text-[#334155] mb-1">Channel</label>
+            <select id="calModalChannel" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-medium text-[#0F172A]">
+              <option value="Net Meeting">Net Meeting (Video &amp; CAD)</option>
+              <option value="Showroom Visit">Showroom Visit (Fenton)</option>
+              <option value="Site Measure">Site Measure &amp; Laser Survey</option>
+              <option value="Phone / Trade Desk">Phone / Trade Desk</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="calModalTime" class="block font-semibold text-[#334155] mb-1">Start Time *</label>
+              <input id="calModalTime" type="time" required value="10:30" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-[#0F172A]" />
+            </div>
+            <div>
+              <label for="calModalDuration" class="block font-semibold text-[#334155] mb-1">Duration</label>
+              <select id="calModalDuration" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-[#0F172A]">
+                <option value="30">30m</option>
+                <option value="45" selected>45m</option>
+                <option value="60">60m</option>
+                <option value="90">90m</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="calModalOrderRef" class="block font-semibold text-[#334155] mb-1">Cutlist / Order Ref</label>
+            <input id="calModalOrderRef" type="text" placeholder="CLIST-PC26-0440" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-[#0F172A]" />
+          </div>
+          <div>
+            <label for="calModalBoardSwatch" class="block font-semibold text-[#334155] mb-1">Board Swatch / Spec</label>
+            <input id="calModalBoardSwatch" type="text" value="Egger H3303 Natural Hamilton Oak 18mm" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-[#0F172A]" />
+          </div>
+        </div>
+        <div class="pt-2 border-t border-[#E5E9F0] flex flex-wrap items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 font-semibold text-[#0F172A] cursor-pointer">
+            <input id="calModalAutoIcs" type="checkbox" checked class="w-4 h-4 rounded text-blue-600" />
+            <span>Also download .ICS calendar file &amp; send SMTP invite</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnOpenFullComposerFromModal" class="px-3 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-100 font-semibold text-[#334155] cursor-pointer">
+              Full Composer
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold cursor-pointer">
+              Save to Calendar
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Outlook-Style Email Compose Modal -->
+  <div id="mailComposeBackdrop" class="fixed inset-0 bg-slate-900/45 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="w-full max-w-2xl bg-white rounded-2xl border border-[#E5E9F0] shadow-2xl overflow-hidden flex flex-col">
+      <div class="px-5 py-3.5 border-b border-[#E5E9F0] bg-[#FAFBFD] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-[#2563EB] text-white font-mono text-[11px] font-bold">SMTP OUTBOX</span>
+          <h3 id="composeModalHeading" class="text-sm sm:text-base font-bold text-[#0F172A]">New Workshop Email</h3>
+        </div>
+        <button id="btnCloseComposeModal" type="button" class="w-8 h-8 rounded-lg border border-[#E5E9F0] bg-white hover:bg-slate-100 text-slate-600 font-bold cursor-pointer">&times;</button>
+      </div>
+      <form id="mailComposeForm" class="p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="cmpMailTo" class="block font-semibold text-[#334155] mb-1">To (Recipient Email) *</label>
+            <input id="cmpMailTo" type="email" required placeholder="customer@joinery-uk.co.uk" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-sm text-[#0F172A]" />
+          </div>
+          <div>
+            <label for="cmpMailCc" class="block font-semibold text-[#334155] mb-1">CC / Estimator Copy</label>
+            <input id="cmpMailCc" type="text" value="estimating@panelcraft.co.uk" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-sm text-[#0F172A]" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label for="cmpMailSubject" class="block font-semibold text-[#334155] mb-1">Subject *</label>
+            <input id="cmpMailSubject" type="text" required placeholder="Cutlist & Net Meeting Confirmation — CLIST-PC26-0418" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-sm text-[#0F172A]" />
+          </div>
+          <div>
+            <label for="cmpMailTag" class="block font-semibold text-[#334155] mb-1">Order / Room Tag</label>
+            <input id="cmpMailTag" type="text" placeholder="CLIST-PC26-0418" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]" />
+          </div>
+        </div>
+        <div>
+          <label for="cmpMailBody" class="block font-semibold text-[#334155] mb-1">Message Body *</label>
+          <textarea id="cmpMailBody" rows="6" required class="w-full px-3 py-2.5 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-sm text-[#0F172A] leading-relaxed"></textarea>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E5E9F0]">
+          <label class="inline-flex items-center gap-2 font-semibold text-[#0F172A] cursor-pointer">
+            <input id="cmpMailAttachNetLink" type="checkbox" class="w-4 h-4 rounded text-blue-600" />
+            <span>Attach Active Net Meeting Link (<span id="cmpModalNetCode" class="font-mono text-blue-700">pc-cad-884</span>)</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <button id="btnSaveMailDraft" type="button" class="px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-100 font-semibold text-[#0F172A] cursor-pointer">
+              Save Draft
+            </button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-semibold cursor-pointer">
+              Send via SMTP
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'panelcraft_appointments_mail_hub_v1';
+
+      function cloneObj(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function escapeHtml(val) {
+        return String(val == null ? '' : val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function nowStamp() {
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const d = new Date();
+        const day = String(d.getDate()).padStart(2, '0');
+        const mon = months[d.getMonth()] || 'Dec';
+        const yr = d.getFullYear();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${day} ${mon} ${yr} · ${hh}:${mm}`;
+      }
+
+      function createDefaultState() {
+        return {
+          activeSection: 'TODAY_SCHEDULE',
+          navSearch: '',
+          apptSearch: '',
+          apptChannelFilter: 'ALL',
+          apptStatusFilter: 'ALL',
+          selectedDate: '2026-12-12',
+          calendarViewMode: 'MONTH',
+          calendarYear: 2026,
+          calendarMonth: 11,
+          filterBySelectedDate: false,
+          selectedApptId: 'APT-201',
+          printMode: false,
+          undoStack: [],
+          composer: {
+            preset: 'Cutlist & CAD Sign-Off',
+            customerName: 'Callum Hargreaves',
+            company: 'Hargreaves Fitted Kitchens Ltd',
+            email: 'callum@hargreaveskitchens.co.uk',
+            phone: '07700 900412',
+            postcode: 'ST4 2RF',
+            channel: 'Net Meeting',
+            date: '2026-12-12',
+            time: '14:30',
+            duration: 45,
+            estimator: 'Marcus Vance (Lead CAD & Beam Saw)',
+            orderRef: 'CLIST-PC26-0418',
+            boardSwatch: 'Egger H3303 Natural Hamilton Oak 18mm + 22×1mm ABS',
+            notes: 'Reviewing tall larder grain lock & Blum 35mm hinge cup drilling map before beam saw release.',
+            sendSmtpConfirm: true,
+          },
+          availability: {
+            monFriHours: '07:30 – 17:30',
+            saturdayHours: '08:30 – 13:00',
+            slotDuration: 45,
+            bufferMins: 15,
+            defaultEstimator: 'Marcus Vance (Lead CAD & Beam Saw)',
+            showroomBay: 'Fenton Showroom & Swatch Library (Unit 2, ST4)',
+            autoGenerateNetLink: true,
+          },
+          netRoom: {
+            roomCode: 'pc-cad-884',
+            linkedApptId: 'APT-201',
+            micMuted: false,
+            camOff: false,
+            screenSharing: true,
+            recording: false,
+            activeSwatch: 'Egger H3303 Natural Hamilton Oak 18mm',
+            sharedCutlistRef: 'CLIST-PC26-0418 (14 Panels · 92.4% Sheet Yield)',
+            chatMessages: [
+              { sender: 'Marcus Vance (Workshop)', time: '10:02', text: 'Screen-sharing Beam Saw Nest #2 — grain direction is locked vertically across all 4 tall larder doors.' },
+              { sender: 'Callum Hargreaves (Client)', time: '10:04', text: 'Looks spot on. Please keep 22×1mm ABS on all four edges of the island end panels.' },
+            ],
+          },
+          mailState: {
+            activeFolder: 'INBOX',
+            selectedMailId: 'EML-501',
+            searchQuery: '',
+          },
+          smtpConfig: {
+            host: 'smtp.panelcraft.co.uk',
+            port: 587,
+            encryption: 'STARTTLS',
+            username: 'bookings@panelcraft.co.uk',
+            passwordMask: '••••••••••••••••',
+            fromName: 'PanelCraft Workshop Bookings & CAD Desk',
+            replyTo: 'estimating@panelcraft.co.uk',
+            dkimVerified: true,
+            spfVerified: true,
+            autoConfirmBooking: true,
+            autoNetInvite: true,
+            auto24hReminder: true,
+            lastTestStatus: 'Connected · 250 2.0.0 OK (42ms TLS 1.3)',
+            templates: {
+              bookingConfirm: 'Hi {{customer_name}}, your {{channel}} ({{title}}) is confirmed for {{date}} at {{time}}. Linked ref: {{order_ref}}.',
+              netMeetingInvite: 'Join your live CAD & Cutlist Net Meeting room at {{meeting_url}} (Room ID: {{room_code}}).',
+              reminder24h: 'Reminder: Tomorrow at {{time}} we have your {{channel}} scheduled with {{estimator}}.',
+            },
+          },
+          appointments: [
+            {
+              id: 'APT-201',
+              title: 'Cutlist & CAD Grain-Lock Sign-Off',
+              customerName: 'Callum Hargreaves',
+              company: 'Hargreaves Fitted Kitchens Ltd',
+              email: 'callum@hargreaveskitchens.co.uk',
+              phone: '07700 900412',
+              postcode: 'ST4 2RF',
+              channel: 'Net Meeting',
+              date: '2026-12-12',
+              time: '10:00',
+              duration: 45,
+              status: 'Confirmed',
+              estimator: 'Marcus Vance (Lead CAD & Beam Saw)',
+              orderRef: 'CLIST-PC26-0418',
+              boardSwatch: 'Egger H3303 Natural Hamilton Oak 18mm',
+              meetingUrl: 'https://meet.panelcraft.co.uk/pc-cad-884',
+              locationNote: 'Online Net Meeting Room + Screen Share',
+              notes: 'Verify 35mm hinge cup centers on 4 tall larder doors and confirm 22×1mm ABS spool batch.',
+            },
+            {
+              id: 'APT-202',
+              title: 'Cleaf Navona & Xylo Swatch Consultation',
+              customerName: 'Nadia Al-Mansoor',
+              company: 'Al-Mansoor Studio Joinery',
+              email: 'nadia@almansoorstudio.co.uk',
+              phone: '07700 900655',
+              postcode: 'ST5 1HL',
+              channel: 'Showroom Visit',
+              date: '2026-12-12',
+              time: '11:30',
+              duration: 60,
+              status: 'Confirmed',
+              estimator: 'Elena Rostova (Showroom & Decor Specialist)',
+              orderRef: 'CLIST-PC26-0425',
+              boardSwatch: 'Cleaf S079 Navona + 22×2mm Heavy ABS',
+              meetingUrl: '',
+              locationNote: 'Fenton Showroom Bay 2, Stoke-on-Trent',
+              notes: 'Client inspecting synchronized pore boards and PUR edgebanding samples for kitchen island.',
+            },
+            {
+              id: 'APT-203',
+              title: 'Walk-In Wardrobe Laser Site Measure',
+              customerName: 'Rowan Pendelton',
+              company: 'Pendelton Bespoke Interiors Ltd',
+              email: 'rowan@pendeltoninteriors.co.uk',
+              phone: '07700 900231',
+              postcode: 'ST5 7FB',
+              channel: 'Site Measure',
+              date: '2026-12-12',
+              time: '14:00',
+              duration: 90,
+              status: 'Confirmed',
+              estimator: 'Liam O’Connor (Field Surveyor)',
+              orderRef: 'CLIST-PC26-0421',
+              boardSwatch: 'Xylo Rovere Natural 18mm + Egger W1000',
+              meetingUrl: '',
+              locationNote: 'On-Site: Parkhouse Estate, Chesterton ST5 7FB',
+              notes: 'Check ceiling scribe tolerances and floor run-out before cutting 18 tall wardrobe gables.',
+            },
+            {
+              id: 'APT-204',
+              title: 'Saviola Ecological Board Acoustic Quote Review',
+              customerName: 'Tamsin Gallagher',
+              company: 'GreenLeaf Architectural Fit-Out',
+              email: 'tamsin@greenleaffitout.co.uk',
+              phone: '07700 900540',
+              postcode: 'ST13 8DB',
+              channel: 'Net Meeting',
+              date: '2026-12-13',
+              time: '09:30',
+              duration: 45,
+              status: 'Pending',
+              estimator: 'Marcus Vance (Lead CAD & Beam Saw)',
+              orderRef: 'PC26-0388',
+              boardSwatch: 'Saviola 100% Recycled Ecological Ash 25mm',
+              meetingUrl: 'https://meet.panelcraft.co.uk/pc-eco-412',
+              locationNote: 'Online Net Meeting Room',
+              notes: 'Reviewing FSC chain-of-custody documentation and CNC acoustic slotting spacing.',
+            },
+            {
+              id: 'APT-205',
+              title: 'DIY Utility Room Shelf & Offcut Pick-Up',
+              customerName: 'Graham Whitaker',
+              company: 'Home Renovation (DIY)',
+              email: 'graham.whitaker@btinternet.com',
+              phone: '07700 900819',
+              postcode: 'ST4 8AW',
+              channel: 'Phone / Trade Desk',
+              date: '2026-12-13',
+              time: '15:15',
+              duration: 30,
+              status: 'Confirmed',
+              estimator: 'Elena Rostova (Showroom & Decor Specialist)',
+              orderRef: 'PC26-0409',
+              boardSwatch: 'Kronospan 8685 Snow White 18mm MFC',
+              meetingUrl: '',
+              locationNote: 'Trade Counter & Offcut Bay, Stoke-on-Trent',
+              notes: 'Confirming Saturday morning collection window and matching iron-on/ABS edging.',
+            },
+          ],
+          emails: [
+            {
+              id: 'EML-501',
+              folder: 'INBOX',
+              fromName: 'Callum Hargreaves',
+              fromEmail: 'callum@hargreaveskitchens.co.uk',
+              toEmail: 'bookings@panelcraft.co.uk',
+              subject: 'Re: Cutlist CLIST-PC26-0418 — Confirming 10:00 Net Meeting & Hinge Drilling',
+              preview: 'Hi Marcus, we are ready for the 10:00 Net Meeting link to verify the 35mm hinge holes...',
+              body: 'Hi Marcus,\n\nWe are ready for our 10:00 Net Meeting session to sign off Cutlist CLIST-PC26-0418.\n\nPlease double-check that the 4× tall larder doors (2150 × 596mm) in Egger H3303 Natural Hamilton Oak have grain lock enabled and 22×1mm ABS edging on all four sides.\n\nSpeak shortly on the Net Meeting room.\n\nRegards,\nCallum Hargreaves\nHargreaves Fitted Kitchens Ltd (ST4 2RF)',
+              timestamp: '09:18',
+              unread: true,
+              starred: true,
+              tagRef: 'CLIST-PC26-0418',
+              isInvite: true,
+            },
+            {
+              id: 'EML-502',
+              folder: 'INBOX',
+              fromName: 'Nadia Al-Mansoor',
+              fromEmail: 'nadia@almansoorstudio.co.uk',
+              toEmail: 'bookings@panelcraft.co.uk',
+              subject: 'Showroom Visit Today 11:30 — Cleaf S079 Navona & PUR Edge Samples',
+              preview: 'Looking forward to visiting the Fenton showroom at 11:30 to compare Cleaf Navona...',
+              body: 'Hello Team,\n\nLooking forward to visiting your Fenton showroom at 11:30 today to compare Cleaf S079 Navona against Xylo Rovere swatches.\n\nCould you also have our draft quote CLIST-PC26-0425 printed so we can sign off the 22×2mm ABS edge thickness?\n\nBest wishes,\nNadia Al-Mansoor\nAl-Mansoor Studio Joinery',
+              timestamp: '08:45',
+              unread: true,
+              starred: false,
+              tagRef: 'CLIST-PC26-0425',
+              isInvite: false,
+            },
+            {
+              id: 'EML-503',
+              folder: 'QUOTES',
+              fromName: 'Tamsin Gallagher',
+              fromEmail: 'tamsin@greenleaffitout.co.uk',
+              toEmail: 'estimating@panelcraft.co.uk',
+              subject: 'Request Net Meeting for Saviola Ecological 25mm Acoustic Panels (PC26-0388)',
+              preview: 'Can we book a 45-minute Net Meeting tomorrow morning to review the CAD DXF...',
+              body: 'Hi Estimating Desk,\n\nCan we book a 45-minute Net Meeting tomorrow morning at 09:30 to review the CAD DXF slotting layout for our 11× Saviola 100% Recycled Ecological Ash panels?\n\nWe need confirmation on lead time for delivery to Leek (ST13 8DB).\n\nThanks,\nTamsin Gallagher\nGreenLeaf Architectural Fit-Out',
+              timestamp: 'Yesterday',
+              unread: false,
+              starred: true,
+              tagRef: 'PC26-0388',
+              isInvite: true,
+            },
+            {
+              id: 'EML-504',
+              folder: 'SENT',
+              fromName: 'PanelCraft Workshop Bookings',
+              fromEmail: 'bookings@panelcraft.co.uk',
+              toEmail: 'rowan@pendeltoninteriors.co.uk',
+              subject: 'Confirmed: Site Measure Today 14:00 — Chesterton ST5 7FB (CLIST-PC26-0421)',
+              preview: 'Hi Rowan, Liam O’Connor is confirmed for your on-site laser survey at 14:00 today...',
+              body: 'Hi Rowan,\n\nLiam O’Connor is confirmed for your on-site laser survey today at 14:00 at Parkhouse Industrial Estate, Chesterton (ST5 7FB).\n\nWe will bring Xylo Rovere Natural and Egger W1000 ST9 corner samples.\n\nKind regards,\nPanelCraft Workshop Bookings',
+              timestamp: 'Yesterday',
+              unread: false,
+              starred: false,
+              tagRef: 'CLIST-PC26-0421',
+              isInvite: true,
+            },
+            {
+              id: 'EML-505',
+              folder: 'DRAFTS',
+              fromName: 'PanelCraft Workshop Bookings',
+              fromEmail: 'bookings@panelcraft.co.uk',
+              toEmail: 'darren@mcallistershopfitting.co.uk',
+              subject: 'Draft: Catch-Up Net Meeting & Trade Account Check-In',
+              preview: 'Hi Darren, we noticed your Kronospan 5527 counter cutlist in your basket...',
+              body: 'Hi Darren,\n\nWe noticed your Kronospan 5527 Stone Grey shopfitting cutlist in your basket. Would you like a quick 30-minute Net Meeting with Marcus to optimize the sheet yield and CNC LED channel routing?\n\nBest,\nPanelCraft Workshop Team',
+              timestamp: '10 Dec',
+              unread: false,
+              starred: false,
+              tagRef: 'CART-26-799',
+              isInvite: false,
+            },
+          ],
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          return {
+            ...def,
+            ...parsed,
+            composer: { ...def.composer, ...(parsed.composer || {}) },
+            availability: { ...def.availability, ...(parsed.availability || {}) },
+            netRoom: { ...def.netRoom, ...(parsed.netRoom || {}) },
+            mailState: { ...def.mailState, ...(parsed.mailState || {}) },
+            smtpConfig: {
+              ...def.smtpConfig,
+              ...(parsed.smtpConfig || {}),
+              templates: {
+                ...def.smtpConfig.templates,
+                ...((parsed.smtpConfig && parsed.smtpConfig.templates) || {}),
+              },
+            },
+            appointments: Array.isArray(parsed.appointments) ? parsed.appointments : def.appointments,
+            emails: Array.isArray(parsed.emails) ? parsed.emails : def.emails,
+            undoStack: Array.isArray(parsed.undoStack) ? parsed.undoStack.slice(0, 15) : [],
+          };
+        } catch (_e) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              activeSection: state.activeSection,
+              apptSearch: state.apptSearch,
+              apptChannelFilter: state.apptChannelFilter,
+              apptStatusFilter: state.apptStatusFilter,
+              selectedDate: state.selectedDate,
+              calendarViewMode: state.calendarViewMode,
+              calendarYear: state.calendarYear,
+              calendarMonth: state.calendarMonth,
+              filterBySelectedDate: state.filterBySelectedDate,
+              selectedApptId: state.selectedApptId,
+              printMode: state.printMode,
+              composer: state.composer,
+              availability: state.availability,
+              netRoom: state.netRoom,
+              mailState: state.mailState,
+              smtpConfig: state.smtpConfig,
+              appointments: state.appointments,
+              emails: state.emails,
+              undoStack: state.undoStack.slice(0, 15),
+            })
+          );
+        } catch (_e) {
+          showBanner('Session storage limit reached; updates remain active in memory.', 'warn', false);
+        }
+      }
+
+      function pushUndo(label) {
+        state.undoStack.unshift({
+          label: label || 'Action',
+          appointments: cloneObj(state.appointments),
+          emails: cloneObj(state.emails),
+          smtpConfig: cloneObj(state.smtpConfig),
+          netRoom: cloneObj(state.netRoom),
+          availability: cloneObj(state.availability),
+        });
+        if (state.undoStack.length > 15) state.undoStack.length = 15;
+        updateUndoUi();
+      }
+
+      function performUndo() {
+        if (!state.undoStack.length) return;
+        const snap = state.undoStack.shift();
+        state.appointments = cloneObj(snap.appointments);
+        state.emails = cloneObj(snap.emails);
+        state.smtpConfig = cloneObj(snap.smtpConfig);
+        state.netRoom = cloneObj(snap.netRoom);
+        state.availability = cloneObj(snap.availability);
+        saveState();
+        updateUndoUi();
+        renderAll();
+        showBanner('Undid: ' + snap.label, 'info', false);
+      }
+
+      function updateUndoUi() {
+        const btn = document.getElementById('btnHeaderUndo');
+        const cnt = document.getElementById('hdrUndoCount');
+        const bUndo = document.getElementById('appBannerUndoBtn');
+        const len = state.undoStack.length;
+        if (btn) btn.disabled = len === 0;
+        if (cnt) cnt.textContent = String(len);
+        if (bUndo) {
+          if (len > 0) bUndo.classList.remove('hidden');
+          else bUndo.classList.add('hidden');
+        }
+      }
+
+      let bannerTimeout = null;
+      function showBanner(msg, type, allowUndo) {
+        const cont = document.getElementById('appBannerContainer');
+        const box = document.getElementById('appBanner');
+        const dot = document.getElementById('appBannerDot');
+        const txt = document.getElementById('appBannerText');
+        const undoBtn = document.getElementById('appBannerUndoBtn');
+        if (!cont || !box || !dot || !txt) return;
+
+        txt.textContent = String(msg || '');
+        cont.classList.remove('hidden');
+
+        dot.className =
+          'w-2.5 h-2.5 rounded-full shrink-0 ' +
+          (type === 'warn'
+            ? 'bg-amber-500'
+            : type === 'error'
+            ? 'bg-rose-500'
+            : type === 'info'
+            ? 'bg-blue-500'
+            : 'bg-emerald-500');
+
+        box.className =
+          'w-full rounded-xl border px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm font-medium shadow-xs ' +
+          (type === 'warn'
+            ? 'bg-amber-50 border-amber-200 text-amber-950'
+            : type === 'error'
+            ? 'bg-rose-50 border-rose-200 text-rose-950'
+            : type === 'info'
+            ? 'bg-blue-50 border-blue-200 text-blue-950'
+            : 'bg-white border-[#E5E9F0] text-[#0F172A]');
+
+        if (undoBtn) {
+          if (allowUndo && state.undoStack.length > 0) undoBtn.classList.remove('hidden');
+          else undoBtn.classList.add('hidden');
+        }
+
+        if (bannerTimeout) clearTimeout(bannerTimeout);
+        bannerTimeout = setTimeout(() => {
+          cont.classList.add('hidden');
+        }, 4500);
+      }
+
+      function copyTextSafe(text) {
+        const str = String(text || '');
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = str;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          return true;
+        } catch (_e) {
+          return false;
+        }
+      }
+
+      function formatIcsUtcStamp(dateStr, timeStr, addMinutes) {
+        const parts = String(dateStr || '2026-12-12').split('-').map(Number);
+        const tParts = String(timeStr || '10:00').split(':').map(Number);
+        const dt = new Date(
+          Date.UTC(
+            parts[0] || 2026,
+            (parts[1] || 12) - 1,
+            parts[2] || 12,
+            tParts[0] || 10,
+            (tParts[1] || 0) + (Number(addMinutes) || 0),
+            0
+          )
+        );
+        const y = dt.getUTCFullYear();
+        const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(dt.getUTCDate()).padStart(2, '0');
+        const hh = String(dt.getUTCHours()).padStart(2, '0');
+        const mm = String(dt.getUTCMinutes()).padStart(2, '0');
+        return `${y}${m}${d}T${hh}${mm}00Z`;
+      }
+
+      function buildAppointmentIcsContent(appt) {
+        const dtStart = formatIcsUtcStamp(appt.date, appt.time, 0);
+        const dtEnd = formatIcsUtcStamp(appt.date, appt.time, appt.duration || 45);
+        const dtNow = formatIcsUtcStamp('2026-12-12', '09:00', 0);
+        const loc = appt.meetingUrl || appt.locationNote || 'PanelCraft Workshop, Fenton, Stoke-on-Trent';
+        const descLines = [
+          `Customer: ${appt.customerName}${appt.company ? ' (' + appt.company + ')' : ''}`,
+          `Channel: ${appt.channel}`,
+          appt.orderRef ? `Order / Cutlist Ref: ${appt.orderRef}` : '',
+          appt.boardSwatch ? `Board Spec: ${appt.boardSwatch}` : '',
+          appt.meetingUrl ? `Net Meeting Link: ${appt.meetingUrl}` : '',
+          appt.notes ? `Notes: ${appt.notes}` : '',
+        ]
+          .filter(Boolean)
+          .join('\\n');
+
+        return [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//PanelCraft Workshop//Appointments & Net Meetings Hub//EN',
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH',
+          'BEGIN:VEVENT',
+          `UID:${appt.id}@panelcraft.co.uk`,
+          `DTSTAMP:${dtNow}`,
+          `DTSTART:${dtStart}`,
+          `DTEND:${dtEnd}`,
+          `SUMMARY:${appt.title} — ${appt.customerName}`,
+          `LOCATION:${loc}`,
+          `DESCRIPTION:${descLines}`,
+          'BEGIN:VALARM',
+          'TRIGGER:-PT30M',
+          'ACTION:DISPLAY',
+          `DESCRIPTION:Reminder: ${appt.title}`,
+          'END:VALARM',
+          'END:VEVENT',
+          'END:VCALENDAR',
+        ].join('\r\n');
+      }
+
+      function downloadAppointmentIcsFile(appt) {
+        if (!appt) return;
+        const icsContent = buildAppointmentIcsContent(appt);
+        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${appt.id}_${appt.date}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+      }
+
+      function buildGoogleCalendarUrl(appt) {
+        if (!appt) return 'https://calendar.google.com/calendar/render?action=TEMPLATE';
+        const dtStart = formatIcsUtcStamp(appt.date, appt.time, 0);
+        const dtEnd = formatIcsUtcStamp(appt.date, appt.time, appt.duration || 45);
+        const title = encodeURIComponent(`${appt.title} — ${appt.customerName}`);
+        const location = encodeURIComponent(appt.meetingUrl || appt.locationNote || 'PanelCraft Workshop, Stoke-on-Trent');
+        const details = encodeURIComponent(
+          `Channel: ${appt.channel}\nCustomer: ${appt.customerName} (${appt.company || 'DIY'})\nRef: ${appt.orderRef || 'N/A'}\nBoard: ${appt.boardSwatch || 'N/A'}\n${appt.meetingUrl ? 'Net Meeting: ' + appt.meetingUrl + '\n' : ''}\n${appt.notes || ''}`
+        );
+        return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dtStart}/${dtEnd}&details=${details}&location=${location}`;
+      }
+
+      function updateHeaderAndSidebarIndicators() {
+        const activeBookings = state.appointments.filter((a) => a.status !== 'Cancelled');
+        const netBookings = activeBookings.filter((a) => a.channel === 'Net Meeting');
+        const unreadMails = state.emails.filter((m) => m.folder === 'INBOX' && m.unread);
+
+        const elBookings = document.getElementById('hdrTodayBookingsCount');
+        const elNet = document.getElementById('hdrNetMeetingsCount');
+        const elUnread = document.getElementById('sideUnreadMailBadge');
+        const elRoom = document.getElementById('sideNetRoomCode');
+        const elHost = document.getElementById('sideSmtpHostLabel');
+        const elSmtpText = document.getElementById('hdrSmtpText');
+        const elPrintLbl = document.getElementById('hdrPrintLabel');
+
+        if (elBookings) elBookings.textContent = String(activeBookings.length);
+        if (elNet) elNet.textContent = String(netBookings.length);
+        if (elUnread) elUnread.textContent = String(unreadMails.length);
+        if (elRoom) elRoom.textContent = state.netRoom.roomCode;
+        if (elHost) elHost.textContent = state.smtpConfig.host;
+        if (elSmtpText) {
+          elSmtpText.textContent = `SMTP Ready (${state.smtpConfig.encryption} ${state.smtpConfig.port})`;
+        }
+        if (elPrintLbl) {
+          elPrintLbl.textContent = state.printMode ? 'Exit Print View' : 'Print Schedule';
+        }
+      }
+
+      function renderSideNavigation() {
+        const nav = document.getElementById('sideNavContainer');
+        if (!nav) return;
+
+        const q = (state.navSearch || '').trim().toLowerCase();
+        const activeBookings = state.appointments.filter((a) => a.status !== 'Cancelled').length;
+        const showroomSiteCount = state.appointments.filter(
+          (a) => (a.channel === 'Showroom Visit' || a.channel === 'Site Measure') && a.status !== 'Cancelled'
+        ).length;
+        const netRoomCount = state.appointments.filter(
+          (a) => a.channel === 'Net Meeting' && a.status !== 'Cancelled'
+        ).length;
+        const unreadInboxCount = state.emails.filter((m) => m.folder === 'INBOX' && m.unread).length;
+        const sentCount = state.emails.filter((m) => m.folder === 'SENT').length;
+
+        const groups = [
+          {
+            title: 'APPOINTMENTS & CALENDAR',
+            items: [
+              { id: 'NEW_APPOINTMENT', label: 'New Appointment', badge: '+', isAction: true },
+              { id: 'TODAY_SCHEDULE', label: "Today's Schedule & Calendar", badge: activeBookings },
+              { id: 'SHOWROOM_VISITS', label: 'Showroom & Site Visits', badge: showroomSiteCount },
+              { id: 'AVAILABILITY_RULES', label: 'Availability & Working Hours', badge: null },
+            ],
+          },
+          {
+            title: 'NET MEETING STUDIO',
+            items: [
+              { id: 'NET_MEETING_ROOM', label: 'Net Meeting Studio (Live)', badge: netRoomCount },
+              { id: 'NET_MEETING_LINKS', label: 'CAD & Screen-Share Links', badge: null },
+            ],
+          },
+          {
+            title: 'DEDICATED EMAIL & SMTP',
+            items: [
+              { id: 'DEDICATED_MAIL', label: 'Dedicated Email Manager', badge: unreadInboxCount },
+              { id: 'MAIL_SENT_INVITES', label: 'Sent Invites & Reminders', badge: sentCount },
+              { id: 'SMTP_SERVER_CONFIG', label: 'SMTP & Email Server Config', badge: 'TLS' },
+            ],
+          },
+        ];
+
+        const html = groups
+          .map((grp) => {
+            const matched = grp.items.filter(
+              (it) => !q || it.label.toLowerCase().includes(q) || grp.title.toLowerCase().includes(q)
+            );
+            if (!matched.length) return '';
+
+            const buttons = matched
+              .map((it) => {
+                const isActive = !state.printMode && state.activeSection === it.id;
+                return `
+                  <button
+                    type="button"
+                    data-side-nav="${escapeHtml(it.id)}"
+                    class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left text-xs sm:text-[13px] transition cursor-pointer ${
+                      isActive
+                        ? 'bg-[#0F172A] text-white font-semibold shadow-xs'
+                        : 'text-[#334155] hover:bg-[#F1F5F9] font-medium'
+                    }"
+                  >
+                    <span class="truncate">${escapeHtml(it.label)}</span>
+                    ${
+                      it.badge !== null
+                        ? `<span class="font-mono text-[11px] px-1.5 py-0.5 rounded-md tabular-nums shrink-0 ${
+                            isActive
+                              ? 'bg-white/15 text-white'
+                              : it.isAction
+                              ? 'bg-blue-50 text-blue-700 font-bold'
+                              : 'bg-slate-100 text-slate-700'
+                          }">${escapeHtml(it.badge)}</span>`
+                        : ''
+                    }
+                  </button>
+                `;
+              })
+              .join('');
+
+            return `
+              <div class="space-y-1">
+                <div class="px-2.5 text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                  ${escapeHtml(grp.title)}
+                </div>
+                <div class="space-y-0.5">${buttons}</div>
+              </div>
+            `;
+          })
+          .join('');
+
+        nav.innerHTML = html || `<div class="px-3 py-4 text-xs text-[#64748B] text-center">No matching menu items.</div>`;
+      }
+
+      // SECTION 1: New Appointment Composer with Presets & Live Booking Card Preview
+      function renderNewAppointmentComposerHtml() {
+        const cmp = state.composer;
+        const presets = [
+          {
+            name: 'Cutlist & CAD Sign-Off',
+            channel: 'Net Meeting',
+            duration: 45,
+            swatch: 'Egger H3303 Natural Hamilton Oak 18mm + 22×1mm ABS',
+            note: 'Screen-share beam saw optimization sheet, grain direction lock, and CNC hinge drilling coordinates.',
+          },
+          {
+            name: 'Showroom Board & Swatch Consult',
+            channel: 'Showroom Visit',
+            duration: 60,
+            swatch: 'Cleaf S079 Navona + Xylo Rovere Synchronized',
+            note: 'In-person board texture comparison & 22×2mm PUR edgebanding inspection at Fenton Showroom.',
+          },
+          {
+            name: 'On-Site Laser Survey & Measure',
+            channel: 'Site Measure',
+            duration: 90,
+            swatch: 'Kronospan 8685 Snow White 18mm Carcass',
+            note: 'On-site laser plumb & scribe check prior to releasing panels to beam saw.',
+          },
+          {
+            name: 'Trade Account & Material Review',
+            channel: 'Phone / Trade Desk',
+            duration: 30,
+            swatch: 'Saviola 100% Recycled Ecological Ash 25mm',
+            note: 'Reviewing monthly sheet volume pricing, offcut bay allocation, and delivery schedule.',
+          },
+        ];
+
+        const generatedRoomUrl =
+          cmp.channel === 'Net Meeting'
+            ? `https://meet.panelcraft.co.uk/${state.netRoom.roomCode}`
+            : 'In-Person / Direct Phone Line';
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E5E9F0]">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">New Workshop Appointment &amp; Net Meeting Composer</h2>
+                <p class="text-xs text-[#64748B]">Book a Cutlist CAD Sign-Off, Net Meeting, Showroom Swatch Consult, or Site Survey with instant SMTP confirmation.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${presets
+                  .map(
+                    (p) => `
+                  <button
+                    type="button"
+                    data-appt-preset="${escapeHtml(p.name)}"
+                    class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                      cmp.preset === p.name
+                        ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                        : 'bg-[#FAFBFD] text-[#334155] border-[#E5E9F0] hover:bg-slate-100'
+                    }"
+                  >
+                    ${escapeHtml(p.name)}
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-5 items-start">
+              <!-- Left 2 Cols: Booking Form -->
+              <form id="newAppointmentComposerForm" class="xl:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+                <div>
+                  <label for="cmpCustomerName" class="block font-semibold text-[#334155] mb-1">Customer Full Name *</label>
+                  <input id="cmpCustomerName" type="text" required value="${escapeHtml(cmp.customerName)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-sm text-[#0F172A]" />
+                </div>
+                <div>
+                  <label for="cmpCompany" class="block font-semibold text-[#334155] mb-1">Company / Trade Name</label>
+                  <input id="cmpCompany" type="text" value="${escapeHtml(cmp.company)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-sm text-[#0F172A]" />
+                </div>
+                <div>
+                  <label for="cmpEmail" class="block font-semibold text-[#334155] mb-1">Email Address (for SMTP Invite) *</label>
+                  <input id="cmpEmail" type="email" required value="${escapeHtml(cmp.email)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-sm text-[#0F172A]" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label for="cmpPhone" class="block font-semibold text-[#334155] mb-1">Phone / WhatsApp</label>
+                    <input id="cmpPhone" type="text" value="${escapeHtml(cmp.phone)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label for="cmpPostcode" class="block font-semibold text-[#334155] mb-1">UK Postcode</label>
+                    <input id="cmpPostcode" type="text" value="${escapeHtml(cmp.postcode)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm uppercase text-[#0F172A]" />
+                  </div>
+                </div>
+                <div>
+                  <label for="cmpChannel" class="block font-semibold text-[#334155] mb-1">Appointment Channel</label>
+                  <select id="cmpChannel" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-sm font-medium text-[#0F172A]">
+                    <option value="Net Meeting" ${cmp.channel === 'Net Meeting' ? 'selected' : ''}>Net Meeting (Video &amp; CAD Share)</option>
+                    <option value="Showroom Visit" ${cmp.channel === 'Showroom Visit' ? 'selected' : ''}>Showroom Visit (Fenton, Stoke-on-Trent)</option>
+                    <option value="Site Measure" ${cmp.channel === 'Site Measure' ? 'selected' : ''}>Site Measure &amp; Laser Survey</option>
+                    <option value="Phone / Trade Desk" ${cmp.channel === 'Phone / Trade Desk' ? 'selected' : ''}>Phone / Trade Desk</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="cmpEstimator" class="block font-semibold text-[#334155] mb-1">Assigned Workshop Specialist</label>
+                  <select id="cmpEstimator" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-sm font-medium text-[#0F172A]">
+                    <option value="Marcus Vance (Lead CAD & Beam Saw)" ${cmp.estimator.includes('Marcus') ? 'selected' : ''}>Marcus Vance (Lead CAD &amp; Beam Saw)</option>
+                    <option value="Elena Rostova (Showroom & Decor Specialist)" ${cmp.estimator.includes('Elena') ? 'selected' : ''}>Elena Rostova (Showroom &amp; Decor Specialist)</option>
+                    <option value="Liam O’Connor (Field Surveyor)" ${cmp.estimator.includes('Liam') ? 'selected' : ''}>Liam O’Connor (Field Surveyor)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="cmpDate" class="block font-semibold text-[#334155] mb-1">Date *</label>
+                  <input id="cmpDate" type="date" required value="${escapeHtml(cmp.date)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label for="cmpTime" class="block font-semibold text-[#334155] mb-1">Start Time *</label>
+                    <input id="cmpTime" type="time" required value="${escapeHtml(cmp.time)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]" />
+                  </div>
+                  <div>
+                    <label for="cmpDuration" class="block font-semibold text-[#334155] mb-1">Duration</label>
+                    <select id="cmpDuration" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]">
+                      <option value="30" ${Number(cmp.duration) === 30 ? 'selected' : ''}>30 mins</option>
+                      <option value="45" ${Number(cmp.duration) === 45 ? 'selected' : ''}>45 mins</option>
+                      <option value="60" ${Number(cmp.duration) === 60 ? 'selected' : ''}>60 mins</option>
+                      <option value="90" ${Number(cmp.duration) === 90 ? 'selected' : ''}>90 mins</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label for="cmpOrderRef" class="block font-semibold text-[#334155] mb-1">Linked Cutlist / Order Ref</label>
+                  <input id="cmpOrderRef" type="text" value="${escapeHtml(cmp.orderRef)}" placeholder="CLIST-PC26-0418" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]" />
+                </div>
+                <div>
+                  <label for="cmpBoardSwatch" class="block font-semibold text-[#334155] mb-1">Board Swatch &amp; ABS Edge Spec</label>
+                  <input id="cmpBoardSwatch" type="text" value="${escapeHtml(cmp.boardSwatch)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-sm text-[#0F172A]" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="cmpNotes" class="block font-semibold text-[#334155] mb-1">Agenda, Drilling &amp; CAD Notes</label>
+                  <textarea id="cmpNotes" rows="2" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-sm text-[#0F172A]">${escapeHtml(cmp.notes)}</textarea>
+                </div>
+                <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <label class="inline-flex items-center gap-2 font-semibold text-[#0F172A] cursor-pointer">
+                    <input id="cmpSendSmtpConfirm" type="checkbox" ${cmp.sendSmtpConfirm ? 'checked' : ''} class="w-4 h-4 rounded text-blue-600" />
+                    <span>Auto-send SMTP Confirmation &amp; Calendar Invite via Dedicated Mail</span>
+                  </label>
+                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+                    Confirm &amp; Schedule Appointment
+                  </button>
+                </div>
+              </form>
+
+              <!-- Right Col: Live Booking Summary & Net Meeting Preview Card -->
+              <div class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 space-y-3 text-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold uppercase tracking-wider text-[10px] text-[#64748B]">Live Booking Card Preview</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold">${escapeHtml(cmp.channel)}</span>
+                </div>
+                <div class="rounded-xl border border-[#E5E9F0] bg-white p-3.5 space-y-2">
+                  <div class="font-bold text-sm text-[#0F172A]">${escapeHtml(cmp.preset)}</div>
+                  <div class="text-[#334155]">Client: <strong>${escapeHtml(cmp.customerName || 'Client Name')}</strong> (${escapeHtml(cmp.company || 'DIY')})</div>
+                  <div class="font-mono text-[#475569] tabular-nums">Slot: <strong>${escapeHtml(cmp.date)}</strong> at <strong>${escapeHtml(cmp.time)}</strong> (${Number(cmp.duration) || 45}m)</div>
+                  <div class="text-[#475569]">Lead: <strong>${escapeHtml(cmp.estimator)}</strong></div>
+                  <div class="pt-2 border-t border-[#E5E9F0] text-[11px] text-[#475569]">
+                    <span class="block text-[#64748B]">Board / Cutlist Spec:</span>
+                    <strong class="text-[#0F172A]">${escapeHtml(cmp.boardSwatch)}</strong>
+                  </div>
+                  <div class="pt-2 border-t border-[#E5E9F0] text-[11px]">
+                    <span class="block text-[#64748B]">Meeting Link / Venue:</span>
+                    <span class="font-mono font-bold text-blue-700 break-all">${escapeHtml(generatedRoomUrl)}</span>
+                  </div>
+                </div>
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-[11px] text-emerald-950">
+                  <strong>SMTP Relay Ready:</strong> Confirmation will dispatch from <span class="font-mono">${escapeHtml(state.smtpConfig.username)}</span> and log in Sent Invites.
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      // SECTION 2: Today's Schedule & Interactive Monthly/Weekly Calendar
+      function renderInteractiveCalendarGridHtml() {
+        const monthNames = [
+          'January', 'February', 'March', 'April', 'May', 'June',
+          'July', 'August', 'September', 'October', 'November', 'December',
+        ];
+        const y = Number(state.calendarYear) || 2026;
+        const m = Number(state.calendarMonth);
+        const monthTitle = `${monthNames[m]} ${y}`;
+
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const firstWeekdayRaw = new Date(y, m, 1).getDay();
+        const startOffset = (firstWeekdayRaw + 6) % 7;
+
+        const dayHeaders = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+          .map((d) => `<div class="py-2 px-2 text-center text-[11px] font-bold uppercase tracking-wider text-[#64748B] bg-[#FAFBFD] border-b border-[#E5E9F0]">${d}</div>`)
+          .join('');
+
+        let cellsHtml = '';
+
+        if (state.calendarViewMode === 'WEEK') {
+          const selParts = String(state.selectedDate || '2026-12-12').split('-').map(Number);
+          const selObj = new Date(selParts[0] || 2026, (selParts[1] || 12) - 1, selParts[2] || 12);
+          const dow = (selObj.getDay() + 6) % 7;
+          const monday = new Date(selObj);
+          monday.setDate(selObj.getDate() - dow);
+
+          for (let i = 0; i < 7; i++) {
+            const cur = new Date(monday);
+            cur.setDate(monday.getDate() + i);
+            const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+            const dayAppts = state.appointments
+              .filter((a) => a.date === iso)
+              .sort((a, b) => a.time.localeCompare(b.time));
+            const isSel = iso === state.selectedDate;
+
+            const badges = dayAppts
+              .map(
+                (a) => `
+              <div data-inspect-appt="${escapeHtml(a.id)}" class="p-1.5 rounded-lg border text-[11px] cursor-pointer transition ${
+                  a.channel === 'Net Meeting'
+                    ? 'bg-blue-50 border-blue-200 text-blue-900 hover:bg-blue-100'
+                    : a.channel === 'Site Measure'
+                    ? 'bg-amber-50 border-amber-200 text-amber-900 hover:bg-amber-100'
+                    : 'bg-indigo-50 border-indigo-200 text-indigo-900 hover:bg-indigo-100'
+                }">
+                <div class="font-mono font-bold">${escapeHtml(a.time)} · ${escapeHtml(a.channel === 'Net Meeting' ? 'Net' : a.channel.split(' ')[0])}</div>
+                <div class="font-semibold truncate">${escapeHtml(a.customerName)}</div>
+              </div>
+            `
+              )
+              .join('');
+
+            cellsHtml += `
+              <div data-select-cal-date="${iso}" class="min-h-[168px] p-2 border-r border-b border-[#E5E9F0] flex flex-col justify-between gap-2 cursor-pointer transition ${
+                isSel ? 'bg-blue-50/40 ring-2 ring-inset ring-blue-500' : 'bg-white hover:bg-[#FAFBFD]'
+              }">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-xs font-bold ${isSel ? 'px-2 py-0.5 rounded-full bg-blue-600 text-white' : 'text-[#0F172A]'}">
+                      ${cur.getDate()} ${monthNames[cur.getMonth()].slice(0, 3)}
+                    </span>
+                    <button type="button" data-quick-add-date="${iso}" class="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-blue-600 text-white text-[10px] font-bold cursor-pointer">
+                      + Add
+                    </button>
+                  </div>
+                  <div class="space-y-1">${badges || '<div class="text-[11px] text-[#94A3B8] pt-2">Open slots</div>'}</div>
+                </div>
+              </div>
+            `;
+          }
+        } else {
+          for (let b = 0; b < startOffset; b++) {
+            cellsHtml += `<div class="min-h-[112px] bg-[#FAFBFD]/70 border-r border-b border-[#E5E9F0] p-1.5"></div>`;
+          }
+          for (let d = 1; d <= daysInMonth; d++) {
+            const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const dayAppts = state.appointments
+              .filter((a) => a.date === iso)
+              .sort((a, b) => a.time.localeCompare(b.time));
+            const isSel = iso === state.selectedDate;
+            const isToday = iso === '2026-12-12';
+
+            const badges = dayAppts
+              .slice(0, 3)
+              .map(
+                (a) => `
+              <div data-inspect-appt="${escapeHtml(a.id)}" class="px-1.5 py-0.5 rounded text-[10px] font-medium truncate cursor-pointer ${
+                  a.channel === 'Net Meeting'
+                    ? 'bg-blue-100 text-blue-900 hover:bg-blue-200'
+                    : a.channel === 'Site Measure'
+                    ? 'bg-amber-100 text-amber-900 hover:bg-amber-200'
+                    : 'bg-indigo-100 text-indigo-900 hover:bg-indigo-200'
+                }">
+                <span class="font-mono font-bold">${escapeHtml(a.time)}</span> ${escapeHtml(a.customerName.split(' ')[0])}
+              </div>
+            `
+              )
+              .join('');
+
+            const extraCount = dayAppts.length > 3 ? `<div class="text-[10px] font-mono font-bold text-[#64748B] px-1">+${dayAppts.length - 3} more</div>` : '';
+
+            cellsHtml += `
+              <div data-select-cal-date="${iso}" class="min-h-[112px] p-1.5 border-r border-b border-[#E5E9F0] flex flex-col justify-between gap-1 cursor-pointer transition group ${
+                isSel ? 'bg-blue-50/45 ring-2 ring-inset ring-blue-500' : 'bg-white hover:bg-[#FAFBFD]'
+              }">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-mono text-xs font-bold tabular-nums ${
+                      isToday
+                        ? 'px-1.5 py-0.5 rounded-full bg-[#0F172A] text-white'
+                        : isSel
+                        ? 'text-blue-700'
+                        : 'text-[#334155]'
+                    }">${d}</span>
+                    <button
+                      type="button"
+                      data-quick-add-date="${iso}"
+                      title="Add appointment on ${iso}"
+                      class="px-1.5 py-0.5 rounded bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white text-[10px] font-bold transition cursor-pointer"
+                    >
+                      + Add
+                    </button>
+                  </div>
+                  <div class="space-y-0.5">${badges}${extraCount}</div>
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        return `
+          <div class="rounded-2xl border border-[#E5E9F0] overflow-hidden bg-white no-print">
+            <div class="px-4 py-3 bg-[#FAFBFD] border-b border-[#E5E9F0] flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button type="button" id="btnCalPrevMonth" class="px-2.5 py-1.5 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-100 text-xs font-bold cursor-pointer">&lsaquo;</button>
+                <span class="text-sm font-bold text-[#0F172A] min-w-[140px] text-center">${escapeHtml(monthTitle)}</span>
+                <button type="button" id="btnCalNextMonth" class="px-2.5 py-1.5 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-100 text-xs font-bold cursor-pointer">&rsaquo;</button>
+                <button type="button" id="btnCalToday" class="px-2.5 py-1.5 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-100 text-xs font-semibold text-[#334155] cursor-pointer">Today (12 Dec)</button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex rounded-xl border border-[#E5E9F0] bg-white p-0.5 text-xs">
+                  <button type="button" data-cal-view="MONTH" class="px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${state.calendarViewMode === 'MONTH' ? 'bg-[#0F172A] text-white' : 'text-[#475569]'}">Month</button>
+                  <button type="button" data-cal-view="WEEK" class="px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${state.calendarViewMode === 'WEEK' ? 'bg-[#0F172A] text-white' : 'text-[#475569]'}">Week</button>
+                </div>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#E5E9F0] bg-white text-xs font-semibold text-[#334155] cursor-pointer">
+                  <input type="checkbox" id="chkFilterByCalDate" ${state.filterBySelectedDate ? 'checked' : ''} class="w-3.5 h-3.5 rounded text-blue-600" />
+                  <span>Only Selected Day (<span class="font-mono">${escapeHtml(state.selectedDate)}</span>)</span>
+                </label>
+                <button type="button" data-quick-add-date="${escapeHtml(state.selectedDate)}" class="px-3 py-1.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold cursor-pointer">
+                  + Add Appointment on ${escapeHtml(state.selectedDate)}
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-7">${dayHeaders}</div>
+            <div class="grid grid-cols-7 border-l border-[#E5E9F0]">${cellsHtml}</div>
+          </div>
+        `;
+      }
+
+      function renderScheduleSectionHtml(forceShowroomOnly) {
+        let list = state.appointments.slice();
+
+        if (forceShowroomOnly) {
+          list = list.filter((a) => a.channel === 'Showroom Visit' || a.channel === 'Site Measure');
+        }
+
+        if (state.filterBySelectedDate && !forceShowroomOnly) {
+          list = list.filter((a) => a.date === state.selectedDate);
+        }
+
+        if (state.apptChannelFilter !== 'ALL') {
+          list = list.filter((a) => a.channel === state.apptChannelFilter);
+        }
+        if (state.apptStatusFilter !== 'ALL') {
+          list = list.filter((a) => a.status === state.apptStatusFilter);
+        }
+
+        const q = (state.apptSearch || '').trim().toLowerCase();
+        if (q) {
+          list = list.filter(
+            (a) =>
+              a.title.toLowerCase().includes(q) ||
+              a.customerName.toLowerCase().includes(q) ||
+              (a.company || '').toLowerCase().includes(q) ||
+              (a.orderRef || '').toLowerCase().includes(q) ||
+              (a.boardSwatch || '').toLowerCase().includes(q) ||
+              (a.postcode || '').toLowerCase().includes(q)
+          );
+        }
+
+        list.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+
+        const channelPills = ['ALL', 'Net Meeting', 'Showroom Visit', 'Site Measure', 'Phone / Trade Desk'];
+        const statusPills = ['ALL', 'Confirmed', 'Pending', 'Completed', 'Cancelled'];
+
+        const rowsHtml = list.length
+          ? list
+              .map((a) => {
+                const chBadge =
+                  a.channel === 'Net Meeting'
+                    ? 'bg-blue-50 text-blue-700 border-blue-200'
+                    : a.channel === 'Showroom Visit'
+                    ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                    : a.channel === 'Site Measure'
+                    ? 'bg-amber-50 text-amber-800 border-amber-200'
+                    : 'bg-slate-100 text-slate-700 border-slate-200';
+                const stBadge =
+                  a.status === 'Confirmed'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : a.status === 'Pending'
+                    ? 'bg-amber-100 text-amber-800'
+                    : a.status === 'Completed'
+                    ? 'bg-slate-200 text-slate-800'
+                    : 'bg-rose-100 text-rose-800';
+
+                return `
+              <tr class="border-t border-[#E5E9F0] hover:bg-[#FAFBFD] transition">
+                <td class="py-3 px-3.5 whitespace-nowrap tabular-nums">
+                  <div class="font-mono text-xs font-bold text-[#0F172A]">${escapeHtml(a.date)}</div>
+                  <div class="font-mono text-xs font-semibold text-blue-700">${escapeHtml(a.time)} (${Number(a.duration) || 45}m)</div>
+                </td>
+                <td class="py-3 px-3">
+                  <div class="font-bold text-xs sm:text-sm text-[#0F172A]">${escapeHtml(a.title)}</div>
+                  <div class="text-xs text-[#475569]">${escapeHtml(a.customerName)}${a.company ? ' · ' + escapeHtml(a.company) : ''}</div>
+                  <div class="text-[11px] font-mono text-[#64748B]">${escapeHtml(a.orderRef || 'No Ref')} &middot; ${escapeHtml(a.postcode || '')}</div>
+                </td>
+                <td class="py-3 px-3 whitespace-nowrap space-y-1">
+                  <div><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${chBadge}">${escapeHtml(a.channel)}</span></div>
+                  <div><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${stBadge}">${escapeHtml(a.status)}</span></div>
+                </td>
+                <td class="py-3 px-3">
+                  <div class="text-xs font-semibold text-[#0F172A]">${escapeHtml(a.estimator)}</div>
+                  <div class="text-[11px] text-[#475569] max-w-[230px] truncate" title="${escapeHtml(a.boardSwatch || '')}">${escapeHtml(a.boardSwatch || '')}</div>
+                </td>
+                <td class="py-3 px-3 whitespace-nowrap no-print">
+                  ${
+                    a.channel === 'Net Meeting'
+                      ? `<button type="button" data-launch-net-appt="${escapeHtml(a.id)}" class="px-3 py-1.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold cursor-pointer">
+                          Launch Net Room
+                        </button>`
+                      : `<span class="text-[11px] text-[#64748B]">${escapeHtml(a.locationNote || 'Workshop')}</span>`
+                  }
+                </td>
+                <td class="py-3 px-3.5 text-right whitespace-nowrap no-print">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button type="button" data-send-appt-reminder="${escapeHtml(a.id)}" class="px-2.5 py-1.5 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-100 text-xs font-semibold text-[#0F172A] cursor-pointer">
+                      SMTP Remind
+                    </button>
+                    <button type="button" data-download-ics="${escapeHtml(a.id)}" title="Download .ICS Calendar File" class="px-2.5 py-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-semibold cursor-pointer">
+                      .ICS
+                    </button>
+                    <a href="${escapeHtml(buildGoogleCalendarUrl(a))}" target="_blank" rel="noopener noreferrer" title="Add to Google Calendar" class="px-2.5 py-1.5 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-100 text-xs font-semibold text-[#0F172A]">
+                      + GCal
+                    </a>
+                    <button type="button" data-inspect-appt="${escapeHtml(a.id)}" class="px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                      Manage
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+              })
+              .join('')
+          : `<tr><td colspan="6" class="py-8 px-4 text-center text-xs text-[#64748B]">No appointments match your active filters.</td></tr>`;
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">
+                  ${forceShowroomOnly ? 'Showroom Consultations & UK Site Measure Visits' : "Workshop Schedule, Interactive Calendar & Booking Queue"}
+                </h2>
+                <p class="text-xs text-[#64748B]">
+                  Click any calendar day or <strong>+ Add</strong> to book directly onto that date, or export <strong>.ICS / Google Calendar</strong> invites &middot; Showing <span class="font-mono font-bold text-[#0F172A] tabular-nums">${list.length}</span> booking(s).
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                <button type="button" data-quick-add-date="${escapeHtml(state.selectedDate)}" class="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold cursor-pointer">
+                  + Add on Calendar (${escapeHtml(state.selectedDate)})
+                </button>
+                <button type="button" id="btnOpenComposerFromSchedule" class="px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-50 text-[#0F172A] text-xs font-semibold cursor-pointer">
+                  Full Composer
+                </button>
+              </div>
+            </div>
+
+            ${!forceShowroomOnly ? renderInteractiveCalendarGridHtml() : ''}
+
+            ${
+              !forceShowroomOnly
+                ? `<div class="flex flex-wrap items-center gap-1.5 no-print">
+                    ${channelPills
+                      .map(
+                        (ch) => `
+                      <button
+                        type="button"
+                        data-appt-ch-pill="${escapeHtml(ch)}"
+                        class="px-3 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer ${
+                          state.apptChannelFilter === ch
+                            ? 'bg-[#0F172A] text-white border-[#0F172A]'
+                            : 'bg-[#FAFBFD] text-[#334155] border-[#E5E9F0] hover:bg-slate-100'
+                        }"
+                      >
+                        ${escapeHtml(ch === 'ALL' ? 'All Channels' : ch)}
+                      </button>
+                    `
+                      )
+                      .join('')}
+                  </div>`
+                : ''
+            }
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+              <div class="relative flex-1 max-w-md">
+                <svg class="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input
+                  id="apptTableSearchInput"
+                  type="text"
+                  value="${escapeHtml(state.apptSearch)}"
+                  placeholder="Search customer, cutlist ref (CLIST / PC26-), board decor..."
+                  class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E5E9F0] bg-[#FAFBFD] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 text-xs sm:text-sm text-[#0F172A]"
+                />
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${statusPills
+                  .map(
+                    (st) => `
+                  <button
+                    type="button"
+                    data-appt-st-pill="${escapeHtml(st)}"
+                    class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                      state.apptStatusFilter === st
+                        ? 'bg-blue-600 text-white border-blue-600'
+                        : 'bg-[#FAFBFD] text-[#475569] border-[#E5E9F0] hover:bg-slate-100'
+                    }"
+                  >
+                    ${escapeHtml(st === 'ALL' ? 'All Statuses' : st)}
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <div class="w-full overflow-x-auto rounded-2xl border border-[#E5E9F0]">
+              <table class="w-full text-left border-collapse min-w-[960px] bg-white">
+                <thead class="bg-[#FAFBFD] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  <tr>
+                    <th class="py-2.5 px-3.5">Date &amp; Time</th>
+                    <th class="py-2.5 px-3">Appointment &amp; Customer</th>
+                    <th class="py-2.5 px-3">Channel &amp; Status</th>
+                    <th class="py-2.5 px-3">Specialist &amp; Board Spec</th>
+                    <th class="py-2.5 px-3 no-print">Net Room / Venue</th>
+                    <th class="py-2.5 px-3.5 text-right no-print">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      // SECTION 3: Built-In Net Meeting Studio (Video, Screen-Share CAD Nest & Board Swatches)
+      function renderNetMeetingStudioHtml() {
+        const room = state.netRoom;
+        const linkedAppt =
+          state.appointments.find((a) => a.id === room.linkedApptId) ||
+          state.appointments.find((a) => a.channel === 'Net Meeting') ||
+          state.appointments[0];
+
+        const netAppts = state.appointments.filter((a) => a.channel === 'Net Meeting');
+        const fullUrl = `https://meet.panelcraft.co.uk/${room.roomCode}`;
+
+        const swatchCatalog = [
+          { name: 'Egger H3303 Natural Hamilton Oak 18mm', color: '#B6895B', edge: '22×1mm ABS Match' },
+          { name: 'Cleaf S079 Navona Synchronized Pore 18mm', color: '#D8CFC2', edge: '22×2mm Heavy ABS' },
+          { name: 'Xylo Rovere Natural Synchronized 18mm', color: '#9F7449', edge: '22×1mm PUR Edge' },
+          { name: 'Kronospan 8685 Snow White 18mm MFC', color: '#F8FAFC', edge: '22×0.8mm ABS' },
+          { name: 'Saviola 100% Recycled Ecological Ash 25mm', color: '#7D746B', edge: '28×1mm ABS' },
+        ];
+        const activeSwatchObj = swatchCatalog.find((s) => s.name === room.activeSwatch) || swatchCatalog[0];
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4 no-print">
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-[#E5E9F0]">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+                    LIVE NET MEETING STUDIO
+                  </span>
+                  <span class="font-mono text-xs font-bold text-[#0F172A]">Room: ${escapeHtml(room.roomCode)}</span>
+                  ${
+                    room.recording
+                      ? '<span class="px-2 py-0.5 rounded bg-rose-600 text-white font-mono text-[10px] font-bold">REC CAD SESSION</span>'
+                      : ''
+                  }
+                </div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A] mt-1">
+                  Interactive CAD Cutlist &amp; Board Swatch Net Meeting Room
+                </h2>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="netRoomApptSelect" aria-label="Select Net Meeting Booking" class="px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-xs font-semibold text-[#0F172A]">
+                  ${netAppts
+                    .map(
+                      (a) =>
+                        `<option value="${escapeHtml(a.id)}" ${linkedAppt && a.id === linkedAppt.id ? 'selected' : ''}>${escapeHtml(a.id)} · ${escapeHtml(a.customerName)} (${escapeHtml(a.time)})</option>`
+                    )
+                    .join('')}
+                </select>
+                <button id="btnGenerateNewNetRoom" type="button" class="px-3 py-2 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] cursor-pointer">
+                  New Room ID
+                </button>
+                <button id="btnCopyNetRoomUrl" type="button" class="px-3.5 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                  Copy Invite Link
+                </button>
+                <button id="btnEmailNetInviteNow" type="button" class="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold cursor-pointer">
+                  Email Link via SMTP
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-4 items-stretch">
+              <!-- Left 2 Cols: CAD Screen-Share Stage & Video Tiles -->
+              <div class="xl:col-span-2 rounded-2xl border border-slate-800 bg-slate-950 text-white p-4 flex flex-col justify-between gap-4">
+                <!-- Top Stage Header -->
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded bg-blue-600 font-mono text-[11px] font-bold">
+                      ${room.screenSharing ? 'SCREEN SHARING: BEAM SAW NEST #2' : 'CAMERA STAGE'}
+                    </span>
+                    <span class="font-mono text-slate-300">${escapeHtml(fullUrl)}</span>
+                  </div>
+                  <span class="font-mono text-emerald-400">Encrypted WebRTC · 1080p CAD</span>
+                </div>
+
+                <!-- Interactive CAD Sheet & Swatch Screen-Share Canvas -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div class="md:col-span-2 rounded-xl border border-slate-700 bg-slate-900 p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between text-[11px]">
+                      <span class="font-mono font-bold text-blue-300">${escapeHtml(room.sharedCutlistRef)}</span>
+                      <span class="font-mono text-slate-400">2800 × 2070 × 18mm</span>
+                    </div>
+                    <!-- Visual Beam Saw Nest Diagram -->
+                    <div class="w-full h-36 rounded-lg border border-slate-600 p-2 grid grid-cols-4 grid-rows-2 gap-1.5" style="background-color: #1e293b;">
+                      <div class="col-span-2 row-span-2 rounded border border-amber-300/70 p-2 flex flex-col justify-between text-[10px]" style="background-color: ${escapeHtml(activeSwatchObj.color)}; color: #0F172A;">
+                        <span class="font-mono font-extrabold bg-white/85 px-1.5 py-0.5 rounded w-fit">P01 · 2150×596</span>
+                        <span class="font-bold bg-white/85 px-1.5 py-0.5 rounded w-fit">Tall Larder Door (Grain Lock)</span>
+                      </div>
+                      <div class="col-span-2 rounded border border-amber-300/70 p-1.5 flex items-center justify-between text-[10px]" style="background-color: ${escapeHtml(activeSwatchObj.color)}; color: #0F172A;">
+                        <span class="font-mono font-bold bg-white/85 px-1.5 py-0.5 rounded">P02 · 890×580</span>
+                        <span class="font-semibold bg-white/85 px-1.5 py-0.5 rounded">${escapeHtml(activeSwatchObj.edge)}</span>
+                      </div>
+                      <div class="rounded border border-amber-300/70 p-1.5 flex flex-col justify-between text-[10px]" style="background-color: ${escapeHtml(activeSwatchObj.color)}; color: #0F172A;">
+                        <span class="font-mono font-bold bg-white/85 px-1 rounded w-fit">P03</span>
+                        <span class="font-semibold bg-white/85 px-1 rounded w-fit">Shelf</span>
+                      </div>
+                      <div class="rounded border border-dashed border-emerald-400 bg-emerald-950/70 p-1.5 flex flex-col justify-between text-[10px] text-emerald-300">
+                        <span class="font-mono font-bold">OFFCUT</span>
+                        <span>620×410mm Saved</span>
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+                      <span>Active Board: <strong class="text-white">${escapeHtml(activeSwatchObj.name)}</strong></span>
+                      <span class="font-mono text-emerald-400">${escapeHtml(activeSwatchObj.edge)}</span>
+                    </div>
+                  </div>
+
+                  <!-- Participant Video Tiles -->
+                  <div class="space-y-2.5 flex flex-col justify-between">
+                    <div class="rounded-xl border border-slate-700 bg-slate-900 p-3 flex-1 flex flex-col justify-between">
+                      <div class="flex items-center justify-between text-[10px]">
+                        <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">Workshop Host</span>
+                        <span class="font-mono text-slate-400">${room.camOff ? 'CAM OFF' : 'HD LIVE'}</span>
+                      </div>
+                      <div class="my-2 flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center font-bold text-xs">MV</div>
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold truncate">Marcus Vance</div>
+                          <div class="text-[11px] text-slate-400 truncate">Lead CAD &amp; Beam Saw</div>
+                        </div>
+                      </div>
+                      <div class="text-[10px] font-mono text-slate-400">${room.micMuted ? 'Mic Muted' : 'Mic Active · Clear'}</div>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-700 bg-slate-900 p-3 flex-1 flex flex-col justify-between">
+                      <div class="flex items-center justify-between text-[10px]">
+                        <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-semibold">Client Guest</span>
+                        <span class="font-mono text-emerald-400">CONNECTED</span>
+                      </div>
+                      <div class="my-2 flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-full bg-amber-600 flex items-center justify-center font-bold text-xs">
+                          ${escapeHtml((linkedAppt ? linkedAppt.customerName : 'Client').slice(0, 2).toUpperCase())}
+                        </div>
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold truncate">${escapeHtml(linkedAppt ? linkedAppt.customerName : 'Guest Client')}</div>
+                          <div class="text-[11px] text-slate-400 truncate">${escapeHtml(linkedAppt ? linkedAppt.company || 'DIY Client' : '')}</div>
+                        </div>
+                      </div>
+                      <div class="text-[10px] font-mono text-slate-400">Viewing Shared CAD</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bottom Media Control Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" data-net-toggle="micMuted" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${room.micMuted ? 'bg-rose-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-white'}">
+                      ${room.micMuted ? 'Unmute Mic' : 'Mute Mic'}
+                    </button>
+                    <button type="button" data-net-toggle="camOff" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${room.camOff ? 'bg-rose-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-white'}">
+                      ${room.camOff ? 'Start Camera' : 'Stop Camera'}
+                    </button>
+                    <button type="button" data-net-toggle="screenSharing" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${room.screenSharing ? 'bg-blue-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-white'}">
+                      ${room.screenSharing ? 'Sharing CAD Screen' : 'Share CAD Screen'}
+                    </button>
+                    <button type="button" data-net-toggle="recording" class="px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${room.recording ? 'bg-rose-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-white'}">
+                      ${room.recording ? 'Stop Recording' : 'Record Sign-Off'}
+                    </button>
+                  </div>
+
+                  <div class="flex items-center gap-1.5">
+                    <select id="netSwatchSelector" aria-label="Switch shared board swatch" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white">
+                      ${swatchCatalog
+                        .map(
+                          (sw) =>
+                            `<option value="${escapeHtml(sw.name)}" ${sw.name === room.activeSwatch ? 'selected' : ''}>${escapeHtml(sw.name)}</option>`
+                        )
+                        .join('')}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Col: Live Meeting Chat & CAD Sign-Off Stamp -->
+              <div class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 flex flex-col justify-between gap-3">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <h3 class="text-xs sm:text-sm font-bold text-[#0F172A]">Meeting Chat &amp; CAD Sign-Off</h3>
+                    <button id="btnStampCadApproval" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer">
+                      Stamp CAD Approved
+                    </button>
+                  </div>
+                  <div class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    ${room.chatMessages
+                      .map(
+                        (m) => `
+                      <div class="rounded-xl border border-[#E5E9F0] bg-white p-2.5 text-xs space-y-0.5">
+                        <div class="flex items-center justify-between text-[11px]">
+                          <strong class="text-[#0F172A]">${escapeHtml(m.sender)}</strong>
+                          <span class="font-mono text-[#64748B]">${escapeHtml(m.time)}</span>
+                        </div>
+                        <p class="text-[#334155] leading-snug">${escapeHtml(m.text)}</p>
+                      </div>
+                    `
+                      )
+                      .join('')}
+                  </div>
+                </div>
+
+                <form id="netMeetingChatForm" class="flex items-center gap-2 pt-2 border-t border-[#E5E9F0]">
+                  <input
+                    id="netChatInput"
+                    type="text"
+                    required
+                    placeholder="Send message or cutlist note in room..."
+                    class="flex-1 px-3 py-2 rounded-xl border border-[#DCE3EE] bg-white text-xs text-[#0F172A]"
+                  />
+                  <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                    Send
+                  </button>
+                </form>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      // SECTION 4: Dedicated Email Manager (3-Pane Outlook-Style Client)
+      function renderDedicatedEmailManagerHtml() {
+        const ms = state.mailState;
+        const folders = [
+          { id: 'INBOX', label: 'Inbox', count: state.emails.filter((m) => m.folder === 'INBOX').length },
+          { id: 'SENT', label: 'Sent', count: state.emails.filter((m) => m.folder === 'SENT').length },
+          { id: 'DRAFTS', label: 'Drafts', count: state.emails.filter((m) => m.folder === 'DRAFTS').length },
+          { id: 'INVITES', label: 'Meeting Invites', count: state.emails.filter((m) => m.isInvite).length },
+          { id: 'QUOTES', label: 'Cutlist Quotes', count: state.emails.filter((m) => m.folder === 'QUOTES').length },
+          { id: 'ARCHIVE', label: 'Archive / Trash', count: state.emails.filter((m) => m.folder === 'ARCHIVE').length },
+        ];
+
+        let filtered = state.emails.slice();
+        if (ms.activeFolder === 'INVITES') {
+          filtered = filtered.filter((m) => Boolean(m.isInvite) && m.folder !== 'ARCHIVE');
+        } else {
+          filtered = filtered.filter((m) => m.folder === ms.activeFolder);
+        }
+
+        const q = (ms.searchQuery || '').trim().toLowerCase();
+        if (q) {
+          filtered = filtered.filter(
+            (m) =>
+              m.subject.toLowerCase().includes(q) ||
+              m.fromName.toLowerCase().includes(q) ||
+              m.fromEmail.toLowerCase().includes(q) ||
+              m.body.toLowerCase().includes(q) ||
+              (m.tagRef || '').toLowerCase().includes(q)
+          );
+        }
+
+        const activeMail =
+          filtered.find((m) => m.id === ms.selectedMailId) ||
+          filtered[0] ||
+          null;
+
+        const messageListHtml = filtered.length
+          ? filtered
+              .map((m) => {
+                const isSel = activeMail && activeMail.id === m.id;
+                return `
+              <div
+                data-select-mail="${escapeHtml(m.id)}"
+                class="p-3 border-b border-[#E5E9F0] cursor-pointer transition ${
+                  isSel ? 'bg-blue-50/70 border-l-4 border-l-[#2563EB]' : 'hover:bg-[#FAFBFD] bg-white'
+                }"
+              >
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    ${m.unread ? '<span class="w-2 h-2 rounded-full bg-blue-600 shrink-0"></span>' : ''}
+                    <span class="${m.unread ? 'font-bold text-[#0F172A]' : 'font-semibold text-[#334155]'} truncate">${escapeHtml(m.fromName)}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-star-mail="${escapeHtml(m.id)}" aria-label="Star email" class="text-xs cursor-pointer ${m.starred ? 'text-amber-500' : 'text-slate-300 hover:text-amber-400'}">&#9733;</button>
+                    <span class="font-mono text-[11px] text-[#64748B]">${escapeHtml(m.timestamp)}</span>
+                  </div>
+                </div>
+                <div class="text-xs ${m.unread ? 'font-bold text-[#0F172A]' : 'font-medium text-[#334155]'} truncate mt-0.5">
+                  ${escapeHtml(m.subject)}
+                </div>
+                <div class="text-[11px] text-[#64748B] truncate mt-0.5">${escapeHtml(m.preview)}</div>
+                ${
+                  m.tagRef
+                    ? `<div class="mt-1"><span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(m.tagRef)}</span></div>`
+                    : ''
+                }
+              </div>
+            `;
+              })
+              .join('')
+          : `<div class="p-6 text-center text-xs text-[#64748B]">No messages in ${escapeHtml(ms.activeFolder)}.</div>`;
+
+        const readingPaneHtml = activeMail
+          ? `
+            <div class="p-4 flex flex-col justify-between h-full gap-4">
+              <div class="space-y-3">
+                <!-- Outlook Action Toolbar -->
+                <div class="flex flex-wrap items-center gap-1.5 pb-2 border-b border-[#E5E9F0]">
+                  <button type="button" data-mail-action="REPLY:${escapeHtml(activeMail.id)}" class="px-3 py-1.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">Reply</button>
+                  <button type="button" data-mail-action="REPLY_ALL:${escapeHtml(activeMail.id)}" class="px-3 py-1.5 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-50 text-xs font-semibold cursor-pointer">Reply All</button>
+                  <button type="button" data-mail-action="FORWARD:${escapeHtml(activeMail.id)}" class="px-3 py-1.5 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-50 text-xs font-semibold cursor-pointer">Forward</button>
+                  <button type="button" data-mail-to-appt="${escapeHtml(activeMail.id)}" class="px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold cursor-pointer">
+                    Add to Calendar / Appointment
+                  </button>
+                  <button type="button" data-mail-to-net="${escapeHtml(activeMail.id)}" class="px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-semibold cursor-pointer">
+                    Schedule Net Meeting
+                  </button>
+                  <button type="button" data-mail-download-ics="${escapeHtml(activeMail.id)}" class="px-3 py-1.5 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] cursor-pointer">
+                    Download .ICS Invite
+                  </button>
+                  <button type="button" data-toggle-read-mail="${escapeHtml(activeMail.id)}" class="px-2.5 py-1.5 rounded-xl border border-[#E5E9F0] bg-white hover:bg-slate-50 text-xs font-medium cursor-pointer">
+                    Mark ${activeMail.unread ? 'Read' : 'Unread'}
+                  </button>
+                  <button type="button" data-archive-mail="${escapeHtml(activeMail.id)}" class="px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-medium cursor-pointer">
+                    Archive
+                  </button>
+                </div>
+
+                <!-- Message Header -->
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm sm:text-base font-bold text-[#0F172A]">${escapeHtml(activeMail.subject)}</h3>
+                    ${
+                      activeMail.tagRef
+                        ? `<span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">${escapeHtml(activeMail.tagRef)}</span>`
+                        : ''
+                    }
+                  </div>
+                  <div class="text-xs text-[#475569] flex flex-wrap items-center justify-between gap-2">
+                    <span>From: <strong class="text-[#0F172A]">${escapeHtml(activeMail.fromName)}</strong> &lt;<span class="font-mono">${escapeHtml(activeMail.fromEmail)}</span>&gt;</span>
+                    <span class="font-mono text-[11px] text-[#64748B]">${escapeHtml(activeMail.timestamp)}</span>
+                  </div>
+                  <div class="text-[11px] text-[#64748B]">To: <span class="font-mono">${escapeHtml(activeMail.toEmail)}</span></div>
+                </div>
+
+                <!-- Message Body -->
+                <div class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-4 text-xs sm:text-sm text-[#0F172A] whitespace-pre-line leading-relaxed">
+                  ${escapeHtml(activeMail.body)}
+                </div>
+              </div>
+
+              <!-- Quick Inline Outlook Reply Box -->
+              <form id="inlineQuickReplyForm" class="rounded-2xl border border-[#E5E9F0] bg-white p-3 space-y-2">
+                <input type="hidden" id="quickReplyMailId" value="${escapeHtml(activeMail.id)}" />
+                <div class="flex items-center justify-between text-[11px] text-[#64748B]">
+                  <span>Quick Reply to <strong class="text-[#0F172A]">${escapeHtml(activeMail.fromEmail)}</strong> via <span class="font-mono">${escapeHtml(state.smtpConfig.host)}</span></span>
+                  <span class="font-mono text-emerald-700">TLS 587</span>
+                </div>
+                <textarea
+                  id="quickReplyText"
+                  rows="2"
+                  required
+                  placeholder="Write a quick reply or paste Net Meeting room link..."
+                  class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] focus:bg-white text-xs text-[#0F172A]"
+                ></textarea>
+                <div class="flex items-center justify-between gap-2">
+                  <button type="button" id="btnInsertNetLinkInReply" class="px-2.5 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-800 text-[11px] font-semibold cursor-pointer">
+                    + Insert Net Room Link
+                  </button>
+                  <button type="submit" class="px-4 py-1.5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold cursor-pointer">
+                    Send Quick Reply
+                  </button>
+                </div>
+              </form>
+            </div>
+          `
+          : `<div class="p-8 text-center text-xs text-[#64748B]">Select an email from the list to read or reply.</div>`;
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card overflow-hidden no-print">
+            <!-- Top Outlook Ribbon -->
+            <div class="px-5 py-3.5 border-b border-[#E5E9F0] bg-[#FAFBFD] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Dedicated Workshop Email Manager (Outlook View)</h2>
+                <p class="text-xs text-[#64748B]">Connected to <span class="font-mono font-semibold text-[#0F172A]">${escapeHtml(state.smtpConfig.username)}</span> &middot; Convert client emails into appointments or Net Meetings in 1 click.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input
+                  id="mailSearchInput"
+                  type="text"
+                  value="${escapeHtml(ms.searchQuery)}"
+                  placeholder="Search mail, sender, CLIST..."
+                  class="px-3 py-1.5 rounded-xl border border-[#DCE3EE] bg-white text-xs text-[#0F172A]"
+                />
+                <button id="btnOpenMailCompose" type="button" class="px-3.5 py-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold cursor-pointer">
+                  + New Email
+                </button>
+              </div>
+            </div>
+
+            <!-- 3-Pane Split Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[430px]">
+              <!-- Pane 1: Mail Folders -->
+              <div class="lg:col-span-2 border-b lg:border-b-0 lg:border-r border-[#E5E9F0] bg-[#FAFBFD] p-2.5 space-y-1">
+                ${folders
+                  .map(
+                    (f) => `
+                  <button
+                    type="button"
+                    data-mail-folder="${escapeHtml(f.id)}"
+                    class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition cursor-pointer ${
+                      ms.activeFolder === f.id
+                        ? 'bg-[#0F172A] text-white font-semibold'
+                        : 'text-[#334155] hover:bg-slate-200/60 font-medium'
+                    }"
+                  >
+                    <span class="truncate">${escapeHtml(f.label)}</span>
+                    <span class="font-mono text-[11px] px-1.5 py-0.2 rounded tabular-nums ${
+                      ms.activeFolder === f.id ? 'bg-white/20 text-white' : 'bg-white text-slate-700 border border-[#E5E9F0]'
+                    }">${f.count}</span>
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+
+              <!-- Pane 2: Message List -->
+              <div class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[#E5E9F0] max-h-[520px] overflow-y-auto">
+                ${messageListHtml}
+              </div>
+
+              <!-- Pane 3: Reading & Reply Pane -->
+              <div class="lg:col-span-6 bg-white">
+                ${readingPaneHtml}
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      // SECTION 5: SMTP Server & Automated Email Template Configurator
+      function renderSmtpConfigSectionHtml() {
+        const sm = state.smtpConfig;
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-5 no-print">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E5E9F0]">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">SMTP Server &amp; Automated Dispatch Settings</h2>
+                <p class="text-xs text-[#64748B]">Configure outgoing workshop mail relay, TLS encryption, DKIM/SPF authentication, and automated appointment templates.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btnTestSmtpConnection" type="button" class="px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-semibold cursor-pointer">
+                  Test SMTP Connection
+                </button>
+              </div>
+            </div>
+
+            <form id="smtpSettingsForm" class="grid grid-cols-1 xl:grid-cols-3 gap-5 text-xs">
+              <!-- Col 1 & 2: Server Credentials & Triggers -->
+              <div class="xl:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="smtpHost" class="block font-semibold text-[#334155] mb-1">SMTP Outgoing Host *</label>
+                  <input id="smtpHost" type="text" required value="${escapeHtml(sm.host)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label for="smtpPort" class="block font-semibold text-[#334155] mb-1">Port</label>
+                    <select id="smtpPort" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]">
+                      <option value="587" ${Number(sm.port) === 587 ? 'selected' : ''}>587 (TLS)</option>
+                      <option value="465" ${Number(sm.port) === 465 ? 'selected' : ''}>465 (SSL)</option>
+                      <option value="25" ${Number(sm.port) === 25 ? 'selected' : ''}>25 (Relay)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="smtpEncryption" class="block font-semibold text-[#334155] mb-1">Security</label>
+                    <select id="smtpEncryption" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]">
+                      <option value="STARTTLS" ${sm.encryption === 'STARTTLS' ? 'selected' : ''}>STARTTLS</option>
+                      <option value="SSL/TLS" ${sm.encryption === 'SSL/TLS' ? 'selected' : ''}>SSL/TLS</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label for="smtpUsername" class="block font-semibold text-[#334155] mb-1">SMTP Username / Mailbox *</label>
+                  <input id="smtpUsername" type="email" required value="${escapeHtml(sm.username)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]" />
+                </div>
+                <div>
+                  <label for="smtpPassword" class="block font-semibold text-[#334155] mb-1">App Password / Token</label>
+                  <input id="smtpPassword" type="password" value="${escapeHtml(sm.passwordMask)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]" />
+                </div>
+                <div>
+                  <label for="smtpFromName" class="block font-semibold text-[#334155] mb-1">Sender Display Name</label>
+                  <input id="smtpFromName" type="text" value="${escapeHtml(sm.fromName)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-sm text-[#0F172A]" />
+                </div>
+                <div>
+                  <label for="smtpReplyTo" class="block font-semibold text-[#334155] mb-1">Reply-To Address</label>
+                  <input id="smtpReplyTo" type="email" value="${escapeHtml(sm.replyTo)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]" />
+                </div>
+
+                <!-- Automated Triggers -->
+                <div class="sm:col-span-2 rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-3.5 space-y-2">
+                  <div class="font-bold text-[#0F172A]">Automated Workshop Dispatch Triggers</div>
+                  <div class="flex flex-wrap items-center gap-5">
+                    <label class="inline-flex items-center gap-2 font-medium text-[#334155] cursor-pointer">
+                      <input id="smtpAutoConfirm" type="checkbox" ${sm.autoConfirmBooking ? 'checked' : ''} class="w-4 h-4 rounded text-blue-600" />
+                      <span>Send Booking Confirmation on Create</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 font-medium text-[#334155] cursor-pointer">
+                      <input id="smtpAutoNetInvite" type="checkbox" ${sm.autoNetInvite ? 'checked' : ''} class="w-4 h-4 rounded text-blue-600" />
+                      <span>Include Net Meeting URL &amp; .ICS</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 font-medium text-[#334155] cursor-pointer">
+                      <input id="smtpAutoReminder" type="checkbox" ${sm.auto24hReminder ? 'checked' : ''} class="w-4 h-4 rounded text-blue-600" />
+                      <span>24-Hour Prior Appointment Reminder</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="sm:col-span-2 flex justify-end">
+                  <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+                    Save SMTP &amp; Template Settings
+                  </button>
+                </div>
+              </div>
+
+              <!-- Col 3: Diagnostic Console & Templates -->
+              <div class="space-y-3">
+                <div class="rounded-2xl border border-slate-800 bg-slate-950 text-slate-200 p-3.5 font-mono text-[11px] space-y-1.5">
+                  <div class="text-emerald-400 font-bold">SMTP DIAGNOSTIC TELEMETRY</div>
+                  <div>HOST: ${escapeHtml(sm.host)}:${Number(sm.port)}</div>
+                  <div>AUTH: DKIM=PASS · SPF=PASS · DMARC=ALIGNED</div>
+                  <div id="smtpDiagnosticLine" class="text-blue-300">STATUS: ${escapeHtml(sm.lastTestStatus)}</div>
+                </div>
+
+                <div class="rounded-2xl border border-[#E5E9F0] bg-[#FAFBFD] p-3.5 space-y-2">
+                  <label for="smtpTplConfirm" class="block font-bold text-[#0F172A]">Booking Confirmation Template</label>
+                  <textarea id="smtpTplConfirm" rows="2" class="w-full px-2.5 py-1.5 rounded-xl border border-[#DCE3EE] bg-white text-[11px] text-[#0F172A]">${escapeHtml(sm.templates.bookingConfirm)}</textarea>
+                  <label for="smtpTplNet" class="block font-bold text-[#0F172A]">Net Meeting Invite Template</label>
+                  <textarea id="smtpTplNet" rows="2" class="w-full px-2.5 py-1.5 rounded-xl border border-[#DCE3EE] bg-white text-[11px] text-[#0F172A]">${escapeHtml(sm.templates.netMeetingInvite)}</textarea>
+                </div>
+              </div>
+            </form>
+          </section>
+        `;
+      }
+
+      // SECTION 6: Availability & Workshop Hours
+      function renderAvailabilityRulesHtml() {
+        const av = state.availability;
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-5 space-y-4 no-print">
+            <div class="pb-3 border-b border-[#E5E9F0]">
+              <h2 class="text-base sm:text-lg font-bold text-[#0F172A]">Workshop Availability, Showroom Bays &amp; Slot Rules</h2>
+              <p class="text-xs text-[#64748B]">Control appointment slot lengths, buffer intervals between CAD sessions, and Fenton showroom operating hours.</p>
+            </div>
+            <form id="availabilityRulesForm" class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+              <div>
+                <label for="avMonFri" class="block font-semibold text-[#334155] mb-1">Monday – Friday Hours</label>
+                <input id="avMonFri" type="text" value="${escapeHtml(av.monFriHours)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]" />
+              </div>
+              <div>
+                <label for="avSat" class="block font-semibold text-[#334155] mb-1">Saturday Showroom Hours</label>
+                <input id="avSat" type="text" value="${escapeHtml(av.saturdayHours)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]" />
+              </div>
+              <div>
+                <label for="avSlotMins" class="block font-semibold text-[#334155] mb-1">Default Slot &amp; Buffer</label>
+                <select id="avSlotMins" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] font-mono text-sm text-[#0F172A]">
+                  <option value="30" ${Number(av.slotDuration) === 30 ? 'selected' : ''}>30m Slot + 10m Buffer</option>
+                  <option value="45" ${Number(av.slotDuration) === 45 ? 'selected' : ''}>45m Slot + 15m Buffer</option>
+                  <option value="60" ${Number(av.slotDuration) === 60 ? 'selected' : ''}>60m Slot + 15m Buffer</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="avShowroomBay" class="block font-semibold text-[#334155] mb-1">Showroom &amp; Swatch Library Location</label>
+                <input id="avShowroomBay" type="text" value="${escapeHtml(av.showroomBay)}" class="w-full px-3 py-2 rounded-xl border border-[#DCE3EE] bg-[#FAFBFD] text-sm text-[#0F172A]" />
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+                  Save Availability Rules
+                </button>
+              </div>
+            </form>
+          </section>
+        `;
+      }
+
+      function renderPrintScheduleHtml() {
+        const rows = state.appointments
+          .map(
+            (a) => `
+          <tr class="border-t border-[#E5E9F0]">
+            <td class="py-2.5 px-3 font-mono text-xs font-bold">${escapeHtml(a.date)} ${escapeHtml(a.time)}</td>
+            <td class="py-2.5 px-3 text-xs font-bold">${escapeHtml(a.title)}</td>
+            <td class="py-2.5 px-3 text-xs">${escapeHtml(a.customerName)} (${escapeHtml(a.company || 'DIY')})</td>
+            <td class="py-2.5 px-3 text-xs font-semibold">${escapeHtml(a.channel)}</td>
+            <td class="py-2.5 px-3 font-mono text-xs">${escapeHtml(a.orderRef || '—')}</td>
+            <td class="py-2.5 px-3 text-xs">${escapeHtml(a.status)}</td>
+          </tr>
+        `
+          )
+          .join('');
+
+        return `
+          <section class="w-full bg-white rounded-2xl border border-[#E5E9F0] shadow-card p-6 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-[#E5E9F0]">
+              <div>
+                <h2 class="text-lg font-bold text-[#0F172A]">Workshop Appointments &amp; Net Meeting Schedule</h2>
+                <p class="text-xs text-[#64748B]">Panel Cutting &amp; Bespoke Joinery Workshop · Stoke-on-Trent, UK</p>
+              </div>
+              <div class="flex items-center gap-2 no-print">
+                <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-[#0F172A] text-white text-xs font-semibold cursor-pointer">Print Sheet</button>
+                <button type="button" id="btnExitPrintSheet" class="px-3.5 py-2 rounded-xl border border-[#E5E9F0] bg-white text-xs font-semibold cursor-pointer">Back to Workspace</button>
+              </div>
+            </div>
+            <div class="w-full overflow-x-auto rounded-xl border border-[#E5E9F0]">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-[#FAFBFD] text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  <tr>
+                    <th class="py-2.5 px-3">Date &amp; Time</th>
+                    <th class="py-2.5 px-3">Subject</th>
+                    <th class="py-2.5 px-3">Customer</th>
+                    <th class="py-2.5 px-3">Channel</th>
+                    <th class="py-2.5 px-3">Ref</th>
+                    <th class="py-2.5 px-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderWorkspace() {
+        const ws = document.getElementById('mainDynamicWorkspace');
+        if (!ws) return;
+
+        if (state.printMode) {
+          ws.innerHTML = renderPrintScheduleHtml();
+          return;
+        }
+
+        const sec = state.activeSection;
+        if (sec === 'NEW_APPOINTMENT') {
+          ws.innerHTML =
+            renderNewAppointmentComposerHtml() + renderScheduleSectionHtml(false);
+          return;
+        }
+        if (sec === 'SHOWROOM_VISITS') {
+          ws.innerHTML =
+            renderScheduleSectionHtml(true) + renderNewAppointmentComposerHtml();
+          return;
+        }
+        if (sec === 'AVAILABILITY_RULES') {
+          ws.innerHTML =
+            renderAvailabilityRulesHtml() + renderScheduleSectionHtml(false);
+          return;
+        }
+        if (sec === 'NET_MEETING_ROOM' || sec === 'NET_MEETING_LINKS') {
+          ws.innerHTML =
+            renderNetMeetingStudioHtml() + renderScheduleSectionHtml(false);
+          return;
+        }
+        if (sec === 'DEDICATED_MAIL' || sec === 'MAIL_SENT_INVITES') {
+          ws.innerHTML =
+            renderDedicatedEmailManagerHtml() + renderSmtpConfigSectionHtml();
+          return;
+        }
+        if (sec === 'SMTP_SERVER_CONFIG') {
+          ws.innerHTML =
+            renderSmtpConfigSectionHtml() + renderDedicatedEmailManagerHtml();
+          return;
+        }
+
+        // Default: TODAY_SCHEDULE -> Schedule + Net Meeting Studio + Dedicated Mail
+        ws.innerHTML =
+          renderScheduleSectionHtml(false) +
+          renderNetMeetingStudioHtml() +
+          renderDedicatedEmailManagerHtml();
+      }
+
+      function renderAll() {
+        updateHeaderAndSidebarIndicators();
+        updateUndoUi();
+        renderSideNavigation();
+        renderWorkspace();
+      }
+
+      function openAppointmentDrawer(apptId) {
+        const appt = state.appointments.find((a) => a.id === apptId) || state.appointments[0];
+        if (!appt) return;
+        state.selectedApptId = appt.id;
+
+        document.getElementById('drwApptIdInput').value = appt.id;
+        document.getElementById('drwApptIdBadge').textContent = appt.id;
+        document.getElementById('drwApptChannelBadge').textContent = appt.channel;
+        document.getElementById('drwApptStatusBadge').textContent = appt.status;
+        document.getElementById('drwApptHeading').textContent = `${appt.title} — ${appt.customerName}`;
+        const gcalLink = document.getElementById('btnDrawerGoogleCal');
+        if (gcalLink) gcalLink.href = buildGoogleCalendarUrl(appt);
+        document.getElementById('drwMeetingLinkText').textContent =
+          appt.meetingUrl || `https://meet.panelcraft.co.uk/${state.netRoom.roomCode}`;
+
+        document.getElementById('drwTitle').value = appt.title || '';
+        document.getElementById('drwCustomerName').value = appt.customerName || '';
+        document.getElementById('drwCompany').value = appt.company || '';
+        document.getElementById('drwEmail').value = appt.email || '';
+        document.getElementById('drwPhone').value = appt.phone || '';
+        document.getElementById('drwChannel').value = appt.channel || 'Net Meeting';
+        document.getElementById('drwStatus').value = appt.status || 'Confirmed';
+        document.getElementById('drwDate').value = appt.date || '2026-12-12';
+        document.getElementById('drwTime').value = appt.time || '10:00';
+        document.getElementById('drwDuration').value = String(appt.duration || 45);
+        document.getElementById('drwOrderRef').value = appt.orderRef || '';
+        document.getElementById('drwBoardSwatch').value = appt.boardSwatch || '';
+        document.getElementById('drwNotes').value = appt.notes || '';
+
+        document.getElementById('apptDrawerBackdrop')?.classList.remove('hidden');
+        document.getElementById('apptInspectorDrawer')?.classList.remove('translate-x-full');
+      }
+
+      function closeAppointmentDrawer() {
+        document.getElementById('apptDrawerBackdrop')?.classList.add('hidden');
+        document.getElementById('apptInspectorDrawer')?.classList.add('translate-x-full');
+      }
+
+      function openMailComposeModal(opts) {
+        const cfg = opts || {};
+        document.getElementById('composeModalHeading').textContent = cfg.heading || 'New Workshop Email';
+        document.getElementById('cmpMailTo').value = cfg.to || '';
+        document.getElementById('cmpMailSubject').value = cfg.subject || '';
+        document.getElementById('cmpMailTag').value = cfg.tag || '';
+        document.getElementById('cmpMailBody').value = cfg.body || '';
+        document.getElementById('cmpModalNetCode').textContent = state.netRoom.roomCode;
+        document.getElementById('cmpMailAttachNetLink').checked = Boolean(cfg.attachNet);
+
+        const back = document.getElementById('mailComposeBackdrop');
+        back?.classList.remove('hidden');
+        back?.classList.add('flex');
+      }
+
+      function closeMailComposeModal() {
+        const back = document.getElementById('mailComposeBackdrop');
+        back?.classList.add('hidden');
+        back?.classList.remove('flex');
+      }
+
+      function openCalendarQuickBookModal(dateStr) {
+        const d = dateStr || state.selectedDate || '2026-12-12';
+        state.selectedDate = d;
+        document.getElementById('calModalDateBadge').textContent = d;
+        document.getElementById('calModalDateInput').value = d;
+        document.getElementById('calModalCustomer').value = '';
+        document.getElementById('calModalEmail').value = '';
+        document.getElementById('calModalOrderRef').value = '';
+        const back = document.getElementById('calendarQuickBookBackdrop');
+        back?.classList.remove('hidden');
+        back?.classList.add('flex');
+        setTimeout(() => document.getElementById('calModalCustomer')?.focus(), 40);
+      }
+
+      function closeCalendarQuickBookModal() {
+        const back = document.getElementById('calendarQuickBookBackdrop');
+        back?.classList.add('hidden');
+        back?.classList.remove('flex');
+      }
+
+      function dispatchAutomatedSmtpEmail(toEmail, subject, body, tagRef, isInvite) {
+        state.emails.unshift({
+          id: 'EML-' + Math.floor(600 + Math.random() * 399),
+          folder: 'SENT',
+          fromName: state.smtpConfig.fromName,
+          fromEmail: state.smtpConfig.username,
+          toEmail,
+          subject,
+          preview: body.slice(0, 88) + '...',
+          body,
+          timestamp: nowStamp().split(' · ')[1] || 'Now',
+          unread: false,
+          starred: false,
+          tagRef: tagRef || '',
+          isInvite: Boolean(isInvite),
+        });
+      }
+
+      function bindAllEvents() {
+        // Header Buttons
+        document.getElementById('btnHeaderNewAppt')?.addEventListener('click', () => {
+          state.printMode = false;
+          state.activeSection = 'NEW_APPOINTMENT';
+          saveState();
+          renderAll();
+          setTimeout(() => document.getElementById('cmpCustomerName')?.focus(), 50);
+        });
+
+        document.getElementById('btnHeaderLaunchNet')?.addEventListener('click', () => {
+          state.printMode = false;
+          state.activeSection = 'NET_MEETING_ROOM';
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('btnHeaderComposeMail')?.addEventListener('click', () => {
+          openMailComposeModal({
+            heading: 'New Dedicated Workshop Email',
+            body: `Hi,\n\nFollowing up from PanelCraft Workshop regarding your panel cutting & edgebanding project.\n\nKind regards,\n${state.smtpConfig.fromName}`,
+          });
+        });
+
+        document.getElementById('btnHeaderSmtpBadge')?.addEventListener('click', () => {
+          state.printMode = false;
+          state.activeSection = 'SMTP_SERVER_CONFIG';
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('btnHeaderPrint')?.addEventListener('click', () => {
+          state.printMode = !state.printMode;
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('btnHeaderUndo')?.addEventListener('click', performUndo);
+        document.getElementById('appBannerUndoBtn')?.addEventListener('click', performUndo);
+        document.getElementById('appBannerCloseBtn')?.addEventListener('click', () => {
+          document.getElementById('appBannerContainer')?.classList.add('hidden');
+        });
+
+        document.getElementById('btnHeaderResetDemo')?.addEventListener('click', () => {
+          const prevUndo = state.undoStack.slice(0, 15);
+          const fresh = createDefaultState();
+          fresh.undoStack = [
+            {
+              label: 'Before Reset Demo',
+              appointments: cloneObj(state.appointments),
+              emails: cloneObj(state.emails),
+              smtpConfig: cloneObj(state.smtpConfig),
+              netRoom: cloneObj(state.netRoom),
+              availability: cloneObj(state.availability),
+            },
+            ...prevUndo,
+          ].slice(0, 15);
+          state = fresh;
+          saveState();
+          renderAll();
+          showBanner('Demo appointments, Net Meeting room, and emails restored (Undo available).', 'info', true);
+        });
+
+        // Side Menu Search & Navigation
+        document.getElementById('sideNavSearchInput')?.addEventListener('input', (e) => {
+          state.navSearch = e.target.value || '';
+          renderSideNavigation();
+        });
+
+        document.getElementById('sideNavContainer')?.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-side-nav]');
+          if (!btn) return;
+          const navId = btn.dataset.sideNav;
+          state.printMode = false;
+          state.activeSection = navId;
+          if (navId === 'MAIL_SENT_INVITES') {
+            state.mailState.activeFolder = 'SENT';
+          } else if (navId === 'DEDICATED_MAIL') {
+            state.mailState.activeFolder = 'INBOX';
+          }
+          saveState();
+          renderAll();
+        });
+
+        // Workspace Delegated Click Events
+        const ws = document.getElementById('mainDynamicWorkspace');
+        ws?.addEventListener('click', (e) => {
+          // Preset Selection in New Appointment Composer
+          const presetBtn = e.target.closest('[data-appt-preset]');
+          if (presetBtn) {
+            const pName = presetBtn.dataset.apptPreset;
+            state.composer.preset = pName;
+            if (pName === 'Showroom Board & Swatch Consult') {
+              state.composer.channel = 'Showroom Visit';
+              state.composer.duration = 60;
+              state.composer.boardSwatch = 'Cleaf S079 Navona + Xylo Rovere Synchronized';
+            } else if (pName === 'On-Site Laser Survey & Measure') {
+              state.composer.channel = 'Site Measure';
+              state.composer.duration = 90;
+              state.composer.boardSwatch = 'Kronospan 8685 Snow White 18mm Carcass';
+            } else if (pName === 'Trade Account & Material Review') {
+              state.composer.channel = 'Phone / Trade Desk';
+              state.composer.duration = 30;
+              state.composer.boardSwatch = 'Saviola 100% Recycled Ecological Ash 25mm';
+            } else {
+              state.composer.channel = 'Net Meeting';
+              state.composer.duration = 45;
+              state.composer.boardSwatch = 'Egger H3303 Natural Hamilton Oak 18mm + 22×1mm ABS';
+            }
+            renderWorkspace();
+            return;
+          }
+
+          if (e.target.closest('#btnOpenComposerFromSchedule')) {
+            state.activeSection = 'NEW_APPOINTMENT';
+            renderAll();
+            setTimeout(() => document.getElementById('cmpCustomerName')?.focus(), 50);
+            return;
+          }
+
+          // Calendar Month / Week / Day Interactions
+          if (e.target.closest('#btnCalPrevMonth')) {
+            if (state.calendarMonth === 0) {
+              state.calendarMonth = 11;
+              state.calendarYear -= 1;
+            } else {
+              state.calendarMonth -= 1;
+            }
+            renderWorkspace();
+            return;
+          }
+
+          if (e.target.closest('#btnCalNextMonth')) {
+            if (state.calendarMonth === 11) {
+              state.calendarMonth = 0;
+              state.calendarYear += 1;
+            } else {
+              state.calendarMonth += 1;
+            }
+            renderWorkspace();
+            return;
+          }
+
+          if (e.target.closest('#btnCalToday')) {
+            state.calendarYear = 2026;
+            state.calendarMonth = 11;
+            state.selectedDate = '2026-12-12';
+            renderWorkspace();
+            return;
+          }
+
+          const calViewBtn = e.target.closest('[data-cal-view]');
+          if (calViewBtn) {
+            state.calendarViewMode = calViewBtn.dataset.calView || 'MONTH';
+            renderWorkspace();
+            return;
+          }
+
+          const quickAddDateBtn = e.target.closest('[data-quick-add-date]');
+          if (quickAddDateBtn) {
+            e.stopPropagation();
+            openCalendarQuickBookModal(quickAddDateBtn.dataset.quickAddDate);
+            return;
+          }
+
+          const downloadIcsBtn = e.target.closest('[data-download-ics]');
+          if (downloadIcsBtn) {
+            e.stopPropagation();
+            const appt = state.appointments.find((a) => a.id === downloadIcsBtn.dataset.downloadIcs);
+            if (appt) {
+              downloadAppointmentIcsFile(appt);
+              showBanner(`Downloaded calendar invite ${appt.id}_${appt.date}.ics (Apple / Outlook / Google compatible).`, 'success', false);
+            }
+            return;
+          }
+
+          const inspBtn = e.target.closest('[data-inspect-appt]');
+          if (inspBtn) {
+            e.stopPropagation();
+            openAppointmentDrawer(inspBtn.dataset.inspectAppt);
+            return;
+          }
+
+          const selCalCell = e.target.closest('[data-select-cal-date]');
+          if (selCalCell) {
+            state.selectedDate = selCalCell.dataset.selectCalDate || state.selectedDate;
+            renderWorkspace();
+            return;
+          }
+
+          // Schedule Filters
+          const chPill = e.target.closest('[data-appt-ch-pill]');
+          if (chPill) {
+            state.apptChannelFilter = chPill.dataset.apptChPill || 'ALL';
+            saveState();
+            renderWorkspace();
+            return;
+          }
+
+          const stPill = e.target.closest('[data-appt-st-pill]');
+          if (stPill) {
+            state.apptStatusFilter = stPill.dataset.apptStPill || 'ALL';
+            saveState();
+            renderWorkspace();
+            return;
+          }
+
+          // Launch Net Room for specific Appointment
+          const launchNetBtn = e.target.closest('[data-launch-net-appt]');
+          if (launchNetBtn) {
+            const appt = state.appointments.find((a) => a.id === launchNetBtn.dataset.launchNetAppt);
+            if (appt) {
+              state.netRoom.linkedApptId = appt.id;
+              if (appt.meetingUrl) {
+                const slug = appt.meetingUrl.split('/').pop();
+                if (slug) state.netRoom.roomCode = slug;
+              }
+              if (appt.boardSwatch) state.netRoom.activeSwatch = appt.boardSwatch;
+              if (appt.orderRef) state.netRoom.sharedCutlistRef = `${appt.orderRef} · ${appt.customerName}`;
+              state.activeSection = 'NET_MEETING_ROOM';
+              saveState();
+              renderAll();
+              showBanner(`Joined Net Meeting Room for ${appt.customerName} (${appt.orderRef || appt.id}).`, 'info', false);
+            }
+            return;
+          }
+
+          // Send SMTP Reminder from Schedule Table
+          const remBtn = e.target.closest('[data-send-appt-reminder]');
+          if (remBtn) {
+            const appt = state.appointments.find((a) => a.id === remBtn.dataset.sendApptReminder);
+            if (!appt) return;
+            pushUndo(`Send SMTP reminder to ${appt.customerName}`);
+            const body = `Hi ${appt.customerName},\n\nThis is a friendly reminder for your ${appt.channel} (${appt.title}) scheduled on ${appt.date} at ${appt.time} (${appt.duration} mins) with ${appt.estimator}.\n${appt.meetingUrl ? 'Join Net Meeting: ' + appt.meetingUrl + '\n' : ''}\nBest regards,\n${state.smtpConfig.fromName}`;
+            dispatchAutomatedSmtpEmail(
+              appt.email,
+              `Reminder: ${appt.title} — ${appt.date} at ${appt.time}`,
+              body,
+              appt.orderRef,
+              true
+            );
+            saveState();
+            renderAll();
+            showBanner(`Sent SMTP reminder & invite to ${appt.email}.`, 'success', true);
+            return;
+          }
+
+          // Net Meeting Controls
+          const netToggleBtn = e.target.closest('[data-net-toggle]');
+          if (netToggleBtn) {
+            const key = netToggleBtn.dataset.netToggle;
+            state.netRoom[key] = !Boolean(state.netRoom[key]);
+            saveState();
+            renderWorkspace();
+            return;
+          }
+
+          if (e.target.closest('#btnGenerateNewNetRoom')) {
+            pushUndo('Generate new Net Meeting Room ID');
+            state.netRoom.roomCode = 'pc-cad-' + Math.floor(100 + Math.random() * 899);
+            saveState();
+            renderAll();
+            showBanner(`Generated new encrypted Net Meeting Room: ${state.netRoom.roomCode}`, 'info', true);
+            return;
+          }
+
+          if (e.target.closest('#btnCopyNetRoomUrl')) {
+            const url = `https://meet.panelcraft.co.uk/${state.netRoom.roomCode}`;
+            copyTextSafe(url);
+            showBanner(`Copied Net Meeting invite link: ${url}`, 'success', false);
+            return;
+          }
+
+          if (e.target.closest('#btnEmailNetInviteNow')) {
+            const appt =
+              state.appointments.find((a) => a.id === state.netRoom.linkedApptId) || state.appointments[0];
+            const url = `https://meet.panelcraft.co.uk/${state.netRoom.roomCode}`;
+            openMailComposeModal({
+              heading: 'Send Net Meeting Invite via SMTP',
+              to: appt ? appt.email : '',
+              subject: `Net Meeting Link: ${appt ? appt.title : 'CAD Cutlist Session'} (${state.netRoom.roomCode})`,
+              tag: appt ? appt.orderRef : state.netRoom.roomCode,
+              attachNet: true,
+              body: `Hi ${appt ? appt.customerName : 'there'},\n\nPlease join our live CAD & Cutlist Net Meeting room using the link below:\n${url}\n\nWe will screen-share your board layout (${state.netRoom.activeSwatch}) and verify edgebanding & drilling coordinates.\n\nKind regards,\n${state.smtpConfig.fromName}`,
+            });
+            return;
+          }
+
+          if (e.target.closest('#btnStampCadApproval')) {
+            pushUndo('Stamp CAD Approval in Net Meeting');
+            const stamp = nowStamp();
+            state.netRoom.chatMessages.push({
+              sender: 'SYSTEM · CAD SIGN-OFF',
+              time: stamp.split(' · ')[1] || 'Now',
+              text: `CAD Cutlist & Swatch (${state.netRoom.activeSwatch}) approved for Beam Saw production at ${stamp}.`,
+            });
+            const appt = state.appointments.find((a) => a.id === state.netRoom.linkedApptId);
+            if (appt) {
+              appt.notes = (appt.notes ? appt.notes + ' | ' : '') + `CAD Approved via Net Meeting (${stamp})`;
+            }
+            saveState();
+            renderWorkspace();
+            showBanner('Stamped CAD Cutlist Approval & logged to appointment notes.', 'success', true);
+            return;
+          }
+
+          // Dedicated Email Manager Interactions
+          const folderBtn = e.target.closest('[data-mail-folder]');
+          if (folderBtn) {
+            state.mailState.activeFolder = folderBtn.dataset.mailFolder || 'INBOX';
+            saveState();
+            renderWorkspace();
+            return;
+          }
+
+          const selectMailRow = e.target.closest('[data-select-mail]');
+          if (selectMailRow && !e.target.closest('[data-star-mail]')) {
+            const mId = selectMailRow.dataset.selectMail;
+            state.mailState.selectedMailId = mId;
+            const mail = state.emails.find((x) => x.id === mId);
+            if (mail && mail.unread) mail.unread = false;
+            saveState();
+            renderAll();
+            return;
+          }
+
+          const starBtn = e.target.closest('[data-star-mail]');
+          if (starBtn) {
+            const m = state.emails.find((x) => x.id === starBtn.dataset.starMail);
+            if (m) {
+              m.starred = !Boolean(m.starred);
+              saveState();
+              renderWorkspace();
+            }
+            return;
+          }
+
+          if (e.target.closest('#btnOpenMailCompose')) {
+            openMailComposeModal({
+              heading: 'New Dedicated Workshop Email',
+              body: `Hi,\n\nBest regards,\n${state.smtpConfig.fromName}`,
+            });
+            return;
+          }
+
+          const mailActBtn = e.target.closest('[data-mail-action]');
+          if (mailActBtn) {
+            const [mode, mId] = mailActBtn.dataset.mailAction.split(':');
+            const m = state.emails.find((x) => x.id === mId);
+            if (!m) return;
+            const prefix = mode === 'FORWARD' ? 'Fwd: ' : 'Re: ';
+            openMailComposeModal({
+              heading: mode === 'FORWARD' ? 'Forward Email' : mode === 'REPLY_ALL' ? 'Reply All' : 'Reply to Customer',
+              to: mode === 'FORWARD' ? '' : m.fromEmail,
+              subject: m.subject.startsWith(prefix) ? m.subject : prefix + m.subject,
+              tag: m.tagRef || '',
+              body: `\n\n--- On ${m.timestamp}, ${m.fromName} <${m.fromEmail}> wrote: ---\n${m.body}`,
+            });
+            return;
+          }
+
+          const mailToApptBtn = e.target.closest('[data-mail-to-appt]');
+          if (mailToApptBtn) {
+            const m = state.emails.find((x) => x.id === mailToApptBtn.dataset.mailToAppt);
+            if (!m) return;
+            state.composer.customerName = m.fromName;
+            state.composer.email = m.fromEmail;
+            state.composer.orderRef = m.tagRef || '';
+            state.composer.preset = 'Cutlist & CAD Sign-Off';
+            state.composer.channel = 'Showroom Visit';
+            state.composer.notes = `Booked from email: "${m.subject}"`;
+            state.activeSection = 'NEW_APPOINTMENT';
+            saveState();
+            renderAll();
+            showBanner(`Pre-filled appointment composer from ${m.fromName}'s email.`, 'info', false);
+            return;
+          }
+
+          const mailToNetBtn = e.target.closest('[data-mail-to-net]');
+          if (mailToNetBtn) {
+            const m = state.emails.find((x) => x.id === mailToNetBtn.dataset.mailToNet);
+            if (!m) return;
+            state.composer.customerName = m.fromName;
+            state.composer.email = m.fromEmail;
+            state.composer.orderRef = m.tagRef || '';
+            state.composer.preset = 'Cutlist & CAD Sign-Off';
+            state.composer.channel = 'Net Meeting';
+            state.composer.notes = `Net Meeting scheduled from email: "${m.subject}"`;
+            state.activeSection = 'NEW_APPOINTMENT';
+            saveState();
+            renderAll();
+            showBanner(`Ready to book Net Meeting for ${m.fromName}.`, 'info', false);
+            return;
+          }
+
+          const toggleReadBtn = e.target.closest('[data-toggle-read-mail]');
+          if (toggleReadBtn) {
+            const m = state.emails.find((x) => x.id === toggleReadBtn.dataset.toggleReadMail);
+            if (m) {
+              m.unread = !Boolean(m.unread);
+              saveState();
+              renderAll();
+            }
+            return;
+          }
+
+          const archMail = e.target.closest('[data-archive-mail]');
+          if (archMail) {
+            const m = state.emails.find((x) => x.id === archMail.dataset.archiveMail);
+            if (m) {
+              pushUndo(`Archive email ${m.id}`);
+              m.folder = 'ARCHIVE';
+              saveState();
+              renderAll();
+              showBanner('Moved email to Archive / Trash (Undo available).', 'info', true);
+            }
+            return;
+          }
+
+          const mailIcsBtn = e.target.closest('[data-mail-download-ics]');
+          if (mailIcsBtn) {
+            const m = state.emails.find((x) => x.id === mailIcsBtn.dataset.mailDownloadIcs);
+            if (m) {
+              const linkedAppt = state.appointments.find(
+                (a) => a.orderRef && m.tagRef && a.orderRef === m.tagRef
+              ) || {
+                id: m.id,
+                title: m.subject.replace(/^Re:\s*/i, ''),
+                customerName: m.fromName,
+                company: '',
+                channel: m.isInvite ? 'Net Meeting' : 'Showroom Visit',
+                date: state.selectedDate,
+                time: '11:00',
+                duration: 45,
+                orderRef: m.tagRef || '',
+                boardSwatch: 'Egger H3303 Natural Hamilton Oak 18mm',
+                meetingUrl: m.isInvite ? `https://meet.panelcraft.co.uk/${state.netRoom.roomCode}` : '',
+                notes: m.body.slice(0, 180),
+              };
+              downloadAppointmentIcsFile(linkedAppt);
+              showBanner(`Downloaded .ICS calendar invite from email "${m.subject}".`, 'success', false);
+            }
+            return;
+          }
+
+          if (e.target.closest('#btnInsertNetLinkInReply')) {
+            const ta = document.getElementById('quickReplyText');
+            if (ta) {
+              const link = `https://meet.panelcraft.co.uk/${state.netRoom.roomCode}`;
+              ta.value = (ta.value ? ta.value + '\n' : '') + `Join our live CAD Net Meeting room here: ${link}`;
+              ta.focus();
+            }
+            return;
+          }
+
+          // SMTP Test Button
+          if (e.target.closest('#btnTestSmtpConnection')) {
+            const host = document.getElementById('smtpHost')?.value || state.smtpConfig.host;
+            const port = document.getElementById('smtpPort')?.value || state.smtpConfig.port;
+            const msPing = Math.floor(28 + Math.random() * 24);
+            state.smtpConfig.lastTestStatus = `Connected · 250 2.0.0 OK (${msPing}ms TLS 1.3 via ${host}:${port})`;
+            saveState();
+            renderWorkspace();
+            showBanner(`SMTP Handshake Succeeded: ${state.smtpConfig.lastTestStatus}`, 'success', false);
+            return;
+          }
+
+          if (e.target.closest('#btnExitPrintSheet')) {
+            state.printMode = false;
+            saveState();
+            renderAll();
+          }
+        });
+
+        // Workspace Input Events (Live Composer Preview & Search)
+        ws?.addEventListener('change', (e) => {
+          if (e.target && e.target.id === 'chkFilterByCalDate') {
+            state.filterBySelectedDate = Boolean(e.target.checked);
+            renderWorkspace();
+            return;
+          }
+
+          if (e.target && e.target.id === 'netRoomApptSelect') {
+            const appt = state.appointments.find((a) => a.id === e.target.value);
+            if (appt) {
+              state.netRoom.linkedApptId = appt.id;
+              if (appt.boardSwatch) state.netRoom.activeSwatch = appt.boardSwatch;
+              if (appt.orderRef) state.netRoom.sharedCutlistRef = `${appt.orderRef} · ${appt.customerName}`;
+              saveState();
+              renderWorkspace();
+            }
+            return;
+          }
+
+          if (e.target && e.target.id === 'netSwatchSelector') {
+            state.netRoom.activeSwatch = e.target.value;
+            saveState();
+            renderWorkspace();
+            return;
+          }
+
+          if (['cmpChannel', 'cmpEstimator', 'cmpDate', 'cmpTime', 'cmpDuration'].includes(e.target?.id)) {
+            state.composer.channel = document.getElementById('cmpChannel')?.value || state.composer.channel;
+            state.composer.estimator = document.getElementById('cmpEstimator')?.value || state.composer.estimator;
+            state.composer.date = document.getElementById('cmpDate')?.value || state.composer.date;
+            state.composer.time = document.getElementById('cmpTime')?.value || state.composer.time;
+            state.composer.duration = Number(document.getElementById('cmpDuration')?.value) || 45;
+            renderWorkspace();
+          }
+        });
+
+        ws?.addEventListener('input', (e) => {
+          if (e.target && e.target.id === 'apptTableSearchInput') {
+            state.apptSearch = e.target.value || '';
+            renderWorkspace();
+            const inp = document.getElementById('apptTableSearchInput');
+            if (inp) {
+              inp.focus();
+              inp.setSelectionRange(inp.value.length, inp.value.length);
+            }
+            return;
+          }
+
+          if (e.target && e.target.id === 'mailSearchInput') {
+            state.mailState.searchQuery = e.target.value || '';
+            renderWorkspace();
+            const inp = document.getElementById('mailSearchInput');
+            if (inp) {
+              inp.focus();
+              inp.setSelectionRange(inp.value.length, inp.value.length);
+            }
+          }
+        });
+
+        // Workspace Form Submissions
+        ws?.addEventListener('submit', (e) => {
+          if (e.target && e.target.id === 'newAppointmentComposerForm') {
+            e.preventDefault();
+            const customerName = (document.getElementById('cmpCustomerName')?.value || '').trim();
+            const company = (document.getElementById('cmpCompany')?.value || '').trim();
+            const email = (document.getElementById('cmpEmail')?.value || '').trim();
+            const phone = (document.getElementById('cmpPhone')?.value || '').trim();
+            const postcode = (document.getElementById('cmpPostcode')?.value || '').trim().toUpperCase();
+            const channel = document.getElementById('cmpChannel')?.value || 'Net Meeting';
+            const estimator = document.getElementById('cmpEstimator')?.value || state.availability.defaultEstimator;
+            const date = document.getElementById('cmpDate')?.value || '2026-12-12';
+            const time = document.getElementById('cmpTime')?.value || '14:30';
+            const duration = Number(document.getElementById('cmpDuration')?.value) || 45;
+            const orderRef = (document.getElementById('cmpOrderRef')?.value || '').trim();
+            const boardSwatch = (document.getElementById('cmpBoardSwatch')?.value || '').trim();
+            const notes = (document.getElementById('cmpNotes')?.value || '').trim();
+            const sendSmtp = Boolean(document.getElementById('cmpSendSmtpConfirm')?.checked);
+
+            if (!customerName || !email) return;
+
+            pushUndo(`Create appointment for ${customerName}`);
+            const newId = 'APT-' + Math.floor(210 + Math.random() * 789);
+            const meetingUrl =
+              channel === 'Net Meeting' ? `https://meet.panelcraft.co.uk/${state.netRoom.roomCode}` : '';
+
+            const created = {
+              id: newId,
+              title: state.composer.preset || 'Workshop Consultation',
+              customerName,
+              company,
+              email,
+              phone,
+              postcode,
+              channel,
+              date,
+              time,
+              duration,
+              status: 'Confirmed',
+              estimator,
+              orderRef,
+              boardSwatch,
+              meetingUrl,
+              locationNote:
+                channel === 'Net Meeting'
+                  ? 'Online Net Meeting Room'
+                  : channel === 'Showroom Visit'
+                  ? state.availability.showroomBay
+                  : `Site / Desk (${postcode || 'UK'})`,
+              notes,
+            };
+
+            state.appointments.unshift(created);
+            if (channel === 'Net Meeting') state.netRoom.linkedApptId = newId;
+
+            if (sendSmtp) {
+              const mailBody = `Hi ${customerName},\n\nYour ${channel} (${created.title}) is confirmed for ${date} at ${time} (${duration} mins) with ${estimator}.\n${meetingUrl ? 'Net Meeting Link: ' + meetingUrl + '\n' : ''}Board Spec: ${boardSwatch}\nReference: ${orderRef || newId}\n\nKind regards,\n${state.smtpConfig.fromName}`;
+              dispatchAutomatedSmtpEmail(
+                email,
+                `Confirmed: ${created.title} (${date} at ${time})`,
+                mailBody,
+                orderRef || newId,
+                channel === 'Net Meeting'
+              );
+            }
+
+            state.activeSection = 'TODAY_SCHEDULE';
+            saveState();
+            renderAll();
+            showBanner(
+              `Scheduled ${channel} for ${customerName} on ${date} at ${time}${sendSmtp ? ' & sent SMTP confirmation' : ''}.`,
+              'success',
+              true
+            );
+            return;
+          }
+
+          if (e.target && e.target.id === 'netMeetingChatForm') {
+            e.preventDefault();
+            const inp = document.getElementById('netChatInput');
+            const text = (inp?.value || '').trim();
+            if (!text) return;
+            state.netRoom.chatMessages.push({
+              sender: 'Marcus Vance (Workshop)',
+              time: nowStamp().split(' · ')[1] || 'Now',
+              text,
+            });
+            saveState();
+            renderWorkspace();
+            return;
+          }
+
+          if (e.target && e.target.id === 'inlineQuickReplyForm') {
+            e.preventDefault();
+            const mId = document.getElementById('quickReplyMailId')?.value;
+            const replyText = (document.getElementById('quickReplyText')?.value || '').trim();
+            const orig = state.emails.find((x) => x.id === mId);
+            if (!orig || !replyText) return;
+            pushUndo(`Reply to ${orig.fromName}`);
+            dispatchAutomatedSmtpEmail(
+              orig.fromEmail,
+              orig.subject.startsWith('Re:') ? orig.subject : 'Re: ' + orig.subject,
+              replyText + `\n\n--- Original Message ---\n${orig.body}`,
+              orig.tagRef,
+              replyText.includes('meet.panelcraft.co.uk')
+            );
+            saveState();
+            renderAll();
+            showBanner(`Quick reply sent to ${orig.fromEmail} via ${state.smtpConfig.host}.`, 'success', true);
+            return;
+          }
+
+          if (e.target && e.target.id === 'smtpSettingsForm') {
+            e.preventDefault();
+            pushUndo('Update SMTP Server Settings');
+            state.smtpConfig.host = (document.getElementById('smtpHost')?.value || '').trim() || 'smtp.panelcraft.co.uk';
+            state.smtpConfig.port = Number(document.getElementById('smtpPort')?.value) || 587;
+            state.smtpConfig.encryption = document.getElementById('smtpEncryption')?.value || 'STARTTLS';
+            state.smtpConfig.username = (document.getElementById('smtpUsername')?.value || '').trim();
+            state.smtpConfig.fromName = (document.getElementById('smtpFromName')?.value || '').trim();
+            state.smtpConfig.replyTo = (document.getElementById('smtpReplyTo')?.value || '').trim();
+            state.smtpConfig.autoConfirmBooking = Boolean(document.getElementById('smtpAutoConfirm')?.checked);
+            state.smtpConfig.autoNetInvite = Boolean(document.getElementById('smtpAutoNetInvite')?.checked);
+            state.smtpConfig.auto24hReminder = Boolean(document.getElementById('smtpAutoReminder')?.checked);
+            state.smtpConfig.templates.bookingConfirm = document.getElementById('smtpTplConfirm')?.value || state.smtpConfig.templates.bookingConfirm;
+            state.smtpConfig.templates.netMeetingInvite = document.getElementById('smtpTplNet')?.value || state.smtpConfig.templates.netMeetingInvite;
+            saveState();
+            renderAll();
+            showBanner('Saved SMTP server & automated template configuration.', 'success', true);
+            return;
+          }
+
+          if (e.target && e.target.id === 'availabilityRulesForm') {
+            e.preventDefault();
+            pushUndo('Update Workshop Availability Rules');
+            state.availability.monFriHours = (document.getElementById('avMonFri')?.value || '').trim();
+            state.availability.saturdayHours = (document.getElementById('avSat')?.value || '').trim();
+            state.availability.slotDuration = Number(document.getElementById('avSlotMins')?.value) || 45;
+            state.availability.showroomBay = (document.getElementById('avShowroomBay')?.value || '').trim();
+            saveState();
+            renderAll();
+            showBanner('Updated workshop hours and showroom slot availability.', 'success', true);
+          }
+        });
+
+        // Appointment Drawer Events
+        document.getElementById('btnCloseApptDrawer')?.addEventListener('click', closeAppointmentDrawer);
+        document.getElementById('btnCancelDrawerAppt')?.addEventListener('click', closeAppointmentDrawer);
+        document.getElementById('apptDrawerBackdrop')?.addEventListener('click', closeAppointmentDrawer);
+
+        document.getElementById('btnDrwCopyMeetLink')?.addEventListener('click', () => {
+          const link = document.getElementById('drwMeetingLinkText')?.textContent || '';
+          copyTextSafe(link);
+          showBanner(`Copied Net Meeting link: ${link}`, 'success', false);
+        });
+
+        document.getElementById('btnDrwJoinNetRoom')?.addEventListener('click', () => {
+          const id = document.getElementById('drwApptIdInput')?.value;
+          const appt = state.appointments.find((a) => a.id === id);
+          if (appt) {
+            state.netRoom.linkedApptId = appt.id;
+            if (appt.boardSwatch) state.netRoom.activeSwatch = appt.boardSwatch;
+            if (appt.orderRef) state.netRoom.sharedCutlistRef = `${appt.orderRef} · ${appt.customerName}`;
+          }
+          closeAppointmentDrawer();
+          state.activeSection = 'NET_MEETING_ROOM';
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('btnDrwSendSmtpInvite')?.addEventListener('click', () => {
+          const id = document.getElementById('drwApptIdInput')?.value;
+          const appt = state.appointments.find((a) => a.id === id);
+          if (!appt) return;
+          const url = appt.meetingUrl || `https://meet.panelcraft.co.uk/${state.netRoom.roomCode}`;
+          pushUndo(`Send SMTP invite to ${appt.customerName}`);
+          dispatchAutomatedSmtpEmail(
+            appt.email,
+            `Invitation: ${appt.title} (${appt.date} at ${appt.time})`,
+            `Hi ${appt.customerName},\n\nYou are invited to ${appt.title} (${appt.channel}) on ${appt.date} at ${appt.time}.\nMeeting Link: ${url}\n\nKind regards,\n${state.smtpConfig.fromName}`,
+            appt.orderRef || appt.id,
+            true
+          );
+          saveState();
+          renderAll();
+          showBanner(`Dispatched SMTP calendar & Net Meeting invite to ${appt.email}.`, 'success', true);
+        });
+
+        document.getElementById('btnSaveDrawerAppt')?.addEventListener('click', () => {
+          const id = document.getElementById('drwApptIdInput')?.value;
+          const idx = state.appointments.findIndex((a) => a.id === id);
+          if (idx === -1) return;
+          pushUndo(`Edit appointment ${id}`);
+          const ch = document.getElementById('drwChannel')?.value || 'Net Meeting';
+          state.appointments[idx] = {
+            ...state.appointments[idx],
+            title: (document.getElementById('drwTitle')?.value || '').trim(),
+            customerName: (document.getElementById('drwCustomerName')?.value || '').trim(),
+            company: (document.getElementById('drwCompany')?.value || '').trim(),
+            email: (document.getElementById('drwEmail')?.value || '').trim(),
+            phone: (document.getElementById('drwPhone')?.value || '').trim(),
+            channel: ch,
+            status: document.getElementById('drwStatus')?.value || 'Confirmed',
+            date: document.getElementById('drwDate')?.value || '2026-12-12',
+            time: document.getElementById('drwTime')?.value || '10:00',
+            duration: Number(document.getElementById('drwDuration')?.value) || 45,
+            orderRef: (document.getElementById('drwOrderRef')?.value || '').trim(),
+            boardSwatch: (document.getElementById('drwBoardSwatch')?.value || '').trim(),
+            notes: (document.getElementById('drwNotes')?.value || '').trim(),
+            meetingUrl:
+              ch === 'Net Meeting'
+                ? state.appointments[idx].meetingUrl || `https://meet.panelcraft.co.uk/${state.netRoom.roomCode}`
+                : '',
+          };
+          saveState();
+          closeAppointmentDrawer();
+          renderAll();
+          showBanner(`Saved changes to booking ${id}.`, 'success', true);
+        });
+
+        document.getElementById('btnDeleteDrawerAppt')?.addEventListener('click', () => {
+          const id = document.getElementById('drwApptIdInput')?.value;
+          const idx = state.appointments.findIndex((a) => a.id === id);
+          if (idx === -1) return;
+          const rem = state.appointments[idx];
+          pushUndo(`Delete booking ${rem.id}`);
+          state.appointments.splice(idx, 1);
+          saveState();
+          closeAppointmentDrawer();
+          renderAll();
+          showBanner(`Removed booking "${rem.title}" (Undo available).`, 'warn', true);
+        });
+
+        document.getElementById('btnDownloadDrawerIcs')?.addEventListener('click', () => {
+          const id = document.getElementById('drwApptIdInput')?.value;
+          const appt = state.appointments.find((a) => a.id === id);
+          if (appt) {
+            downloadAppointmentIcsFile(appt);
+            showBanner(`Downloaded ${appt.id}_${appt.date}.ics calendar invite.`, 'success', false);
+          }
+        });
+
+        // Quick Add on Calendar Modal Events
+        document.getElementById('btnCloseCalQuickBook')?.addEventListener('click', closeCalendarQuickBookModal);
+        document.getElementById('calendarQuickBookBackdrop')?.addEventListener('click', (e) => {
+          if (e.target && e.target.id === 'calendarQuickBookBackdrop') closeCalendarQuickBookModal();
+        });
+
+        document.getElementById('btnOpenFullComposerFromModal')?.addEventListener('click', () => {
+          closeCalendarQuickBookModal();
+          state.activeSection = 'NEW_APPOINTMENT';
+          renderAll();
+          setTimeout(() => document.getElementById('cmpCustomerName')?.focus(), 50);
+        });
+
+        document.getElementById('calendarQuickBookForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const date = document.getElementById('calModalDateInput')?.value || state.selectedDate;
+          const title = (document.getElementById('calModalTitle')?.value || '').trim();
+          const customerName = (document.getElementById('calModalCustomer')?.value || '').trim();
+          const email = (document.getElementById('calModalEmail')?.value || '').trim();
+          const channel = document.getElementById('calModalChannel')?.value || 'Net Meeting';
+          const time = document.getElementById('calModalTime')?.value || '10:30';
+          const duration = Number(document.getElementById('calModalDuration')?.value) || 45;
+          const orderRef = (document.getElementById('calModalOrderRef')?.value || '').trim();
+          const boardSwatch = (document.getElementById('calModalBoardSwatch')?.value || '').trim();
+          const autoIcs = Boolean(document.getElementById('calModalAutoIcs')?.checked);
+
+          if (!title || !customerName || !email) return;
+
+          pushUndo(`Add ${title} on ${date}`);
+          const newId = 'APT-' + Math.floor(300 + Math.random() * 699);
+          const meetingUrl =
+            channel === 'Net Meeting'
+              ? `https://meet.panelcraft.co.uk/pc-cal-${Math.floor(100 + Math.random() * 899)}`
+              : '';
+
+          const newAppt = {
+            id: newId,
+            title,
+            customerName,
+            company: '',
+            email,
+            phone: '',
+            postcode: channel === 'Net Meeting' ? 'Online' : 'ST4',
+            channel,
+            date,
+            time,
+            duration,
+            status: 'Confirmed',
+            estimator: state.availability.defaultEstimator,
+            orderRef,
+            boardSwatch,
+            meetingUrl,
+            locationNote: channel === 'Net Meeting' ? 'Online Net Meeting Room' : 'PanelCraft Workshop, Fenton',
+            notes: `Added directly on calendar (${date}).`,
+          };
+
+          state.appointments.unshift(newAppt);
+          state.selectedDate = date;
+
+          if (autoIcs) {
+            downloadAppointmentIcsFile(newAppt);
+            dispatchAutomatedSmtpEmail(
+              email,
+              `Calendar Invite: ${title} (${date} at ${time})`,
+              `Hi ${customerName},\n\nYour ${channel} (${title}) has been added to our workshop calendar for ${date} at ${time} (${duration} mins).\n${meetingUrl ? 'Net Meeting Link: ' + meetingUrl + '\n' : ''}Board Spec: ${boardSwatch}\n\nPanelCraft Workshop Team`,
+              orderRef,
+              channel === 'Net Meeting'
+            );
+          }
+
+          saveState();
+          closeCalendarQuickBookModal();
+          renderAll();
+          showBanner(
+            `Added "${title}" for ${customerName} on ${date} at ${time}${autoIcs ? ' + downloaded .ICS & sent SMTP invite' : ''}.`,
+            'success',
+            true
+          );
+        });
+
+        // Compose Email Modal Events
+        document.getElementById('btnCloseComposeModal')?.addEventListener('click', closeMailComposeModal);
+        document.getElementById('mailComposeBackdrop')?.addEventListener('click', (e) => {
+          if (e.target && e.target.id === 'mailComposeBackdrop') closeMailComposeModal();
+        });
+
+        document.getElementById('btnSaveMailDraft')?.addEventListener('click', () => {
+          const toEmail = (document.getElementById('cmpMailTo')?.value || '').trim() || 'draft@panelcraft.co.uk';
+          const subject = (document.getElementById('cmpMailSubject')?.value || '').trim() || '(Untitled Draft)';
+          const body = (document.getElementById('cmpMailBody')?.value || '').trim();
+          const tagRef = (document.getElementById('cmpMailTag')?.value || '').trim();
+          pushUndo('Save email draft');
+          state.emails.unshift({
+            id: 'EML-' + Math.floor(600 + Math.random() * 399),
+            folder: 'DRAFTS',
+            fromName: state.smtpConfig.fromName,
+            fromEmail: state.smtpConfig.username,
+            toEmail,
+            subject,
+            preview: body.slice(0, 80),
+            body,
+            timestamp: nowStamp().split(' · ')[1] || 'Now',
+            unread: false,
+            starred: false,
+            tagRef,
+            isInvite: false,
+          });
+          saveState();
+          closeMailComposeModal();
+          renderAll();
+          showBanner('Saved message to Dedicated Mail Drafts.', 'info', true);
+        });
+
+        document.getElementById('mailComposeForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const toEmail = (document.getElementById('cmpMailTo')?.value || '').trim();
+          const subject = (document.getElementById('cmpMailSubject')?.value || '').trim();
+          const tagRef = (document.getElementById('cmpMailTag')?.value || '').trim();
+          let body = (document.getElementById('cmpMailBody')?.value || '').trim();
+          const attachNet = Boolean(document.getElementById('cmpMailAttachNetLink')?.checked);
+          if (!toEmail || !subject) return;
+
+          if (attachNet && !body.includes('meet.panelcraft.co.uk')) {
+            body += `\n\nNet Meeting Room Link: https://meet.panelcraft.co.uk/${state.netRoom.roomCode}`;
+          }
+
+          pushUndo(`Send email to ${toEmail}`);
+          dispatchAutomatedSmtpEmail(toEmail, subject, body, tagRef, attachNet);
+          saveState();
+          closeMailComposeModal();
+          renderAll();
+          showBanner(`Email sent to ${toEmail} via SMTP (${state.smtpConfig.host}:${state.smtpConfig.port}).`, 'success', true);
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeAppointmentDrawer();
+            closeMailComposeModal();
+            closeCalendarQuickBookModal();
+          }
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        bindAllEvents();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
